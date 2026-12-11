@@ -1,0 +1,197 @@
+import re
+import math
+from datetime import time
+from typing import Any, Optional
+
+
+MISSING_COORDINATES = {"", "n/a", "na", "-", "0,0", "0.0,0.0"}
+SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+OCEAN_PARK_BOUNDS = (20.9840728, 21.0047847, 105.9334479, 105.9628773)
+CATEGORY_NAMES = {
+    "quan-an": "Quán ăn",
+    "cafe": "Cà phê",
+    "nha-hang": "Nhà hàng",
+    "tra-sua": "Trà sữa",
+    "fast-food": "Đồ ăn nhanh",
+    "bakery": "Tiệm bánh",
+}
+COMING_SOON_CATEGORIES = (
+    ("spa", "Spa", 20),
+    ("pet-spa", "Pet spa", 21),
+    ("hair-salon", "Cắt tóc", 22),
+    ("entertainment", "Giải trí", 23),
+)
+
+
+class SeedValidationError(ValueError):
+    pass
+
+
+def is_outside_ocean_park(lat: float, lng: float) -> bool:
+    south, north, west, east = OCEAN_PARK_BOUNDS
+    return not (south <= lat <= north and west <= lng <= east)
+
+
+def _record_error(index: int, slug: str, message: str) -> SeedValidationError:
+    return SeedValidationError(f"Bản ghi {index} (slug={slug!r}): {message}")
+
+
+def parse_coordinates(lat_value: Any, lng_value: Any, index: int, slug: str) -> tuple[Optional[float], Optional[float]]:
+    if lat_value is None and lng_value is None:
+        return None, None
+    if isinstance(lat_value, bool) or isinstance(lng_value, bool):
+        raise _record_error(index, slug, "lat/lng không được là giá trị boolean.")
+
+    lat_text = str(lat_value).strip().lower() if lat_value is not None else ""
+    lng_text = str(lng_value).strip().lower() if lng_value is not None else ""
+    if lat_text in MISSING_COORDINATES or lng_text in MISSING_COORDINATES:
+        return None, None
+
+    try:
+        lat = float(lat_value)
+        lng = float(lng_value)
+    except (TypeError, ValueError):
+        raise _record_error(index, slug, "lat/lng phải là số hoặc giá trị tọa độ rỗng được hỗ trợ.")
+
+    if not math.isfinite(lat) or not math.isfinite(lng):
+        raise _record_error(index, slug, "lat/lng phải là số hữu hạn.")
+    if lat == 0 and lng == 0:
+        return None, None
+    if not -90 <= lat <= 90:
+        raise _record_error(index, slug, f"lat={lat} ngoài phạm vi [-90, 90].")
+    if not -180 <= lng <= 180:
+        raise _record_error(index, slug, f"lng={lng} ngoài phạm vi [-180, 180].")
+    return lat, lng
+
+
+def _parse_time(value: Any, index: int, slug: str, day: str) -> time:
+    if not isinstance(value, str) or not re.fullmatch(r"\d{2}:\d{2}", value):
+        raise _record_error(index, slug, f"giờ {day} phải theo định dạng HH:MM.")
+    try:
+        return time.fromisoformat(value)
+    except (TypeError, ValueError):
+        raise _record_error(index, slug, f"giờ {day} phải theo định dạng HH:MM.")
+
+
+def validate_record(raw: Any, index: int) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        raise _record_error(index, "", "mỗi phần tử JSON phải là object.")
+
+    slug = str(raw.get("slug") or "").strip()
+    if not slug or not SLUG_PATTERN.fullmatch(slug):
+        raise _record_error(index, slug, "slug bắt buộc và chỉ gồm chữ thường, số, dấu gạch nối.")
+
+    for field in ("name", "category", "area"):
+        if not isinstance(raw.get(field), str) or not raw[field].strip():
+            raise _record_error(index, slug, f"thiếu trường bắt buộc {field!r}.")
+
+    category = raw["category"].strip()
+    area = raw["area"].strip()
+    if not SLUG_PATTERN.fullmatch(category):
+        raise _record_error(index, slug, "category phải là slug chữ thường, số và dấu gạch nối.")
+    if not SLUG_PATTERN.fullmatch(area):
+        raise _record_error(index, slug, "area phải là slug chữ thường, số và dấu gạch nối.")
+    lat, lng = parse_coordinates(raw.get("lat"), raw.get("lng"), index, slug)
+
+    optional_text_fields = (
+        "description",
+        "address",
+        "sub_area",
+        "phone",
+        "zalo",
+        "facebook",
+        "website",
+    )
+    for field in optional_text_fields:
+        if raw.get(field) is not None and not isinstance(raw[field], str):
+            raise _record_error(index, slug, f"{field} phải là chuỗi hoặc null.")
+
+    price_level = raw.get("price_range")
+    if price_level is not None:
+        if isinstance(price_level, bool) or (
+            isinstance(price_level, float) and not price_level.is_integer()
+        ):
+            raise _record_error(index, slug, "price_range phải là số nguyên từ 1 đến 4 hoặc null.")
+        try:
+            price_level = int(price_level)
+        except (TypeError, ValueError):
+            raise _record_error(index, slug, "price_range phải là số nguyên từ 1 đến 4 hoặc null.")
+        if price_level not in range(1, 5):
+            raise _record_error(index, slug, "price_range phải nằm trong khoảng 1 đến 4.")
+
+    status = raw.get("status", "pending")
+    if not isinstance(status, str) or status not in {"pending", "approved", "hidden"}:
+        raise _record_error(index, slug, "status chỉ nhận pending, approved hoặc hidden.")
+
+    hours = raw.get("hours")
+    if hours is None:
+        hours = {}
+    if not isinstance(hours, dict):
+        raise _record_error(index, slug, "hours phải là object theo thứ/ngày.")
+    normalized_hours = []
+    for weekday, day in enumerate(WEEKDAYS):
+        interval = hours.get(day)
+        if interval is None:
+            continue
+        if not isinstance(interval, list) or len(interval) != 2:
+            raise _record_error(index, slug, f"hours.{day} phải là null hoặc [giờ_mở, giờ_đóng].")
+        normalized_hours.append(
+            (weekday, _parse_time(interval[0], index, slug, day), _parse_time(interval[1], index, slug, day))
+        )
+
+    menu = raw.get("menu")
+    if menu is None:
+        menu = []
+    if not isinstance(menu, list):
+        raise _record_error(index, slug, "menu phải là danh sách.")
+    for menu_index, item in enumerate(menu, start=1):
+        if not isinstance(item, dict) or not isinstance(item.get("name"), str) or not item["name"].strip():
+            raise _record_error(index, slug, f"menu dòng {menu_index}: thiếu tên món.")
+        for field in ("description", "image"):
+            if item.get(field) is not None and not isinstance(item[field], str):
+                raise _record_error(index, slug, f"menu dòng {menu_index}: {field} phải là chuỗi hoặc null.")
+        price = item.get("price")
+        if price is not None and (isinstance(price, bool) or not isinstance(price, int) or price < 0):
+            raise _record_error(index, slug, f"menu dòng {menu_index}: price phải là số nguyên không âm hoặc null.")
+
+    images = raw.get("images")
+    if images is None:
+        images = []
+    if not isinstance(images, list):
+        raise _record_error(index, slug, "images phải là danh sách.")
+    if any(not isinstance(image, str) or not image.strip() for image in images):
+        raise _record_error(index, slug, "mỗi ảnh phải là URL dạng chuỗi không rỗng.")
+
+    return {
+        "slug": slug,
+        "name": raw["name"].strip(),
+        "category": category,
+        "area": area,
+        "description": raw.get("description"),
+        "address": raw.get("address"),
+        "sub_area_text": raw.get("sub_area"),
+        "phone": raw.get("phone"),
+        "zalo": raw.get("zalo"),
+        "facebook": raw.get("facebook"),
+        "website": raw.get("website"),
+        "price_level": price_level,
+        "status": status,
+        "lat": lat,
+        "lng": lng,
+        "hours": normalized_hours,
+        "menu": menu,
+        "images": images,
+    }
+
+
+def validate_records(raw_records: Any) -> list[dict[str, Any]]:
+    if not isinstance(raw_records, list):
+        raise SeedValidationError("Tệp seed phải chứa một JSON array.")
+    records = [validate_record(raw, index) for index, raw in enumerate(raw_records, start=1)]
+    seen = set()
+    for index, record in enumerate(records, start=1):
+        if record["slug"] in seen:
+            raise _record_error(index, record["slug"], "slug bị trùng trong tệp seed.")
+        seen.add(record["slug"])
+    return records

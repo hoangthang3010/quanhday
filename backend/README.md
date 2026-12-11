@@ -1,0 +1,64 @@
+# Quanh Đây API
+
+FastAPI + SQLAlchemy async API using PostgreSQL/PostGIS. Python 3.12 is used in
+the container. Run commands from this directory.
+
+## Local development
+
+Create a PostgreSQL database with PostGIS and set `DATABASE_URL` (see
+`.env.example`). Then install packages and migrate:
+
+```sh
+python -m venv .venv
+. .venv/bin/activate
+pip install -r requirements-dev.txt
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+
+OpenAPI docs are at `/docs`; health check is `/health`.
+
+## Accounts and management
+
+Set a long, unique `JWT_SECRET_KEY` before deployment. Access tokens last 15
+minutes; refresh tokens are stored server-side and rotated after use. Passwords
+are hashed with Argon2. New registrations receive the `owner` role; do not make
+the first admin through public registration:
+
+```sh
+python -m app.scripts.create_admin
+```
+
+The command prompts for the initial admin credentials. Sign in through
+`POST /api/v1/auth/login`; owner tools are under `/api/v1/owner`, and
+administration is under `/api/v1/admin`. Owners can edit their own businesses,
+hours, images, and menu. Changes to approved listings return them to `pending`.
+Admins can review listings, update locations, manage user access, and create or
+edit categories and areas.
+
+Address search is proxied through `/api/v1/geocoding/search`. It caches results
+in process for 24 hours and serializes uncached Nominatim calls to at most one
+per second. Keep the API at one worker per deployment unless the rate limiter
+and cache are moved to shared storage. Set `NOMINATIM_USER_AGENT` to identify
+the deployed service and provide a contact email or website, and retain
+OpenStreetMap attribution in the UI.
+
+## Seed import
+
+The supplied JSON file is imported using its unique `slug`; repeated imports
+update changed records and leave unchanged records alone. Validation occurs
+before database writes and reports the source record number on errors.
+
+```sh
+python -m app.scripts.seed ../ocean-park-1-an-uong-cafe.json
+```
+
+Coordinate-only CSV updates accept exactly `slug,lat,lng` and update no other
+business fields:
+
+```sh
+python -m app.scripts.update_locations ./locations.csv
+```
+
+Missing/placeholder coordinates are stored as SQL `NULL`; `has_location` is a
+stored generated column and cannot drift from the PostGIS geography point.

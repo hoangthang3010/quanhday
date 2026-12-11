@@ -1,0 +1,149 @@
+export type Category = {
+  id: string;
+  slug: string;
+  name: string;
+  parent_id: string | null;
+  coming_soon: boolean;
+  sort_order: number;
+};
+
+export type Area = {
+  id: string;
+  slug: string;
+  name: string;
+  parent_id: string | null;
+};
+
+export type BusinessImage = {
+  image_url: string;
+  alt_text: string | null;
+  sort_order: number;
+};
+
+export type BusinessHour = {
+  weekday: number;
+  opens_at: string;
+  closes_at: string;
+};
+
+export type MenuItem = {
+  id: string;
+  name: string;
+  description: string | null;
+  price: number | null;
+  image_url: string | null;
+};
+
+export type Business = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  address: string | null;
+  sub_area: string | null;
+  category_slug: string;
+  area_slug: string;
+  phone: string | null;
+  zalo: string | null;
+  facebook: string | null;
+  website: string | null;
+  price_level: number | null;
+  lat: number | null;
+  lng: number | null;
+  has_location: boolean;
+  images: BusinessImage[];
+  hours: BusinessHour[];
+};
+
+export type BusinessPage = {
+  items: Business[];
+  total: number;
+  page: number;
+  page_size: number;
+  missing_location_count: number;
+};
+
+export type BusinessFilters = {
+  q?: string;
+  category?: string;
+  area?: string;
+  sub_area?: string;
+  min_price?: number;
+  max_price?: number;
+  open_now?: boolean;
+  has_location?: boolean;
+  lat?: number;
+  lng?: number;
+  radius_m?: number;
+  west?: number;
+  south?: number;
+  east?: number;
+  north?: number;
+  sort?: "name" | "newest" | "distance";
+  page?: number;
+  page_size?: number;
+};
+
+export type AuthUser = {
+  id: string;
+  email: string;
+  role: "owner" | "admin";
+  is_active: boolean;
+  created_at: string;
+};
+
+export type TokenPair = {
+  access_token: string;
+  refresh_token: string;
+  token_type: "bearer";
+  expires_in: number;
+  user: AuthUser;
+};
+
+export type ManagedBusiness = Business & {
+  category_id: string;
+  category_name: string;
+  area_id: string;
+  area_name: string;
+  status: "pending" | "approved" | "hidden";
+};
+
+export type ManagedBusinessPage = {
+  items: ManagedBusiness[];
+  total: number;
+  page: number;
+  page_size: number;
+};
+
+export type MenuItemInput = {
+  name: string;
+  description?: string | null;
+  price?: number | null;
+  image_url?: string | null;
+  sort_order?: number;
+};
+
+export type BusinessInput = {
+  name: string;
+  category_id: string;
+  area_id: string;
+  description?: string | null;
+  address?: string | null;
+  sub_area?: string | null;
+  phone?: string | null;
+  zalo?: string | null;
+  facebook?: string | null;
+  website?: string | null;
+  price_level?: number | null;
+  lat?: number | null;
+  lng?: number | null;
+  hours?: BusinessHour[];
+  images?: { image_url: string; alt_text?: string | null; sort_order?: number }[];
+  menu?: MenuItemInput[];
+};
+
+export type AddressResult = {
+  display_name: string;
+  lat: number;
+  lng: number;
+};

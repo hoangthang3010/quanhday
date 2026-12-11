@@ -1,0 +1,430 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
+import { useAuth } from "@/components/auth-provider";
+import { LocationEditor } from "@/components/location-editor";
+import { SiteHeader } from "@/components/site-header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import { getAreas, getCategories } from "@/lib/api";
+import type {
+  Area,
+  BusinessInput,
+  Category,
+  ManagedBusiness,
+  ManagedBusinessPage,
+  MenuItemInput,
+} from "@/lib/types";
+
+const WEEKDAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
+
+const blankBusiness: BusinessInput = {
+  name: "",
+  category_id: "",
+  area_id: "",
+  description: "",
+  address: "",
+  sub_area: "",
+  phone: "",
+  zalo: "",
+  facebook: "",
+  website: "",
+  price_level: null,
+  lat: null,
+  lng: null,
+  hours: [],
+  images: [],
+  menu: [],
+};
+
+function parseMenu(value: string): MenuItemInput[] {
+  return value
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .map((line, index) => {
+      const [name = "", priceText = "", ...descriptionParts] = line.split("|").map((part) => part.trim());
+      const price = priceText ? Number(priceText.replace(/[^\d]/g, "")) : null;
+      if (!name || (priceText && !Number.isFinite(price))) {
+        throw new Error(`Dòng menu ${index + 1} chưa đúng. Dùng: Tên món | giá | mô tả`);
+      }
+      return {
+        name,
+        price,
+        description: descriptionParts.join(" | ") || null,
+        sort_order: index,
+      };
+    });
+}
+
+function toTime(value: string) {
+  return value.slice(0, 5);
+}
+
+export function OwnerDashboard() {
+  const router = useRouter();
+  const { user, isLoading, api } = useAuth();
+  const [businesses, setBusinesses] = useState<ManagedBusiness[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [areas, setAreas] = useState<Area[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [form, setForm] = useState<BusinessInput>(blankBusiness);
+  const [menuText, setMenuText] = useState("");
+  const [imageText, setImageText] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  const loadBusinesses = useCallback(async () => {
+    const response = await api<ManagedBusinessPage>("/owner/businesses");
+    setBusinesses(response.items);
+  }, [api]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
+    if (user.role === "admin") {
+      router.replace("/admin");
+      return;
+    }
+    Promise.all([getCategories(), getAreas()])
+      .then(([categoryRows, areaRows]) => {
+        setCategories(categoryRows);
+        setAreas(areaRows);
+        setForm((current) => ({
+          ...current,
+          category_id: current.category_id || categoryRows.find((category) => category.slug === "cafe")?.id || "",
+          area_id: current.area_id || areaRows.find((area) => area.slug === "ocean-park")?.id || "",
+        }));
+      })
+      .then(loadBusinesses)
+      .catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Không tải được dữ liệu."))
+      .finally(() => setLoading(false));
+  }, [isLoading, loadBusinesses, router, user]);
+
+  const selectedBusiness = useMemo(
+    () => businesses.find((business) => business.id === selectedId) ?? null,
+    [businesses, selectedId],
+  );
+
+  const startNew = () => {
+    setSelectedId(null);
+    setForm((current) => ({ ...blankBusiness, category_id: current.category_id, area_id: current.area_id }));
+    setMenuText("");
+    setImageText("");
+  };
+
+  const editBusiness = async (business: ManagedBusiness) => {
+    setSelectedId(business.id);
+    setForm({
+      name: business.name,
+      category_id: business.category_id,
+      area_id: business.area_id,
+      description: business.description,
+      address: business.address,
+      sub_area: business.sub_area,
+      phone: business.phone,
+      zalo: business.zalo,
+      facebook: business.facebook,
+      website: business.website,
+      price_level: business.price_level,
+      lat: business.lat,
+      lng: business.lng,
+      hours: business.hours,
+      images: business.images,
+      menu: [],
+    });
+    setImageText(business.images.map((image) => image.image_url).join("\n"));
+    try {
+      const menu = await api<MenuItemInput[]>(`/owner/businesses/${business.id}/menu`);
+      setMenuText(
+        menu
+          .map((item) => [item.name, item.price ?? "", item.description ?? ""].join(" | "))
+          .join("\n"),
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không tải được menu.");
+    }
+  };
+
+  const updateHour = (weekday: number, field: "opens_at" | "closes_at", value: string) => {
+    setForm((current) => {
+      const existing = current.hours?.find((hour) => hour.weekday === weekday);
+      if (!value) {
+        return {
+          ...current,
+          hours: (current.hours ?? []).filter((hour) => hour.weekday !== weekday),
+        };
+      }
+      const next = {
+        weekday,
+        opens_at: existing?.opens_at ?? "09:00",
+        closes_at: existing?.closes_at ?? "21:00",
+        [field]: value,
+      };
+      return {
+        ...current,
+        hours: [...(current.hours ?? []).filter((hour) => hour.weekday !== weekday), next],
+      };
+    });
+  };
+
+  const save = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!form.category_id || !form.area_id) {
+      toast.error("Hãy chọn danh mục và khu vực.");
+      return;
+    }
+    setSaving(true);
+    try {
+      const menu = parseMenu(menuText);
+      const images = imageText
+        .split("\n")
+        .map((image_url) => image_url.trim())
+        .filter(Boolean)
+        .map((image_url, sort_order) => ({ image_url, sort_order }));
+      const body: BusinessInput = { ...form, menu, images };
+      const saved = selectedId
+        ? await api<ManagedBusiness>(`/owner/businesses/${selectedId}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          })
+        : await api<ManagedBusiness>("/owner/businesses", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+      await api(`/owner/businesses/${saved.id}/menu`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(menu),
+      });
+      setSelectedId(saved.id);
+      await loadBusinesses();
+      toast.success("Đã lưu thông tin. Cơ sở sẽ chờ admin duyệt nếu có thay đổi.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể lưu cơ sở.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const removeBusiness = async (business: ManagedBusiness) => {
+    if (!window.confirm(`Ẩn cơ sở “${business.name}” khỏi danh sách quản lý?`)) return;
+    try {
+      await api(`/owner/businesses/${business.id}`, { method: "DELETE" });
+      setBusinesses((current) => current.filter((item) => item.id !== business.id));
+      if (selectedId === business.id) startNew();
+      toast.success("Đã ẩn cơ sở.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể ẩn cơ sở.");
+    }
+  };
+
+  if (isLoading || loading) {
+    return (
+      <>
+        <SiteHeader />
+        <main className="mx-auto max-w-7xl space-y-4 px-4 py-10">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-80 w-full" />
+        </main>
+      </>
+    );
+  }
+  if (!user || user.role !== "owner") return <SiteHeader />;
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Badge>OWNER DASHBOARD</Badge>
+            <h1 className="mt-3 text-3xl font-extrabold tracking-tight">Quản lý cơ sở</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{user.email}</p>
+          </div>
+          <Button onClick={startNew}>Tạo cơ sở mới</Button>
+        </div>
+
+        <div className="mt-7 grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+          <aside className="space-y-3">
+            <h2 className="font-semibold">Cơ sở của bạn ({businesses.length})</h2>
+            {businesses.length === 0 && (
+              <Card><CardContent className="text-sm text-muted-foreground">Bạn chưa có cơ sở nào.</CardContent></Card>
+            )}
+            {businesses.map((business) => (
+              <Card key={business.id} className={selectedId === business.id ? "border-primary" : ""}>
+                <CardContent className="p-4">
+                  <button className="w-full text-left" onClick={() => void editBusiness(business)} type="button">
+                    <span className="block font-semibold">{business.name}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">{business.area_name}</span>
+                    <Badge className="mt-2">
+                      {business.status === "approved" ? "Đã duyệt" : business.status === "hidden" ? "Đang ẩn" : "Chờ duyệt"}
+                    </Badge>
+                  </button>
+                </CardContent>
+              </Card>
+            ))}
+          </aside>
+
+          <Card>
+            <CardContent className="p-5 sm:p-7">
+              <h2 className="text-xl font-bold">{selectedBusiness ? `Sửa ${selectedBusiness.name}` : "Thông tin cơ sở"}</h2>
+              <form className="mt-5 space-y-6" onSubmit={save}>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="space-y-1.5 text-sm font-medium">
+                    Tên cơ sở *
+                    <Input
+                      onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+                      required
+                      value={form.name}
+                    />
+                  </label>
+                  <label className="space-y-1.5 text-sm font-medium">
+                    Danh mục *
+                    <select
+                      className="h-12 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                      onChange={(event) => setForm((current) => ({ ...current, category_id: event.target.value }))}
+                      required
+                      value={form.category_id}
+                    >
+                      <option value="">Chọn danh mục</option>
+                      {categories.map((category) => (
+                        <option key={category.id} value={category.id}>{category.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="space-y-1.5 text-sm font-medium">
+                    Khu vực *
+                    <select
+                      className="h-12 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                      onChange={(event) => setForm((current) => ({ ...current, area_id: event.target.value }))}
+                      required
+                      value={form.area_id}
+                    >
+                      <option value="">Chọn khu vực</option>
+                      {areas.map((area) => <option key={area.id} value={area.id}>{area.name}</option>)}
+                    </select>
+                  </label>
+                  <label className="space-y-1.5 text-sm font-medium">
+                    Phân khu / tòa
+                    <Input onChange={(event) => setForm((current) => ({ ...current, sub_area: event.target.value }))} value={form.sub_area ?? ""} />
+                  </label>
+                  <label className="space-y-1.5 text-sm font-medium">
+                    Điện thoại
+                    <Input onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} type="tel" value={form.phone ?? ""} />
+                  </label>
+                  <label className="space-y-1.5 text-sm font-medium">
+                    Zalo
+                    <Input onChange={(event) => setForm((current) => ({ ...current, zalo: event.target.value }))} value={form.zalo ?? ""} />
+                  </label>
+                  <label className="space-y-1.5 text-sm font-medium">
+                    Facebook
+                    <Input onChange={(event) => setForm((current) => ({ ...current, facebook: event.target.value }))} value={form.facebook ?? ""} />
+                  </label>
+                  <label className="space-y-1.5 text-sm font-medium">
+                    Website
+                    <Input onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))} type="url" value={form.website ?? ""} />
+                  </label>
+                  <label className="space-y-1.5 text-sm font-medium">
+                    Mức giá
+                    <select
+                      className="h-12 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                      onChange={(event) => setForm((current) => ({ ...current, price_level: event.target.value ? Number(event.target.value) : null }))}
+                      value={form.price_level ?? ""}
+                    >
+                      <option value="">Chưa rõ</option>
+                      <option value="1">Bình dân</option>
+                      <option value="2">Vừa phải</option>
+                      <option value="3">Khá</option>
+                      <option value="4">Cao cấp</option>
+                    </select>
+                  </label>
+                </div>
+                <label className="block space-y-1.5 text-sm font-medium">
+                  Mô tả
+                  <textarea
+                    className="min-h-24 w-full rounded-xl border border-input bg-background p-3 text-sm"
+                    onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
+                    value={form.description ?? ""}
+                  />
+                </label>
+                <LocationEditor
+                  key={selectedId ?? "new"}
+                  address={form.address}
+                  lat={form.lat ?? null}
+                  lng={form.lng ?? null}
+                  onAddressChange={(address) => setForm((current) => ({ ...current, address }))}
+                  onChange={(lat, lng) => setForm((current) => ({ ...current, lat, lng }))}
+                />
+                <label className="block space-y-1.5 text-sm font-medium">
+                  Địa chỉ hiển thị
+                  <Input onChange={(event) => setForm((current) => ({ ...current, address: event.target.value }))} value={form.address ?? ""} />
+                </label>
+
+                <section>
+                  <h3 className="font-semibold">Giờ mở cửa</h3>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {WEEKDAYS.map((day, weekday) => {
+                      const hour = form.hours?.find((item) => item.weekday === weekday);
+                      return (
+                        <div className="flex items-center gap-2 rounded-xl border border-border p-2" key={day}>
+                          <span className="w-16 text-xs">{day}</span>
+                          <Input aria-label={`${day} mở cửa`} className="h-10 px-2" onChange={(event) => updateHour(weekday, "opens_at", event.target.value)} type="time" value={hour ? toTime(hour.opens_at) : ""} />
+                          <span className="text-xs text-muted-foreground">–</span>
+                          <Input aria-label={`${day} đóng cửa`} className="h-10 px-2" onChange={(event) => updateHour(weekday, "closes_at", event.target.value)} type="time" value={hour ? toTime(hour.closes_at) : ""} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+
+                <label className="block space-y-1.5 text-sm font-medium">
+                  Menu (mỗi dòng: Tên món | giá | mô tả)
+                  <textarea
+                    className="min-h-28 w-full rounded-xl border border-input bg-background p-3 font-mono text-sm"
+                    onChange={(event) => setMenuText(event.target.value)}
+                    placeholder={"Phở bò | 55000 | Tái nạm\nCà phê sữa | 35000"}
+                    value={menuText}
+                  />
+                </label>
+                <label className="block space-y-1.5 text-sm font-medium">
+                  Ảnh (mỗi dòng một URL)
+                  <textarea
+                    className="min-h-20 w-full rounded-xl border border-input bg-background p-3 text-sm"
+                    onChange={(event) => setImageText(event.target.value)}
+                    placeholder="https://..."
+                    value={imageText}
+                  />
+                </label>
+                <div className="flex flex-wrap gap-3">
+                  <Button disabled={saving} type="submit">{saving ? "Đang lưu..." : "Lưu cơ sở"}</Button>
+                  {selectedBusiness && (
+                    <Button onClick={() => void removeBusiness(selectedBusiness)} type="button" variant="outline">
+                      Ẩn cơ sở
+                    </Button>
+                  )}
+                  {selectedBusiness && (
+                    <Badge className="self-center">
+                      Trạng thái: {selectedBusiness.status === "approved" ? "Đã duyệt" : "Chờ duyệt"}
+                    </Badge>
+                  )}
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+    </>
+  );
+}

@@ -1,0 +1,543 @@
+import asyncio
+import re
+import time as monotonic_time
+import unicodedata
+import uuid
+from datetime import datetime, timezone
+from typing import Any, Optional
+
+import httpx
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.security import get_admin_user, get_current_user, get_owner_user
+from app.core.config import settings
+from app.db.session import get_session
+from app.models import (
+    Area,
+    Business,
+    Category,
+    MenuItem,
+    RefreshToken,
+    User,
+)
+from app.schemas.management import (
+    AreaCreateIn,
+    AreaUpdateIn,
+    BusinessCreateIn,
+    BusinessManageOut,
+    BusinessManagePage,
+    BusinessStatusIn,
+    BusinessUpdateIn,
+    CategoryAdminOut,
+    CategoryCreateIn,
+    CategoryUpdateIn,
+    LocationUpdateIn,
+    LocationUpdateOut,
+    MenuItemIn,
+    UserAdminOut,
+    UserAdminUpdateIn,
+)
+from app.schemas.public import AreaOut, MenuItemOut
+from app.services.management import (
+    get_business_for_owner,
+    get_managed_business,
+    list_managed_businesses,
+    location_point,
+    replace_hours,
+    replace_images,
+)
+from app.services.seed_import import is_outside_ocean_park
+
+owner_router = APIRouter(prefix="/owner", tags=["owner"])
+admin_router = APIRouter(prefix="/admin", tags=["admin"])
+geocoding_router = APIRouter(prefix="/geocoding", tags=["geocoding"])
+
+_slug_cleanup = re.compile(r"[^a-z0-9]+")
+_geocode_cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
+_geocode_lock = asyncio.Lock()
+_last_nominatim_request = 0.0
+_GEOCODE_CACHE_SECONDS = 24 * 60 * 60
+
+
+def _slugify(value: str) -> str:
+    value = value.replace("đ", "d").replace("Đ", "D")
+    normalized = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
+    slug = _slug_cleanup.sub("-", normalized.lower()).strip("-")
+    return slug or "co-so"
+
+
+async def _ensure_category_and_area(
+    session: AsyncSession, category_id: uuid.UUID, area_id: uuid.UUID
+) -> None:
+    category = await session.scalar(
+        select(Category.id).where(Category.id == category_id, Category.is_active.is_(True))
+    )
+    area = await session.scalar(select(Area.id).where(Area.id == area_id))
+    if category is None:
+        raise HTTPException(status_code=422, detail="Danh mục không tồn tại hoặc đang bị khóa.")
+    if area is None:
+        raise HTTPException(status_code=422, detail="Khu vực không tồn tại.")
+
+
+async def _validate_tree_parent(
+    session: AsyncSession,
+    model: Any,
+    parent_id: Optional[uuid.UUID],
+    current_id: Optional[uuid.UUID] = None,
+) -> None:
+    if parent_id is None:
+        return
+    parent = await session.get(model, parent_id)
+    if parent is None:
+        raise HTTPException(status_code=422, detail="Danh mục cha hoặc khu vực cha không tồn tại.")
+    seen = set()
+    cursor = parent
+    while cursor is not None:
+        if cursor.id == current_id:
+            raise HTTPException(status_code=422, detail="Không thể tạo quan hệ cha-con bị lặp.")
+        if cursor.id in seen:
+            raise HTTPException(status_code=409, detail="Cây danh mục hoặc khu vực hiện có vòng lặp.")
+        seen.add(cursor.id)
+        if cursor.parent_id is None:
+            break
+        cursor = await session.get(model, cursor.parent_id)
+
+
+async def _commit_or_conflict(session: AsyncSession, message: str) -> None:
+    try:
+        await session.commit()
+    except IntegrityError:
+        await session.rollback()
+        raise HTTPException(status_code=409, detail=message) from None
+
+
+@owner_router.get("/businesses", response_model=BusinessManagePage)
+async def owner_businesses(
+    page: int = Query(1, ge=1),
+    page_size: int = Query(30, ge=1, le=100),
+    user: User = Depends(get_owner_user),
+    session: AsyncSession = Depends(get_session),
+):
+    return await list_managed_businesses(
+        session, owner_id=user.id, page=page, page_size=page_size
+    )
+
+
+@owner_router.post(
+    "/businesses", response_model=BusinessManageOut, status_code=status.HTTP_201_CREATED
+)
+async def create_business(
+    payload: BusinessCreateIn,
+    user: User = Depends(get_owner_user),
+    session: AsyncSession = Depends(get_session),
+):
+    await _ensure_category_and_area(session, payload.category_id, payload.area_id)
+    slug = f"{_slugify(payload.name)}-{uuid.uuid4().hex[:8]}"
+    business = Business(
+        owner_id=user.id,
+        category_id=payload.category_id,
+        area_id=payload.area_id,
+        slug=slug,
+        name=payload.name.strip(),
+        description=payload.description,
+        address=payload.address,
+        sub_area_text=payload.sub_area,
+        phone=payload.phone,
+        zalo=payload.zalo,
+        facebook=payload.facebook,
+        website=payload.website,
+        price_level=payload.price_level,
+        status="pending",
+        location=location_point(payload.lat, payload.lng),
+    )
+    replace_hours(business, payload.hours)
+    replace_images(business, payload.images)
+    business.menu_items = [
+        MenuItem(
+            name=item.name.strip(),
+            description=item.description,
+            price=item.price,
+            image_url=item.image_url,
+            sort_order=item.sort_order,
+        )
+        for item in payload.menu
+    ]
+    session.add(business)
+    await _commit_or_conflict(session, "Không thể tạo cơ sở với dữ liệu bị trùng.")
+    output = await get_managed_business(session, business.id, owner_id=user.id)
+    if output is None:
+        raise HTTPException(status_code=500, detail="Không thể tải cơ sở vừa tạo.")
+    return output
+
+
+@owner_router.patch("/businesses/{business_id}", response_model=BusinessManageOut)
+async def update_business(
+    business_id: uuid.UUID,
+    payload: BusinessUpdateIn,
+    user: User = Depends(get_owner_user),
+    session: AsyncSession = Depends(get_session),
+):
+    business = await get_business_for_owner(session, business_id, user.id)
+    if business is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=422, detail="Cần cung cấp ít nhất một trường để cập nhật.")
+    if "parent_id" in changes:
+        await _validate_tree_parent(session, Category, changes["parent_id"], category.id)
+    if "category_id" in changes or "area_id" in changes:
+        category_id = changes.get("category_id", business.category_id)
+        area_id = changes.get("area_id", business.area_id)
+        if category_id is None or area_id is None:
+            raise HTTPException(status_code=422, detail="Danh mục và khu vực không được để trống.")
+        await _ensure_category_and_area(session, category_id, area_id)
+
+    field_map = {
+        "name": "name",
+        "category_id": "category_id",
+        "area_id": "area_id",
+        "description": "description",
+        "address": "address",
+        "sub_area": "sub_area_text",
+        "phone": "phone",
+        "zalo": "zalo",
+        "facebook": "facebook",
+        "website": "website",
+        "price_level": "price_level",
+    }
+    for field, column in field_map.items():
+        if field in changes:
+            value = changes[field]
+            if field == "name" and value is not None:
+                value = value.strip()
+            setattr(business, column, value)
+    if "lat" in changes and "lng" in changes:
+        business.location = location_point(changes["lat"], changes["lng"])
+    if "hours" in changes and changes["hours"] is not None:
+        replace_hours(business, payload.hours or [])
+    if "images" in changes and changes["images"] is not None:
+        replace_images(business, payload.images or [])
+    if business.status == "approved":
+        business.status = "pending"
+    await _commit_or_conflict(session, "Không thể cập nhật cơ sở.")
+    output = await get_managed_business(session, business.id, owner_id=user.id)
+    if output is None:
+        raise HTTPException(status_code=500, detail="Không thể tải cơ sở vừa cập nhật.")
+    return output
+
+
+@owner_router.delete("/businesses/{business_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_business(
+    business_id: uuid.UUID,
+    user: User = Depends(get_owner_user),
+    session: AsyncSession = Depends(get_session),
+):
+    business = await get_business_for_owner(session, business_id, user.id)
+    if business is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
+    business.deleted_at = datetime.now(timezone.utc)
+    business.status = "hidden"
+    await session.commit()
+
+
+@owner_router.get(
+    "/businesses/{business_id}/menu", response_model=list[MenuItemOut]
+)
+async def owner_menu(
+    business_id: uuid.UUID,
+    user: User = Depends(get_owner_user),
+    session: AsyncSession = Depends(get_session),
+):
+    business = await get_business_for_owner(session, business_id, user.id)
+    if business is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
+    return sorted(
+        (item for item in business.menu_items if item.is_active),
+        key=lambda item: (item.sort_order, item.name),
+    )
+
+
+@owner_router.put(
+    "/businesses/{business_id}/menu", response_model=list[MenuItemOut]
+)
+async def update_owner_menu(
+    business_id: uuid.UUID,
+    payload: list[MenuItemIn],
+    user: User = Depends(get_owner_user),
+    session: AsyncSession = Depends(get_session),
+):
+    business = await get_business_for_owner(session, business_id, user.id)
+    if business is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
+    for item in business.menu_items:
+        item.is_active = False
+    business.menu_items.extend(
+        MenuItem(
+            name=item.name.strip(),
+            description=item.description,
+            price=item.price,
+            image_url=item.image_url,
+            sort_order=item.sort_order,
+        )
+        for item in payload
+    )
+    if business.status == "approved":
+        business.status = "pending"
+    await session.commit()
+    return sorted(
+        (item for item in business.menu_items if item.is_active),
+        key=lambda item: (item.sort_order, item.name),
+    )
+
+
+@admin_router.get("/businesses", response_model=BusinessManagePage)
+async def admin_businesses(
+    has_location: Optional[bool] = None,
+    status_filter: Optional[str] = Query(
+        None, alias="status", pattern="^(pending|approved|hidden)$"
+    ),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(30, ge=1, le=100),
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    return await list_managed_businesses(
+        session,
+        has_location=has_location,
+        status=status_filter,
+        page=page,
+        page_size=page_size,
+    )
+
+
+@admin_router.patch("/businesses/{business_id}/status", response_model=BusinessManageOut)
+async def set_business_status(
+    business_id: uuid.UUID,
+    payload: BusinessStatusIn,
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    business = await session.scalar(
+        select(Business).where(Business.id == business_id, Business.deleted_at.is_(None))
+    )
+    if business is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
+    business.status = payload.status
+    await session.commit()
+    output = await get_managed_business(session, business_id)
+    if output is None:
+        raise HTTPException(status_code=500, detail="Không thể tải cơ sở sau khi cập nhật.")
+    return output
+
+
+@admin_router.patch(
+    "/businesses/{business_id}/location", response_model=LocationUpdateOut
+)
+async def set_business_location(
+    business_id: uuid.UUID,
+    payload: LocationUpdateIn,
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    business = await session.scalar(
+        select(Business).where(Business.id == business_id, Business.deleted_at.is_(None))
+    )
+    if business is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
+    business.location = location_point(payload.lat, payload.lng)
+    await session.commit()
+    output = await get_managed_business(session, business_id)
+    if output is None:
+        raise HTTPException(status_code=500, detail="Không thể tải cơ sở sau khi cập nhật.")
+    warnings = []
+    if payload.lat is not None and payload.lng is not None and is_outside_ocean_park(payload.lat, payload.lng):
+        warnings.append("Tọa độ nằm ngoài vùng Ocean Park; hãy kiểm tra lại thứ tự lat, lng.")
+    return {"business": output, "warnings": warnings}
+
+
+@admin_router.get("/users", response_model=list[UserAdminOut])
+async def admin_users(
+    q: Optional[str] = Query(None, max_length=160),
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    statement = select(User).order_by(User.created_at.desc())
+    if q:
+        statement = statement.where(User.email.ilike(f"%{q.strip()}%"))
+    return list(await session.scalars(statement.limit(200)))
+
+
+@admin_router.get("/categories", response_model=list[CategoryAdminOut])
+async def admin_categories(
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    return list(
+        await session.scalars(select(Category).order_by(Category.sort_order, Category.name))
+    )
+
+
+@admin_router.get("/areas", response_model=list[AreaOut])
+async def admin_areas(
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    return list(await session.scalars(select(Area).order_by(Area.name)))
+
+
+@admin_router.patch("/users/{user_id}", response_model=UserAdminOut)
+async def update_user(
+    user_id: uuid.UUID,
+    payload: UserAdminUpdateIn,
+    admin: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    user = await session.get(User, user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy người dùng.")
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=422, detail="Cần cung cấp ít nhất một trường để cập nhật.")
+    if "parent_id" in changes:
+        await _validate_tree_parent(session, Area, changes["parent_id"], area.id)
+    if user.id == admin.id and (
+        changes.get("is_active") is False or changes.get("role") == "owner"
+    ):
+        raise HTTPException(status_code=422, detail="Không thể tự khóa hoặc hạ quyền tài khoản đang dùng.")
+    for field, value in changes.items():
+        if value is not None:
+            setattr(user, field, value)
+    if user.is_active is False:
+        await session.execute(
+            RefreshToken.__table__.update()
+            .where(RefreshToken.user_id == user.id, RefreshToken.revoked_at.is_(None))
+            .values(revoked_at=datetime.now(timezone.utc))
+        )
+    await session.commit()
+    return user
+
+
+@admin_router.post("/categories", response_model=CategoryAdminOut, status_code=201)
+async def create_category(
+    payload: CategoryCreateIn,
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    await _validate_tree_parent(session, Category, payload.parent_id)
+    category = Category(**payload.model_dump())
+    session.add(category)
+    await _commit_or_conflict(session, "Slug danh mục đã tồn tại hoặc danh mục cha không hợp lệ.")
+    await session.refresh(category)
+    return category
+
+
+@admin_router.patch("/categories/{category_id}", response_model=CategoryAdminOut)
+async def update_category(
+    category_id: uuid.UUID,
+    payload: CategoryUpdateIn,
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    category = await session.get(Category, category_id)
+    if category is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy danh mục.")
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=422, detail="Cần cung cấp ít nhất một trường để cập nhật.")
+    for field, value in changes.items():
+        setattr(category, field, value.strip() if field == "name" and value is not None else value)
+    await _commit_or_conflict(session, "Slug danh mục đã tồn tại hoặc danh mục cha không hợp lệ.")
+    await session.refresh(category)
+    return category
+
+
+@admin_router.post("/areas", response_model=AreaOut, status_code=201)
+async def create_area(
+    payload: AreaCreateIn,
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    await _validate_tree_parent(session, Area, payload.parent_id)
+    area = Area(**payload.model_dump())
+    session.add(area)
+    await _commit_or_conflict(session, "Slug khu vực đã tồn tại hoặc khu vực cha không hợp lệ.")
+    await session.refresh(area)
+    return area
+
+
+@admin_router.patch("/areas/{area_id}", response_model=AreaOut)
+async def update_area(
+    area_id: uuid.UUID,
+    payload: AreaUpdateIn,
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    area = await session.get(Area, area_id)
+    if area is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy khu vực.")
+    changes = payload.model_dump(exclude_unset=True)
+    if not changes:
+        raise HTTPException(status_code=422, detail="Cần cung cấp ít nhất một trường để cập nhật.")
+    for field, value in changes.items():
+        setattr(area, field, value.strip() if field == "name" and value is not None else value)
+    await _commit_or_conflict(session, "Slug khu vực đã tồn tại hoặc khu vực cha không hợp lệ.")
+    await session.refresh(area)
+    return area
+
+
+@geocoding_router.get("/search")
+async def search_address(
+    q: str = Query(min_length=3, max_length=240),
+    _: User = Depends(get_current_user),
+):
+    global _last_nominatim_request
+    normalized_query = " ".join(q.split())
+    cache_key = normalized_query.casefold()
+    cached = _geocode_cache.get(cache_key)
+    now = monotonic_time.monotonic()
+    for expired_key in [key for key, value in _geocode_cache.items() if value[0] <= now]:
+        _geocode_cache.pop(expired_key, None)
+    if cached is not None and cached[0] > now:
+        return {"results": cached[1], "attribution": "© OpenStreetMap contributors"}
+
+    async with _geocode_lock:
+        now = monotonic_time.monotonic()
+        cached = _geocode_cache.get(cache_key)
+        if cached is not None and cached[0] > now:
+            return {"results": cached[1], "attribution": "© OpenStreetMap contributors"}
+        delay = 1.0 - (now - _last_nominatim_request)
+        if delay > 0:
+            await asyncio.sleep(delay)
+        try:
+            async with httpx.AsyncClient(
+                timeout=8.0,
+                headers={"User-Agent": settings.nominatim_user_agent},
+            ) as client:
+                response = await client.get(
+                    "https://nominatim.openstreetmap.org/search",
+                    params={"q": normalized_query, "format": "jsonv2", "limit": 5},
+                )
+                response.raise_for_status()
+                data = response.json()
+        except (httpx.HTTPError, ValueError) as error:
+            raise HTTPException(
+                status_code=502, detail="Không thể tìm địa chỉ với Nominatim lúc này."
+            ) from error
+        finally:
+            _last_nominatim_request = monotonic_time.monotonic()
+        if not isinstance(data, list):
+            raise HTTPException(status_code=502, detail="Nominatim trả về dữ liệu không hợp lệ.")
+        results = [
+            {
+                "display_name": item["display_name"],
+                "lat": float(item["lat"]),
+                "lng": float(item["lon"]),
+            }
+            for item in data
+            if "display_name" in item and "lat" in item and "lon" in item
+        ]
+        _geocode_cache[cache_key] = (monotonic_time.monotonic() + _GEOCODE_CACHE_SECONDS, results)
+        return {"results": results, "attribution": "© OpenStreetMap contributors"}

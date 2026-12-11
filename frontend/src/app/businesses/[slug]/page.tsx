@@ -1,0 +1,261 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeft, Clock3, ExternalLink, MapPin, Phone } from "lucide-react";
+import { notFound } from "next/navigation";
+
+import { MapShell } from "@/components/map-shell";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { getBusiness, getBusinessMenu, isNotFound } from "@/lib/api";
+import { externalUrl, formatPrice, formatPriceLevel, googleMapsDirectionsUrl, googleMapsSearchUrl } from "@/lib/utils";
+import type { Business, MenuItem } from "@/lib/types";
+
+export const revalidate = 300;
+
+const categoryLabels: Record<string, string> = {
+  "quan-an": "Quán ăn",
+  cafe: "Cà phê",
+  "nha-hang": "Nhà hàng",
+  "tra-sua": "Trà sữa",
+  "fast-food": "Đồ ăn nhanh",
+  bakery: "Tiệm bánh",
+};
+
+type PageProps = { params: Promise<{ slug: string }> };
+
+async function loadBusiness(slug: string): Promise<{ business: Business; menu: MenuItem[] }> {
+  try {
+    const business = await getBusiness(slug);
+    const menu = await getBusinessMenu(business.id);
+    return { business, menu };
+  } catch (error) {
+    if (isNotFound(error)) notFound();
+    throw error;
+  }
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params;
+  try {
+    const business = await getBusiness(slug);
+    return {
+      title: business.name,
+      description: business.description ?? `${business.name} tại ${business.address ?? "Ocean Park, Gia Lâm"}.`,
+      openGraph: {
+        title: business.name,
+        description: business.description ?? "Khám phá địa điểm ăn uống tại Ocean Park trên Quanh Đây.",
+        images: business.images[0]?.image_url ? [business.images[0].image_url] : undefined,
+      },
+    };
+  } catch (error) {
+    if (isNotFound(error)) return { title: "Không tìm thấy địa điểm · Quanh Đây" };
+    throw error;
+  }
+}
+
+function getZaloUrl(value: string) {
+  if (/^https?:\/\//i.test(value)) return value;
+  const phone = value.replace(/[^\d]/g, "");
+  return `https://zalo.me/${phone || encodeURIComponent(value)}`;
+}
+
+function openingHours(business: Business) {
+  const weekdays = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ Nhật"];
+  return weekdays.map((day, weekday) => ({
+    day,
+    intervals: business.hours.filter((hour) => hour.weekday === weekday),
+  }));
+}
+
+export default async function BusinessDetailPage({ params }: PageProps) {
+  const { slug } = await params;
+  const { business, menu } = await loadBusiness(slug);
+  const mapSearchUrl = googleMapsSearchUrl(business);
+  const directionsUrl =
+    business.lat !== null && business.lng !== null
+      ? googleMapsDirectionsUrl(business.lat, business.lng)
+      : null;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    name: business.name,
+    description: business.description ?? undefined,
+    telephone: business.phone ?? undefined,
+    url: business.website ? externalUrl(business.website) : undefined,
+    address: business.address
+      ? { "@type": "PostalAddress", streetAddress: business.address, addressLocality: "Gia Lâm", addressRegion: "Hà Nội", addressCountry: "VN" }
+      : undefined,
+    ...(business.has_location && business.lat !== null && business.lng !== null
+      ? { geo: { "@type": "GeoCoordinates", latitude: business.lat, longitude: business.lng } }
+      : {}),
+  };
+  const safeStructuredData = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto max-w-7xl px-4 pb-14 pt-7 sm:px-6 sm:pt-10">
+        <Link className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground" href="/search">
+          <ArrowLeft className="size-4" /> Quay lại danh sách
+        </Link>
+
+        <section className="mt-5 grid gap-6 lg:grid-cols-[1fr_0.85fr]">
+          <div className="relative min-h-64 overflow-hidden rounded-3xl bg-gradient-to-br from-orange-100 via-amber-50 to-rose-100 dark:from-orange-950 dark:via-amber-950 dark:to-rose-950 sm:min-h-80">
+            {business.images[0]?.image_url ? (
+              <Image
+                alt={business.images[0].alt_text ?? business.name}
+                className="object-cover"
+                fill
+                priority
+                sizes="(max-width: 1024px) 100vw, 60vw"
+                src={business.images[0].image_url}
+                unoptimized
+              />
+            ) : (
+              <div aria-hidden className="absolute inset-0 grid place-items-center text-8xl">
+                {business.category_slug === "cafe" ? "☕" : "🍜"}
+              </div>
+            )}
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 pt-20 text-white sm:p-7 sm:pt-24">
+              <Badge className="border border-white/30 bg-white/15 text-white backdrop-blur">
+                {categoryLabels[business.category_slug] ?? business.category_slug}
+              </Badge>
+              <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{business.name}</h1>
+              <p className="mt-2 flex items-center gap-1.5 text-sm text-white/85">
+                <MapPin className="size-4 shrink-0" /> {business.sub_area || business.address || "Ocean Park, Gia Lâm"}
+              </p>
+            </div>
+          </div>
+
+          <Card className="self-stretch">
+            <CardContent className="flex h-full flex-col p-5 sm:p-7">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-semibold text-primary">THÔNG TIN ĐỊA ĐIỂM</p>
+                  <p className="mt-2 text-2xl font-extrabold">{formatPriceLevel(business.price_level)}</p>
+                </div>
+                {!business.has_location && <Badge className="bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100">Chưa có tọa độ</Badge>}
+              </div>
+              {business.description && <p className="mt-5 leading-7 text-muted-foreground">{business.description}</p>}
+
+              <div className="mt-5 space-y-3 border-t border-border pt-5 text-sm">
+                {business.phone && (
+                  <a className="flex items-center gap-3 font-semibold hover:text-primary" href={`tel:${business.phone.replace(/[^\d+]/g, "")}`}>
+                    <span className="grid size-9 place-items-center rounded-xl bg-secondary text-primary"><Phone className="size-4" /></span>
+                    {business.phone}
+                  </a>
+                )}
+                {business.address && (
+                  <p className="flex items-start gap-3">
+                    <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-secondary text-primary"><MapPin className="size-4" /></span>
+                    <span className="pt-2">{business.address}</span>
+                  </p>
+                )}
+                {business.zalo && <a className="flex items-center gap-3 hover:text-primary" href={getZaloUrl(business.zalo)} rel="noreferrer" target="_blank"><span className="grid size-9 place-items-center rounded-xl bg-secondary font-bold text-primary">Z</span> Zalo</a>}
+                {business.facebook && <a className="flex items-center gap-3 hover:text-primary" href={externalUrl(business.facebook)} rel="noreferrer" target="_blank"><span className="grid size-9 place-items-center rounded-xl bg-secondary font-bold text-primary">f</span> Facebook</a>}
+                {business.website && <a className="flex items-center gap-3 hover:text-primary" href={externalUrl(business.website)} rel="noreferrer" target="_blank"><span className="grid size-9 place-items-center rounded-xl bg-secondary text-primary"><ExternalLink className="size-4" /></span> Website</a>}
+              </div>
+
+              <div className="mt-auto flex flex-wrap gap-2 pt-6">
+                {directionsUrl && <Button asChild><a href={directionsUrl} rel="noreferrer" target="_blank">Chỉ đường</a></Button>}
+                {business.has_location && mapSearchUrl && (
+                  <Button asChild variant="outline"><a href={mapSearchUrl} rel="noreferrer" target="_blank">Mở bằng Google Maps</a></Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </section>
+
+        <section className="mt-8 grid gap-6 lg:grid-cols-[1fr_0.85fr]">
+          <Card>
+            <CardContent className="p-5 sm:p-7">
+              <h2 className="flex items-center gap-2 text-xl font-extrabold"><Clock3 className="size-5 text-primary" /> Giờ mở cửa</h2>
+              <div className="mt-5 divide-y divide-border">
+                {openingHours(business).map(({ day, intervals }) => (
+                  <div className="flex items-center justify-between gap-4 py-3 text-sm" key={day}>
+                    <span className="font-medium">{day}</span>
+                    <span className={intervals.length ? "text-muted-foreground" : "text-muted-foreground/70"}>
+                      {intervals.length
+                        ? intervals.map((hour) => `${hour.opens_at.slice(0, 5)} – ${hour.closes_at.slice(0, 5)}`).join(", ")
+                        : "Chưa cập nhật"}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <section aria-labelledby="location-heading">
+            <h2 className="mb-3 text-xl font-extrabold" id="location-heading">Vị trí</h2>
+            {business.has_location && business.lat !== null && business.lng !== null ? (
+              <MapShell
+                businesses={[business]}
+                center={[business.lat, business.lng]}
+              />
+            ) : (
+              <div className="grid min-h-64 place-items-center rounded-2xl border border-dashed border-border bg-muted/40 p-6 text-center">
+                <div>
+                  <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-secondary text-primary"><MapPin className="size-6" /></span>
+                  <h3 className="mt-3 font-bold">Chưa có tọa độ</h3>
+                  <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+                    {business.address ? `Địa chỉ: ${business.address}` : "Vị trí bản đồ chưa được cập nhật."}
+                  </p>
+                  {mapSearchUrl && (
+                    <Button asChild className="mt-4" size="sm" variant="outline">
+                      <a href={mapSearchUrl} rel="noreferrer" target="_blank">Tìm theo địa chỉ trên Google Maps</a>
+                    </Button>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
+        </section>
+
+        <section className="mt-10">
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <p className="text-sm font-semibold text-primary">THỰC ĐƠN</p>
+              <h2 className="mt-1 text-2xl font-extrabold">Menu & bảng giá</h2>
+            </div>
+            <span className="text-sm text-muted-foreground">{menu.length} món</span>
+          </div>
+          {menu.length ? (
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {menu.map((item) => (
+                <Card key={item.id}>
+                  <CardContent className="flex items-start justify-between gap-3 p-4">
+                    {item.image_url && (
+                      <Image
+                        alt={item.name}
+                        className="size-16 shrink-0 rounded-xl object-cover"
+                        height={64}
+                        src={item.image_url}
+                        unoptimized
+                        width={64}
+                      />
+                    )}
+                    <div>
+                      <h3 className="font-bold">{item.name}</h3>
+                      {item.description && <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>}
+                    </div>
+                    {item.price !== null && <span className="shrink-0 font-bold text-primary">{formatPrice(item.price)}</span>}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-5 rounded-2xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">
+              Cơ sở chưa cập nhật menu hoặc bảng giá.
+            </div>
+          )}
+        </section>
+      </main>
+      <SiteFooter />
+      <script dangerouslySetInnerHTML={{ __html: safeStructuredData }} type="application/ld+json" />
+    </>
+  );
+}

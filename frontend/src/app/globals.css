@@ -1,0 +1,91 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --background: oklch(0.99 0.006 75);
+  --foreground: oklch(0.22 0.02 42);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.02 42);
+  --primary: oklch(0.58 0.17 39);
+  --primary-foreground: oklch(0.99 0.006 75);
+  --secondary: oklch(0.95 0.025 70);
+  --secondary-foreground: oklch(0.32 0.055 45);
+  --muted: oklch(0.96 0.01 70);
+  --muted-foreground: oklch(0.51 0.025 46);
+  --border: oklch(0.9 0.016 69);
+  --input: oklch(0.9 0.016 69);
+  --ring: oklch(0.68 0.14 43);
+  --destructive: oklch(0.57 0.22 27);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --font-sans: "Inter", "Segoe UI", sans-serif;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.17 0.012 43);
+  --foreground: oklch(0.94 0.012 75);
+  --card: oklch(0.21 0.014 43);
+  --card-foreground: oklch(0.94 0.012 75);
+  --primary: oklch(0.72 0.15 48);
+  --primary-foreground: oklch(0.2 0.03 42);
+  --secondary: oklch(0.27 0.022 47);
+  --secondary-foreground: oklch(0.88 0.02 72);
+  --muted: oklch(0.25 0.014 43);
+  --muted-foreground: oklch(0.69 0.025 65);
+  --border: oklch(0.31 0.018 46);
+  --input: oklch(0.31 0.018 46);
+  --ring: oklch(0.72 0.15 48);
+  --destructive: oklch(0.68 0.19 25);
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: color-mix(in oklch, var(--primary) 25%, transparent);
+}
+
+.quanh-day-map-icon {
+  background: transparent;
+  border: 0;
+}
+
+.quanh-day-map-pin {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 3px solid white;
+  border-radius: 9999px;
+  background: #d85d32;
+  color: white;
+  font-size: 15px;
+  box-shadow: 0 3px 12px rgb(75 30 10 / 35%);
+}

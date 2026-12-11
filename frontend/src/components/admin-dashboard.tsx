@@ -1,0 +1,442 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
+import { useAuth } from "@/components/auth-provider";
+import { LocationEditor } from "@/components/location-editor";
+import { SiteHeader } from "@/components/site-header";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { Area, Category, ManagedBusiness, ManagedBusinessPage } from "@/lib/types";
+
+type AdminUser = {
+  id: string;
+  email: string;
+  role: "owner" | "admin";
+  is_active: boolean;
+  created_at: string;
+};
+
+type AdminCategory = Category & { is_active: boolean };
+type Tab = "businesses" | "users" | "taxonomy";
+type BusinessFilter = "missing" | "pending" | "all";
+
+export function AdminDashboard() {
+  const router = useRouter();
+  const { user, isLoading, api } = useAuth();
+  const [tab, setTab] = useState<Tab>("businesses");
+  const [filter, setFilter] = useState<BusinessFilter>("missing");
+  const [businesses, setBusinesses] = useState<ManagedBusiness[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selectedIdRef = useRef<string | null>(null);
+  const [total, setTotal] = useState(0);
+  const [location, setLocation] = useState<{ lat: number | null; lng: number | null }>({
+    lat: null,
+    lng: null,
+  });
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [categories, setCategories] = useState<AdminCategory[]>([]);
+  const [areas, setAreas] = useState<Area[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [savingLocation, setSavingLocation] = useState(false);
+  const [userSearch, setUserSearch] = useState("");
+  const [categoryName, setCategoryName] = useState("");
+  const [categorySlug, setCategorySlug] = useState("");
+  const [areaName, setAreaName] = useState("");
+  const [areaSlug, setAreaSlug] = useState("");
+
+  const loadBusinesses = useCallback(async () => {
+    const params = new URLSearchParams();
+    if (filter === "missing") params.set("has_location", "false");
+    if (filter === "pending") params.set("status", "pending");
+    const response = await api<ManagedBusinessPage>(`/admin/businesses?${params.toString()}`);
+    setBusinesses(response.items);
+    setTotal(response.total);
+    const activeId = selectedIdRef.current;
+    const nextSelection =
+      response.items.find((business) => business.id === activeId) ?? response.items[0] ?? null;
+    selectedIdRef.current = nextSelection?.id ?? null;
+    setSelectedId(nextSelection?.id ?? null);
+    setLocation({ lat: nextSelection?.lat ?? null, lng: nextSelection?.lng ?? null });
+  }, [api, filter]);
+
+  const loadTaxonomy = useCallback(async () => {
+    const [categoryRows, areaRows] = await Promise.all([
+      api<AdminCategory[]>("/admin/categories"),
+      api<Area[]>("/admin/areas"),
+    ]);
+    setCategories(categoryRows);
+    setAreas(areaRows);
+  }, [api]);
+
+  const loadUsers = useCallback(async () => {
+    const query = new URLSearchParams();
+    if (userSearch.trim()) query.set("q", userSearch.trim());
+    setUsers(await api<AdminUser[]>(`/admin/users?${query.toString()}`));
+  }, [api, userSearch]);
+
+  useEffect(() => {
+    if (isLoading) return;
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
+    if (user.role !== "admin") {
+      router.replace("/dashboard");
+      return;
+    }
+    Promise.resolve()
+      .then(() => Promise.all([loadBusinesses(), loadTaxonomy(), loadUsers()]))
+      .catch((error: unknown) =>
+        toast.error(error instanceof Error ? error.message : "Không tải được dữ liệu quản trị."),
+      )
+      .finally(() => setLoading(false));
+  }, [isLoading, loadBusinesses, loadTaxonomy, loadUsers, router, user]);
+
+  const selected = businesses.find((business) => business.id === selectedId) ?? null;
+
+  const chooseBusiness = (business: ManagedBusiness) => {
+    selectedIdRef.current = business.id;
+    setSelectedId(business.id);
+    setLocation({ lat: business.lat, lng: business.lng });
+  };
+
+  const saveLocation = async () => {
+    if (!selected) return;
+    setSavingLocation(true);
+    try {
+      const response = await api<{ business: ManagedBusiness; warnings: string[] }>(
+        `/admin/businesses/${selected.id}/location`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(location),
+        },
+      );
+      if (response.warnings.length) response.warnings.forEach((warning) => toast.warning(warning));
+      else toast.success("Đã cập nhật tọa độ.");
+      await loadBusinesses();
+      setSelectedId(selected.id);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể cập nhật tọa độ.");
+    } finally {
+      setSavingLocation(false);
+    }
+  };
+
+  const updateStatus = async (business: ManagedBusiness, status: ManagedBusiness["status"]) => {
+    try {
+      await api(`/admin/businesses/${business.id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      });
+      toast.success(status === "approved" ? "Đã duyệt cơ sở." : "Đã cập nhật trạng thái.");
+      await loadBusinesses();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể cập nhật trạng thái.");
+    }
+  };
+
+  const updateUser = async (target: AdminUser, changes: Partial<Pick<AdminUser, "role" | "is_active">>) => {
+    try {
+      const updated = await api<AdminUser>(`/admin/users/${target.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(changes),
+      });
+      setUsers((current) => current.map((item) => (item.id === updated.id ? updated : item)));
+      toast.success("Đã cập nhật tài khoản.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể cập nhật tài khoản.");
+    }
+  };
+
+  const createCategory = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    try {
+      await api("/admin/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: categorySlug, name: categoryName, coming_soon: true }),
+      });
+      setCategorySlug("");
+      setCategoryName("");
+      await loadTaxonomy();
+      toast.success("Đã tạo danh mục.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể tạo danh mục.");
+    }
+  };
+
+  const createArea = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    try {
+      await api("/admin/areas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: areaSlug, name: areaName }),
+      });
+      setAreaSlug("");
+      setAreaName("");
+      await loadTaxonomy();
+      toast.success("Đã tạo khu vực.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể tạo khu vực.");
+    }
+  };
+
+  const editArea = async (area: Area) => {
+    const name = window.prompt("Tên khu vực mới:", area.name)?.trim();
+    if (!name || name === area.name) return;
+    try {
+      await api(`/admin/areas/${area.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+      await loadTaxonomy();
+      toast.success("Đã cập nhật khu vực.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể cập nhật khu vực.");
+    }
+  };
+
+  const toggleCategory = async (category: AdminCategory) => {
+    try {
+      await api(`/admin/categories/${category.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ is_active: !category.is_active }),
+      });
+      await loadTaxonomy();
+      toast.success(category.is_active ? "Đã khóa danh mục." : "Đã mở danh mục.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể cập nhật danh mục.");
+    }
+  };
+
+  if (isLoading || loading) {
+    return (
+      <>
+        <SiteHeader />
+        <main className="mx-auto max-w-7xl space-y-4 px-4 py-10">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-96 w-full" />
+        </main>
+      </>
+    );
+  }
+  if (!user || user.role !== "admin") return <SiteHeader />;
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Badge>ADMIN</Badge>
+            <h1 className="mt-3 text-3xl font-extrabold tracking-tight">Bảng điều khiển</h1>
+            <p className="mt-1 text-sm text-muted-foreground">{user.email}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {([
+              ["businesses", "Cơ sở"],
+              ["users", "Người dùng"],
+              ["taxonomy", "Danh mục & khu vực"],
+            ] as const).map(([key, label]) => (
+              <Button key={key} onClick={() => setTab(key)} variant={tab === key ? "default" : "outline"}>
+                {label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        {tab === "businesses" && (
+          <section className="mt-7">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold">Duyệt cơ sở và bổ sung tọa độ</h2>
+                <p className="text-sm text-muted-foreground">{total} cơ sở trong bộ lọc</p>
+              </div>
+              <select
+                aria-label="Lọc cơ sở"
+                className="h-11 rounded-xl border border-input bg-background px-3 text-sm"
+                onChange={(event) => setFilter(event.target.value as BusinessFilter)}
+                value={filter}
+              >
+                <option value="missing">Chưa có tọa độ</option>
+                <option value="pending">Chờ duyệt</option>
+                <option value="all">Tất cả</option>
+              </select>
+            </div>
+            <div className="grid gap-5 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.2fr)]">
+              <div className="max-h-[720px] space-y-2 overflow-y-auto pr-1">
+                {businesses.map((business) => (
+                  <Card className={selectedId === business.id ? "border-primary" : ""} key={business.id}>
+                    <CardContent className="p-4">
+                      <button className="w-full text-left" onClick={() => chooseBusiness(business)} type="button">
+                        <span className="block font-semibold">{business.name}</span>
+                        <span className="mt-1 block text-xs text-muted-foreground">
+                          {business.category_name} · {business.area_name}
+                        </span>
+                        <span className="mt-2 flex flex-wrap gap-2">
+                          <Badge>{business.status === "approved" ? "Đã duyệt" : business.status === "hidden" ? "Đang ẩn" : "Chờ duyệt"}</Badge>
+                          {!business.has_location && <Badge className="bg-amber-100 text-amber-900">Chưa có tọa độ</Badge>}
+                        </span>
+                      </button>
+                      <div className="mt-3 flex gap-2">
+                        <Button onClick={() => void updateStatus(business, "approved")} size="sm">Duyệt</Button>
+                        <Button onClick={() => void updateStatus(business, "hidden")} size="sm" variant="outline">Ẩn</Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+                {businesses.length === 0 && (
+                  <Card><CardContent className="text-sm text-muted-foreground">Không có cơ sở phù hợp bộ lọc.</CardContent></Card>
+                )}
+              </div>
+              {selected ? (
+                <Card>
+                  <CardContent className="space-y-5 p-5">
+                    <div>
+                      <h3 className="text-lg font-bold">{selected.name}</h3>
+                      <p className="mt-1 text-sm text-muted-foreground">{selected.address ?? "Chưa có địa chỉ"}</p>
+                    </div>
+                    <LocationEditor
+                      key={selected.id}
+                      address={selected.address}
+                      lat={location.lat}
+                      lng={location.lng}
+                      onAddressChange={() => undefined}
+                      onChange={(lat, lng) => setLocation({ lat, lng })}
+                    />
+                    <div className="flex flex-wrap gap-3">
+                      <Button disabled={savingLocation} onClick={() => void saveLocation()}>
+                        {savingLocation ? "Đang lưu..." : "Lưu tọa độ"}
+                      </Button>
+                      <Button onClick={() => void updateStatus(selected, "approved")} variant="outline">
+                        Duyệt cơ sở
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ) : (
+                <Card><CardContent className="text-sm text-muted-foreground">Chọn một cơ sở để xem bản đồ và cập nhật vị trí.</CardContent></Card>
+              )}
+            </div>
+          </section>
+        )}
+
+        {tab === "users" && (
+          <section className="mt-7">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold">Quản lý người dùng</h2>
+                <p className="text-sm text-muted-foreground">Tối đa 200 tài khoản trong mỗi lượt tải.</p>
+              </div>
+              <Input
+                className="max-w-sm"
+                onChange={(event) => setUserSearch(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") void loadUsers();
+                }}
+                placeholder="Tìm email..."
+                value={userSearch}
+              />
+              <Button onClick={() => void loadUsers()} variant="outline">Tìm</Button>
+            </div>
+            <div className="mt-4 space-y-2">
+              {users.map((target) => (
+                <Card key={target.id}>
+                  <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+                    <div>
+                      <p className="font-medium">{target.email}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {target.role === "admin" ? "Admin" : "Owner"} · {target.is_active ? "Đang hoạt động" : "Đã khóa"}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <select
+                        aria-label={`Vai trò ${target.email}`}
+                        className="h-10 rounded-lg border border-input bg-background px-2 text-sm"
+                        onChange={(event) =>
+                          void updateUser(target, { role: event.target.value as AdminUser["role"] })
+                        }
+                        value={target.role}
+                      >
+                        <option value="owner">Owner</option>
+                        <option value="admin">Admin</option>
+                      </select>
+                      <Button
+                        onClick={() => void updateUser(target, { is_active: !target.is_active })}
+                        size="sm"
+                        variant="outline"
+                      >
+                        {target.is_active ? "Khóa" : "Mở khóa"}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {tab === "taxonomy" && (
+          <section className="mt-7 grid gap-6 lg:grid-cols-2">
+            <Card>
+              <CardContent className="p-5">
+                <h2 className="text-xl font-bold">Danh mục</h2>
+                <form className="mt-4 grid gap-2 sm:grid-cols-[1fr_1fr_auto]" onSubmit={createCategory}>
+                  <Input onChange={(event) => setCategoryName(event.target.value)} placeholder="Tên danh mục" required value={categoryName} />
+                  <Input onChange={(event) => setCategorySlug(event.target.value)} placeholder="slug-viet-thuong" required value={categorySlug} />
+                  <Button type="submit">Thêm</Button>
+                </form>
+                <ul className="mt-4 divide-y divide-border">
+                  {categories.map((category) => (
+                    <li className="flex items-center justify-between gap-3 py-3" key={category.id}>
+                      <span>
+                        <span className="block font-medium">{category.name}</span>
+                        <span className="text-xs text-muted-foreground">{category.slug} · {category.is_active ? "Đang mở" : "Đã khóa"}</span>
+                      </span>
+                      <Button onClick={() => void toggleCategory(category)} size="sm" variant="outline">
+                        {category.is_active ? "Khóa" : "Mở"}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-5">
+                <h2 className="text-xl font-bold">Khu vực</h2>
+                <form className="mt-4 grid gap-2 sm:grid-cols-[1fr_1fr_auto]" onSubmit={createArea}>
+                  <Input onChange={(event) => setAreaName(event.target.value)} placeholder="Tên khu vực" required value={areaName} />
+                  <Input onChange={(event) => setAreaSlug(event.target.value)} placeholder="slug-viet-thuong" required value={areaSlug} />
+                  <Button type="submit">Thêm</Button>
+                </form>
+                <ul className="mt-4 divide-y divide-border">
+                  {areas.map((area) => (
+                    <li className="flex items-center justify-between gap-3 py-3" key={area.id}>
+                      <span>
+                        <span className="block font-medium">{area.name}</span>
+                        <span className="text-xs text-muted-foreground">{area.slug}</span>
+                      </span>
+                      <Button onClick={() => void editArea(area)} size="sm" variant="outline">Đổi tên</Button>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          </section>
+        )}
+      </main>
+    </>
+  );
+}

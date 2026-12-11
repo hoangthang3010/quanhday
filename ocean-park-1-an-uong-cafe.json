@@ -1,0 +1,6844 @@
+[
+  {
+    "address": "Đường Đại Dương 2, Tòa S2.07, The Sapphire 2, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "bakery",
+    "description": "Tiệm bánh và cà phê tại tòa S2.07, phân khu The Sapphire 2. Cà phê thơm cùng bánh ngọt, không gian thoải mái hiện đại, phù hợp gia đình có trẻ nhỏ hoặc làm việc, thư giãn. Giá nước 30.000-55.000đ.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "09:00",
+        "23:00"
+      ],
+      "mon": [
+        "09:00",
+        "23:00"
+      ],
+      "sat": [
+        "09:00",
+        "23:00"
+      ],
+      "sun": [
+        "09:00",
+        "23:00"
+      ],
+      "thu": [
+        "09:00",
+        "23:00"
+      ],
+      "tue": [
+        "09:00",
+        "23:00"
+      ],
+      "wed": [
+        "09:00",
+        "23:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99331,
+    "lng": 105.94044,
+    "menu": [],
+    "name": "Patelin Bakery and Coffee",
+    "phone": "0966161436",
+    "price_range": 1,
+    "slug": "patelin-bakery-and-coffee-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.07",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê và trà phong cách tối giản hiện đại, không gian ấm cúng phù hợp làm việc, học tập, gặp gỡ. Có espresso, matcha latte, tiramisu, croissant nướng tại quán, refill nước lọc miễn phí.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "50% L'ittle Brew",
+    "phone": null,
+    "price_range": 2,
+    "slug": "50-little-brew-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "186 Hải Âu 3, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê phân khu Hải Âu, không gian trang nhã yên tĩnh, tầng 2 lý tưởng để học tập làm việc (ổ điện, kệ sách), có đồ chơi cho trẻ em. Cà phê, trà, sinh tố, nước ép tươi. Giá 40.000-60.000đ.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "07:00",
+        "21:00"
+      ],
+      "mon": [
+        "07:00",
+        "21:00"
+      ],
+      "sat": [
+        "07:00",
+        "21:00"
+      ],
+      "sun": [
+        "07:00",
+        "21:00"
+      ],
+      "thu": [
+        "07:00",
+        "21:00"
+      ],
+      "tue": [
+        "07:00",
+        "21:00"
+      ],
+      "wed": [
+        "07:00",
+        "21:00"
+      ]
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "AScoseco Coffee Ocean Park",
+    "phone": "0988879879",
+    "price_range": 2,
+    "slug": "ascoseco-coffee-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu 3",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "HA01-83, Đường Hải Âu 01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Chi nhánh Aha Coffee tại Ocean Park 1, không gian rộng rãi thoáng đãng, view tầng 2 nhìn thẳng ra mặt Hồ Ngọc Trai. Mạnh về các dòng trà hoa quả và kem hoa quả.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Aha Coffee Ocean Park",
+    "phone": null,
+    "price_range": 2,
+    "slug": "aha-coffee-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu 01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Shop S1-01.01.S18, Tòa S1.01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê tại shop chân đế tòa S1.01, thiết kế ấn tượng, menu đa dạng: cà phê, thức uống tốt cho sức khỏe, trái cây nhập khẩu, cocktail. Không gian chill, giá hợp lý.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99369,
+    "lng": 105.94306,
+    "menu": [],
+    "name": "Aimee Cafe Ocean Park",
+    "phone": null,
+    "price_range": 2,
+    "slug": "aimee-cafe-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S1.12, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Không gian cà phê thư giãn sang trọng, nội thất thoáng đãng, phù hợp tụ họp bạn bè. Giá tham khảo 25.000-150.000đ.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "07:00",
+        "22:00"
+      ],
+      "mon": [
+        "07:00",
+        "22:00"
+      ],
+      "sat": [
+        "07:00",
+        "22:00"
+      ],
+      "sun": [
+        "07:00",
+        "22:00"
+      ],
+      "thu": [
+        "07:00",
+        "22:00"
+      ],
+      "tue": [
+        "07:00",
+        "22:00"
+      ],
+      "wed": [
+        "07:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99642,
+    "lng": 105.94471,
+    "menu": [],
+    "name": "An Coffee Ocean Park",
+    "phone": "0987694777",
+    "price_range": 2,
+    "slug": "an-coffee-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.12",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "85 Hải Âu 1, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê không gian thoáng đãng, thiết kế gần gũi thiên nhiên, phù hợp trò chuyện bạn bè và đọc sách. Mở cửa 24h. Giá 35.000-55.000đ.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "00:00",
+        "23:59"
+      ],
+      "mon": [
+        "00:00",
+        "23:59"
+      ],
+      "sat": [
+        "00:00",
+        "23:59"
+      ],
+      "sun": [
+        "00:00",
+        "23:59"
+      ],
+      "thu": [
+        "00:00",
+        "23:59"
+      ],
+      "tue": [
+        "00:00",
+        "23:59"
+      ],
+      "wed": [
+        "00:00",
+        "23:59"
+      ]
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Anh Coffee Ocean Park",
+    "phone": "0937916999",
+    "price_range": 2,
+    "slug": "anh-coffee-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu 1",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "01S05, Tòa S2.16, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê không gian rừng xanh, chuyên cà phê hand brew, matcha, hojicha latte. Thương hiệu khởi nguồn từ Vinhomes Ocean Park.",
+    "facebook": "https://www.facebook.com/101374312996385",
+    "hours": {
+      "fri": [
+        "07:30",
+        "22:00"
+      ],
+      "mon": [
+        "07:30",
+        "22:00"
+      ],
+      "sat": [
+        "07:30",
+        "22:00"
+      ],
+      "sun": [
+        "07:30",
+        "22:00"
+      ],
+      "thu": [
+        "07:30",
+        "22:00"
+      ],
+      "tue": [
+        "07:30",
+        "22:00"
+      ],
+      "wed": [
+        "07:30",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99061704,
+    "lng": 105.94269868,
+    "menu": [],
+    "name": "Bean Brew Coffee",
+    "phone": "0822340234",
+    "price_range": 2,
+    "slug": "bean-brew-coffee-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.16",
+    "website": "https://bean-brew-coffee.gulagi.com/",
+    "zalo": null
+  },
+  {
+    "address": "Shop S1-01.01.S15, Tòa S1.01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán bánh mì và cà phê tại shop chân đế tòa S1.01. Bánh mì và cà phê, menu đa dạng, phù hợp mọi lứa tuổi.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99369,
+    "lng": 105.94306,
+    "menu": [],
+    "name": "Bánh Mì và Cà Phê Ocean Park",
+    "phone": null,
+    "price_range": 1,
+    "slug": "banh-mi-va-ca-phe-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Sao Biển 02-33, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê phong cách châu Âu hiện đại tại dãy biệt thự Sao Biển, mặt ngoài trắng với hoa đỏ, nội thất xanh lá - gỗ, cửa sổ vòm lớn, nhiều cây xanh, cho phép mang thú cưng. Cà phê, matcha latte, trà hoa quả, trà sữa, croissant bơ và croissant socola. Giá 35.000-55.000đ.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99598,
+    "lng": 105.95754,
+    "menu": [],
+    "name": "Cafe Florian Ocean Park",
+    "phone": null,
+    "price_range": 2,
+    "slug": "cafe-florian-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Sao Biển 02-33",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.12, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê tông màu gỗ tự nhiên kết hợp sơn đen kim loại, không gian kiến trúc cổ kính sang trọng, điểm check-in của giới trẻ.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "07:00",
+        "23:00"
+      ],
+      "mon": [
+        "07:00",
+        "23:00"
+      ],
+      "sat": [
+        "07:00",
+        "23:00"
+      ],
+      "sun": [
+        "07:00",
+        "23:00"
+      ],
+      "thu": [
+        "07:00",
+        "23:00"
+      ],
+      "tue": [
+        "07:00",
+        "23:00"
+      ],
+      "wed": [
+        "07:00",
+        "23:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99194,
+    "lng": 105.94406,
+    "menu": [],
+    "name": "Cafe Koffiiking",
+    "phone": null,
+    "price_range": 2,
+    "slug": "cafe-koffiiking-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.12",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê phong cách retro, nhiều góc sống ảo, không gian yên bình riêng tư, phù hợp làm việc hoặc hẹn hò. Không thu phụ phí chụp ảnh. Giá đồ uống 35.000-60.000đ.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.989753,
+    "lng": 105.942828,
+    "menu": [],
+    "name": "Charlie Coffee & Brew",
+    "phone": null,
+    "price_range": 2,
+    "slug": "charlie-coffee-brew-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Số 139 Hải Âu 01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Chi nhánh Cộng Cà Phê tại Ocean Park 1, giữ phong cách kiến trúc hoài cổ, màu xanh lính. Cà phê cốt dừa, bạc xỉu, cà phê phin Buôn Mê Thuột. Giá khoảng 30.000-60.000đ.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "07:00",
+        "23:00"
+      ],
+      "mon": [
+        "07:00",
+        "23:00"
+      ],
+      "sat": [
+        "07:00",
+        "23:00"
+      ],
+      "sun": [
+        "07:00",
+        "23:00"
+      ],
+      "thu": [
+        "07:00",
+        "23:00"
+      ],
+      "tue": [
+        "07:00",
+        "23:00"
+      ],
+      "wed": [
+        "07:00",
+        "23:00"
+      ]
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Cộng Cà Phê Ocean Park",
+    "phone": null,
+    "price_range": 2,
+    "slug": "cong-ca-phe-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu 01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Vinhomes Ocean Park 1, đối diện tòa Technopark 45 tầng, gần VinUni, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Bistro & café kiến trúc hiện đại với mái vòm sóng, tường kính, vườn và hồ cảnh quan, khu ngồi ngoài trời. Dự kiến khai trương 01/04/2026.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "ENSORA Bistro & Café",
+    "phone": null,
+    "price_range": 2,
+    "slug": "ensora-bistro-cafe-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Đối diện Technopark, gần VinUni",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.08, Căn 01S20, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Nhà hàng - cà phê phong cách cổ điển châu Âu, thảm họa tiết, bàn gỗ kết hợp vật liệu thủy tinh.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "09:00",
+        "22:00"
+      ],
+      "mon": [
+        "09:00",
+        "22:00"
+      ],
+      "sat": [
+        "09:00",
+        "22:00"
+      ],
+      "sun": [
+        "09:00",
+        "22:00"
+      ],
+      "thu": [
+        "09:00",
+        "22:00"
+      ],
+      "tue": [
+        "09:00",
+        "22:00"
+      ],
+      "wed": [
+        "09:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.9934,
+    "lng": 105.94168,
+    "menu": [],
+    "name": "Felecia Restaurant – Coffee",
+    "phone": "0981004211",
+    "price_range": 2,
+    "slug": "felecia-restaurant-coffee-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.08",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "S1.01-08, Tòa S1.01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Chi nhánh Gemini Coffee tại chân đế tòa S1.01, Vinhomes Ocean Park 1. Cà phê, trà, trà sữa, sinh tố, đá xay. Giá tham khảo 30.000-60.000đ.",
+    "facebook": "https://www.facebook.com/GeminiCoffee.OceanPark",
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99369,
+    "lng": 105.94306,
+    "menu": [],
+    "name": "Gemini Coffee S1.01 Ocean Park",
+    "phone": "0936878886",
+    "price_range": 2,
+    "slug": "gemini-coffee-s101-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.01",
+    "website": "https://geminicoffee.vn/",
+    "zalo": null
+  },
+  {
+    "address": "Tầng 1, TTTM Vincom Mega Mall, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê phong cách rustic/vintage, đồ nội thất tái chế, họa tiết thổ cẩm. Chuyên cà phê truyền thống, giá chỉ từ 30.000-40.000đ. Nằm tại tầng 1 TTTM Vincom Mega Mall.",
+    "facebook": "https://www.facebook.com/GeminiCoffee.OceanPark",
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Gemini Coffee Vincom Mega Mall Ocean Park",
+    "phone": "0934493886",
+    "price_range": 1,
+    "slug": "gemini-coffee-vincom-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park",
+    "website": "https://geminicoffee.vn/",
+    "zalo": null
+  },
+  {
+    "address": "Căn 101S19, Tòa Zurich 1 (ZR1), Hải Đăng, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê hiện đại tại khu The Zurich, decor như quán pub thu nhỏ, phù hợp ngồi trò chuyện hoặc làm việc với laptop. Có ship nội khu Ocean Park 1. Mint mocha latte, sô cô la nóng, matcha, tiramisu.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "08:00",
+        "22:00"
+      ],
+      "mon": [
+        "08:00",
+        "22:00"
+      ],
+      "sat": [
+        "08:00",
+        "22:00"
+      ],
+      "sun": [
+        "08:00",
+        "22:00"
+      ],
+      "thu": [
+        "08:00",
+        "22:00"
+      ],
+      "tue": [
+        "08:00",
+        "22:00"
+      ],
+      "wed": [
+        "08:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99599,
+    "lng": 105.937666,
+    "menu": [],
+    "name": "HUB coffee&space",
+    "phone": "0368893333",
+    "price_range": 2,
+    "slug": "hub-coffee-space-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - The Zurich, Tòa ZR1",
+    "website": "https://www.instagram.com/hub.coffeeandspace",
+    "zalo": null
+  },
+  {
+    "address": "Nhà số SB22 – 32, Đường Sao Biển, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Chi nhánh Highlands Coffee trong biệt thự góc view hồ Ngọc Trai, không gian sang trọng. Cà phê, trà, bánh mì, buns.",
+    "facebook": "https://www.facebook.com/highlandscoffeevietnam/",
+    "hours": {
+      "fri": [
+        "07:00",
+        "23:00"
+      ],
+      "mon": [
+        "07:00",
+        "23:00"
+      ],
+      "sat": [
+        "07:00",
+        "23:00"
+      ],
+      "sun": [
+        "07:00",
+        "23:00"
+      ],
+      "thu": [
+        "07:00",
+        "23:00"
+      ],
+      "tue": [
+        "07:00",
+        "23:00"
+      ],
+      "wed": [
+        "07:00",
+        "23:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99442109,
+    "lng": 105.95809382,
+    "menu": [],
+    "name": "Highlands Coffee SB22 Ocean Park",
+    "phone": "02456780007",
+    "price_range": 2,
+    "slug": "highlands-coffee-sb22-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Sao Biển 22-32",
+    "website": "https://www.highlandscoffee.com.vn/",
+    "zalo": null
+  },
+  {
+    "name": "Highlands Coffee The Pavilion Ocean Park",
+    "slug": "highlands-coffee-pavilion-ocean-park",
+    "category": "cafe",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - The Pavilion, P4",
+    "description": "Highlands Coffee tại khu The Pavilion.",
+    "address": "P4, Lô đất B5-CT04, KĐT Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 21.00199589,
+    "lng": 105.94640582,
+    "phone": "02456782793",
+    "zalo": null,
+    "facebook": null,
+    "website": "https://www.highlandscoffee.com.vn/",
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "address": "Cạnh TTTM Vincom Mega Mall Ocean Park, đường Biển Hồ, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Cửa hàng Highlands Coffee đầu tiên tại Vinhomes Ocean Park 1 (mở cuối năm 2020), nằm cạnh TTTM Vincom Mega Mall Ocean Park, đường Biển Hồ.",
+    "facebook": "https://www.facebook.com/highlandscoffeevietnam/",
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Highlands Coffee Vincom Mega Mall Ocean Park",
+    "phone": null,
+    "price_range": 2,
+    "slug": "highlands-coffee-vincom-mega-mall-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park",
+    "website": "https://www.highlandscoffee.com.vn/",
+    "zalo": null
+  },
+  {
+    "name": "Highlands Coffee Vinhomes Ocean Park (S2.07)",
+    "slug": "highlands-coffee-s207-ocean-park",
+    "category": "cafe",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - SH06, Tòa S2.07",
+    "description": "Highlands Coffee tại chân đế tòa S2.07.",
+    "address": "SH06, Tòa S2.07, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99380438,
+    "lng": 105.94118883,
+    "phone": "02456780085",
+    "zalo": null,
+    "facebook": null,
+    "website": "https://www.highlandscoffee.com.vn/",
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "07:00",
+        "23:00"
+      ],
+      "tue": [
+        "07:00",
+        "23:00"
+      ],
+      "wed": [
+        "07:00",
+        "23:00"
+      ],
+      "thu": [
+        "07:00",
+        "23:00"
+      ],
+      "fri": [
+        "07:00",
+        "23:00"
+      ],
+      "sat": [
+        "07:00",
+        "23:00"
+      ],
+      "sun": [
+        "07:00",
+        "23:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "67 Hải Âu, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê vibe Nhật Bản trong căn biệt thự đối diện biển hồ Ocean Park. Không gian trong nhà và ngoài trời thoáng, có góc chòi kiểu vườn Nhật và hồ cá. Có đồ uống và bánh ngọt.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Housing Coffee Ocean Park",
+    "phone": null,
+    "price_range": 2,
+    "slug": "housing-coffee-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "HA02-94, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê tầng trệt khu shophouse Hải Âu 02, có khu ngồi ngoài trời. Khai trương 26/10/2026. Phục vụ cà phê, trà, nước ép, sinh tố.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Hồng Lam Cafe",
+    "phone": "0393799999",
+    "price_range": 2,
+    "slug": "hong-lam-cafe-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu 02",
+    "website": null,
+    "zalo": "0393799999"
+  },
+  {
+    "address": "Tòa S2.05, Khu đô thị Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê phong vị cà phê đường phố truyền thống Hà Nội, món đặc trưng là cà phê trứng.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "07:00",
+        "23:00"
+      ],
+      "mon": [
+        "07:00",
+        "23:00"
+      ],
+      "sat": [
+        "07:00",
+        "23:00"
+      ],
+      "sun": [
+        "07:00",
+        "23:00"
+      ],
+      "thu": [
+        "07:00",
+        "23:00"
+      ],
+      "tue": [
+        "07:00",
+        "23:00"
+      ],
+      "wed": [
+        "07:00",
+        "23:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99223,
+    "lng": 105.93982,
+    "menu": [],
+    "name": "Kafa Café Ocean Park",
+    "phone": "0983246996",
+    "price_range": 2,
+    "slug": "kafa-cafe-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.05",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Phố đi bộ Malibu Walk Ocean, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Katinat Coffee & Tea House tại tuyến phố đi bộ Malibu Walk Ocean, Vinhomes Ocean Park 1. Được cộng đồng cư dân thông báo sắp khai trương từ tháng 08/2026.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Katinat Malibu Walk Ocean",
+    "phone": null,
+    "price_range": 2,
+    "slug": "katinat-malibu-walk-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Phố đi bộ Malibu Walk Ocean",
+    "website": "https://katinat.vn/",
+    "zalo": null
+  },
+  {
+    "address": "Số 01 Hải Âu 01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê trang trí hồ cá koi Nhật Bản, điểm check-in đẹp. Giá khoảng 25.000-60.000đ.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "07:00",
+        "21:00"
+      ],
+      "mon": [
+        "07:00",
+        "21:00"
+      ],
+      "sat": [
+        "07:00",
+        "21:00"
+      ],
+      "sun": [
+        "07:00",
+        "21:00"
+      ],
+      "thu": [
+        "07:00",
+        "21:00"
+      ],
+      "tue": [
+        "07:00",
+        "21:00"
+      ],
+      "wed": [
+        "07:00",
+        "21:00"
+      ]
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Koi Coffee Ocean Park",
+    "phone": null,
+    "price_range": 2,
+    "slug": "koi-coffee-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu 01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "LY'HA Kafé",
+    "slug": "lyha-kafe-ocean-park",
+    "category": "cafe",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - 56 Sao Biển 19",
+    "description": "Cafe và bakery tại Sao Biển 19.",
+    "address": "56 Sao Biển 19, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99549217,
+    "lng": 105.95658997,
+    "phone": "0352040262",
+    "zalo": null,
+    "facebook": "https://www.facebook.com/Lyhacafe/",
+    "website": null,
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "07:30",
+        "23:00"
+      ],
+      "tue": [
+        "07:30",
+        "23:00"
+      ],
+      "wed": [
+        "07:30",
+        "23:00"
+      ],
+      "thu": [
+        "07:30",
+        "23:00"
+      ],
+      "fri": [
+        "07:30",
+        "23:00"
+      ],
+      "sat": [
+        "07:30",
+        "23:00"
+      ],
+      "sun": [
+        "07:30",
+        "23:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "name": "Laika Cafe",
+    "slug": "laika-cafe-ocean-park",
+    "category": "cafe",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Sao Biển SB11.63",
+    "description": "Cafe view biển hồ Ngọc Trai, có tầng thượng.",
+    "address": "Sao Biển SB11.63, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99447215,
+    "lng": 105.95464777,
+    "phone": "0969665589",
+    "zalo": null,
+    "facebook": "https://www.facebook.com/laikacafe.saobien/",
+    "website": null,
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "07:30",
+        "23:00"
+      ],
+      "tue": [
+        "07:30",
+        "23:00"
+      ],
+      "wed": [
+        "07:30",
+        "23:00"
+      ],
+      "thu": [
+        "07:30",
+        "23:00"
+      ],
+      "fri": [
+        "07:30",
+        "23:00"
+      ],
+      "sat": [
+        "07:30",
+        "23:00"
+      ],
+      "sun": [
+        "07:30",
+        "23:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "Sao Biển, SB11.63, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê không gian rộng rãi, sang trọng, tầng thượng view trọn vẹn biển hồ Ngọc Trai, ngắm bình minh và hoàng hôn. Cà phê muối, cà phê trứng, trà cao cấp, bánh ngọt. Giá 40.000-70.000đ.",
+    "facebook": "https://www.facebook.com/laikacafe.saobien/",
+    "hours": {
+      "fri": [
+        "07:16",
+        "23:00"
+      ],
+      "mon": [
+        "07:30",
+        "23:00"
+      ],
+      "sat": [
+        "07:16",
+        "23:00"
+      ],
+      "sun": [
+        "07:16",
+        "23:00"
+      ],
+      "thu": [
+        "07:16",
+        "23:00"
+      ],
+      "tue": [
+        "07:30",
+        "23:00"
+      ],
+      "wed": [
+        "07:30",
+        "23:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99447215,
+    "lng": 105.95464777,
+    "menu": [],
+    "name": "Laika Cafe Sao Biển",
+    "phone": "0969665589",
+    "price_range": 2,
+    "slug": "laika-cafe-sao-bien-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Sao Biển 11.63",
+    "website": "https://menu.laikacafe.co/",
+    "zalo": null
+  },
+  {
+    "address": "S18, Technopark, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Chi nhánh Laika Cafe tại tòa Technopark (một trong những tòa nhà thông minh), view sang VinUniversity. Khai trương 08/05/2022.",
+    "facebook": "https://www.facebook.com/laikacafevn",
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Laika Cafe Technopark",
+    "phone": null,
+    "price_range": 2,
+    "slug": "laika-cafe-technopark-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa Technopark S18",
+    "website": "https://menu.laikacafe.co/",
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.12, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê phong cách nhà cổ truyền thống Bắc Bộ, không gian rộng rãi thoải mái, phù hợp tụ tập bạn bè hoặc tổ chức event nhỏ, cảm giác như thưởng thức trà trước hiên nhà.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "07:00",
+        "23:00"
+      ],
+      "mon": [
+        "07:00",
+        "23:00"
+      ],
+      "sat": [
+        "07:00",
+        "23:00"
+      ],
+      "sun": [
+        "07:00",
+        "23:00"
+      ],
+      "thu": [
+        "07:00",
+        "23:00"
+      ],
+      "tue": [
+        "07:00",
+        "23:00"
+      ],
+      "wed": [
+        "07:00",
+        "23:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99194,
+    "lng": 105.94406,
+    "menu": [],
+    "name": "Làng Coffee Ocean Park",
+    "phone": "0971613535",
+    "price_range": 2,
+    "slug": "lang-coffee-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.12",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Biệt thự 01-02, San Hô, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê phong cách industrial hiện đại, không gian yên tĩnh như thư viện, bàn làm việc có ổ cắm, kệ sách, wifi mạnh. Phù hợp làm việc và sáng tạo.",
+    "facebook": "https://www.facebook.com/LesPathCoffee",
+    "hours": {
+      "fri": [
+        "07:30",
+        "22:00"
+      ],
+      "mon": [
+        "07:30",
+        "22:00"
+      ],
+      "sat": [
+        "07:30",
+        "22:00"
+      ],
+      "sun": [
+        "07:30",
+        "22:00"
+      ],
+      "thu": [
+        "07:30",
+        "22:00"
+      ],
+      "tue": [
+        "07:30",
+        "22:00"
+      ],
+      "wed": [
+        "07:30",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Lê's Path Coffee Ocean Park",
+    "phone": "0977253636",
+    "price_range": 2,
+    "slug": "les-path-coffee-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Biệt thự San Hô 01-02",
+    "website": "https://lepathcoffee.com/",
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê tại chân đế tòa S2.01, Vinhomes Ocean Park 1.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99044,
+    "lng": 105.94092,
+    "menu": [],
+    "name": "Morning Coffee Ocean Park",
+    "phone": null,
+    "price_range": 2,
+    "slug": "morning-coffee-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Biệt thự HA01-87, Đường Hải Âu 01, KĐT Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê tại biệt thự HA01-87, thức uống nguyên chất, menu giá phải chăng, hợp gu giới trẻ. Giá 35.000-65.000đ.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "08:00",
+        "23:00"
+      ],
+      "mon": [
+        "08:00",
+        "23:00"
+      ],
+      "sat": [
+        "08:00",
+        "23:00"
+      ],
+      "sun": [
+        "08:00",
+        "23:00"
+      ],
+      "thu": [
+        "08:00",
+        "23:00"
+      ],
+      "tue": [
+        "08:00",
+        "23:00"
+      ],
+      "wed": [
+        "08:00",
+        "23:00"
+      ]
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Nơi Cà Phê Ocean Park",
+    "phone": "0352305123",
+    "price_range": 2,
+    "slug": "noi-ca-phe-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Biệt thự Hải Âu 01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Ocean Cafe",
+    "slug": "ocean-cafe-ocean-park",
+    "category": "cafe",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - 27 Hải Âu",
+    "description": "Cafe ngắm biển hồ Ocean Park.",
+    "address": "27 Hải Âu, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": null,
+    "lng": null,
+    "phone": null,
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "address": "HD09, SP.BH 18, KĐT Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê Oola tại KĐT Vinhomes Ocean Park 1.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 21.001118,
+    "lng": 105.942174,
+    "menu": [],
+    "name": "Oola Vinhomes Ocean Park 1",
+    "phone": null,
+    "price_range": 2,
+    "slug": "oola-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Phê La Vinhomes Ocean Park",
+    "slug": "phe-la-ocean-park",
+    "category": "cafe",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa H1 Masteri Waterfront, Hải Đăng 8",
+    "description": "Chuỗi trà sữa ô long Phê La (trà cao nguyên Đà Lạt), có cả cà phê. Món nên gọi: Ô Long Nhài Sữa.",
+    "address": "Tầng 1, Tòa H1 Masteri Waterfront, Hải Đăng 8, KĐT Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99527804,
+    "lng": 105.94471302,
+    "phone": "19003013",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "07:00",
+        "22:30"
+      ],
+      "tue": [
+        "07:00",
+        "22:30"
+      ],
+      "wed": [
+        "07:00",
+        "22:30"
+      ],
+      "thu": [
+        "07:00",
+        "22:30"
+      ],
+      "fri": [
+        "07:00",
+        "22:30"
+      ],
+      "sat": [
+        "07:00",
+        "22:30"
+      ],
+      "sun": [
+        "07:00",
+        "22:30"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "1S16, Tòa S2.10, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Chi nhánh Phúc Long Coffee & Tea tại chân đế tòa S2.10. Trà sữa Phúc Long, trà đào, trà vải, trà ô long, cà phê sữa.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99279,
+    "lng": 105.94282,
+    "menu": [],
+    "name": "Phúc Long Coffee & Tea S2.10",
+    "phone": null,
+    "price_range": 2,
+    "slug": "phuc-long-s210-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.10",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Sakura Coffee",
+    "slug": "sakura-coffee-ocean-park",
+    "category": "cafe",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - 02 Hải Âu 9",
+    "description": "Cafe không gian rộng, dễ ngồi lâu.",
+    "address": "02 Hải Âu 9, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "lat": null,
+    "lng": null,
+    "phone": null,
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "address": "Tòa S1.08, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Chi nhánh thứ hai của Shaballa Coffee Tea tại Vinhomes Ocean Park 1. Cà phê, trà sữa trân châu đường đen, trà hoa quả, kem.",
+    "facebook": "https://www.facebook.com/ShaballaCoffeeTea.VinHome",
+    "hours": {
+      "fri": [
+        "07:00",
+        "23:00"
+      ],
+      "mon": [
+        "07:00",
+        "23:00"
+      ],
+      "sat": [
+        "07:00",
+        "23:00"
+      ],
+      "sun": [
+        "07:00",
+        "23:00"
+      ],
+      "thu": [
+        "07:00",
+        "23:00"
+      ],
+      "tue": [
+        "07:00",
+        "23:00"
+      ],
+      "wed": [
+        "07:00",
+        "23:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99418,
+    "lng": 105.94342,
+    "menu": [],
+    "name": "Shaballa Coffee Tea S1.08",
+    "phone": "0799710333",
+    "price_range": 2,
+    "slug": "shaballa-coffee-tea-s108-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.08",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.02, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê và trà thiết kế tối giản với nhiều mảng xanh, không gian rộng, cửa kính trong suốt. Phục vụ cà phê, trà sữa (nổi tiếng trà sữa trân châu đường đen), trà hoa quả, kem. Có ship nội khu.",
+    "facebook": "https://www.facebook.com/ShaballaCoffeeTea.VinHome",
+    "hours": {
+      "fri": [
+        "07:00",
+        "23:00"
+      ],
+      "mon": [
+        "07:00",
+        "23:00"
+      ],
+      "sat": [
+        "07:00",
+        "23:00"
+      ],
+      "sun": [
+        "07:00",
+        "23:00"
+      ],
+      "thu": [
+        "07:00",
+        "23:00"
+      ],
+      "tue": [
+        "07:00",
+        "23:00"
+      ],
+      "wed": [
+        "07:00",
+        "23:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.990901,
+    "lng": 105.941031,
+    "menu": [],
+    "name": "Shaballa Coffee Tea S2.02",
+    "phone": "0788276333",
+    "price_range": 2,
+    "slug": "shaballa-coffee-tea-s202-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.02",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "TTTM Vincom Mega Mall Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Chi nhánh Shaballa Coffee Tea trong TTTM Vincom Mega Mall Ocean Park. Cà phê, trà sữa, trà hoa quả, kem.",
+    "facebook": "https://www.facebook.com/ShaballaCoffeeTea.VinHome",
+    "hours": {
+      "fri": [
+        "07:00",
+        "23:00"
+      ],
+      "mon": [
+        "07:00",
+        "23:00"
+      ],
+      "sat": [
+        "07:00",
+        "23:00"
+      ],
+      "sun": [
+        "07:00",
+        "23:00"
+      ],
+      "thu": [
+        "07:00",
+        "23:00"
+      ],
+      "tue": [
+        "07:00",
+        "23:00"
+      ],
+      "wed": [
+        "07:00",
+        "23:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Shaballa Coffee Tea Vincom Mega Mall",
+    "phone": "0967145888",
+    "price_range": 2,
+    "slug": "shaballa-coffee-tea-vincom-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "R1.03 01.S08, The Ruby, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Cà phê và bánh theo phong cách Zen - Nhật Bản, kiến trúc tối giản sang trọng, cửa kính mặt ngoài đón nắng sớm, decor bình gốm và kệ gỗ. Giá 45.000-65.000đ.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "07:00",
+        "22:30"
+      ],
+      "mon": [
+        "07:00",
+        "22:30"
+      ],
+      "sat": [
+        "07:00",
+        "22:30"
+      ],
+      "sun": [
+        "07:00",
+        "22:30"
+      ],
+      "thu": [
+        "07:00",
+        "22:30"
+      ],
+      "tue": [
+        "07:00",
+        "22:30"
+      ],
+      "wed": [
+        "07:00",
+        "22:30"
+      ]
+    },
+    "images": [],
+    "lat": 21.00185,
+    "lng": 105.9434,
+    "menu": [],
+    "name": "Sora Cafe and Bread",
+    "phone": null,
+    "price_range": 2,
+    "slug": "sora-cafe-and-bread-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - The Ruby, Tòa R1.03",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Starbucks Ocean Park Hải Âu Villa",
+    "slug": "starbucks-ocean-park",
+    "category": "cafe",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Lô Thương Mại HA01, Hải Âu",
+    "description": "Cửa hàng Starbucks tại khu biệt thự Hải Âu, Vinhomes Ocean Park 1. Mở cửa 7 ngày/tuần, đóng cửa lúc 22:00.",
+    "address": "Lô Thương Mại HA01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99309399,
+    "lng": 105.95935204,
+    "phone": "02466871596",
+    "zalo": null,
+    "facebook": null,
+    "website": "https://starbucks.vn/",
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "07:00",
+        "22:00"
+      ],
+      "tue": [
+        "07:00",
+        "22:00"
+      ],
+      "wed": [
+        "07:00",
+        "22:00"
+      ],
+      "thu": [
+        "07:00",
+        "22:00"
+      ],
+      "fri": [
+        "07:00",
+        "22:00"
+      ],
+      "sat": [
+        "07:00",
+        "22:00"
+      ],
+      "sun": [
+        "07:00",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "Số 91 Hải Âu 01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Quán cà phê phong cách Nhật Bản, tông trắng, nhiều cây xanh, view nhìn thẳng ra bãi biển nhân tạo Ocean Park. Có đồ uống ngon và bánh ngọt. Giá 35.000-65.000đ.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "08:00",
+        "22:00"
+      ],
+      "mon": [
+        "08:00",
+        "22:00"
+      ],
+      "sat": [
+        "08:00",
+        "22:00"
+      ],
+      "sun": [
+        "08:00",
+        "22:00"
+      ],
+      "thu": [
+        "08:00",
+        "22:00"
+      ],
+      "tue": [
+        "08:00",
+        "22:00"
+      ],
+      "wed": [
+        "08:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Tane Cafe",
+    "phone": "0976949750",
+    "price_range": 2,
+    "slug": "tane-cafe-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu 01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Tane Kafe",
+    "slug": "tane-kafe-ocean-park",
+    "category": "cafe",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu 01-91",
+    "description": "Quán cafe check-in đẹp khu Hải Âu.",
+    "address": "Hải Âu 01-91, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "lat": null,
+    "lng": null,
+    "phone": null,
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "address": "Lô L1-23, TTTM Vincom Mega Mall Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Chi nhánh The Coffee House trong TTTM Vincom Mega Mall Ocean Park. Cà phê, trà sữa, CloudTea, Hi-Tea.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.993375,
+    "lng": 105.959789,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Cold Brew Sữa Tươi",
+        "price": 45000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "CloudTea Oolong Nướng Kem Dừa Đá Xay",
+        "price": 55000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "CloudTea Oolong Nướng Caramel",
+        "price": 55000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Trà Hạt Sen - Đá",
+        "price": 49000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Trà Long Nhãn Hạt Sen",
+        "price": 49000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Hồng Trà Sữa Trân Châu",
+        "price": 55000
+      }
+    ],
+    "name": "The Coffee House Vincom Mega Mall Ocean Park",
+    "phone": null,
+    "price_range": 2,
+    "slug": "the-coffee-house-vincom-mega-mall-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "The Coffee House Vincom Ocean Park",
+    "slug": "the-coffee-house-vincom-ocean-park",
+    "category": "cafe",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park",
+    "description": "Cà phê, trà và đồ uống đá xay.",
+    "address": "TTTM Vincom Mega Mall Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99337459,
+    "lng": 105.95978864,
+    "phone": null,
+    "zalo": null,
+    "facebook": null,
+    "website": "https://thecoffeehouse.com/",
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "07:00",
+        "22:00"
+      ],
+      "tue": [
+        "07:00",
+        "22:00"
+      ],
+      "wed": [
+        "07:00",
+        "22:00"
+      ],
+      "thu": [
+        "07:00",
+        "22:00"
+      ],
+      "fri": [
+        "07:00",
+        "22:00"
+      ],
+      "sat": [
+        "07:00",
+        "22:00"
+      ],
+      "sun": [
+        "07:00",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "Số HA01-SP.01-28, Đường Hải Âu 01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Chi nhánh mới của The Coffee House tại Vinhomes Ocean Park 1, khai trương 12/12/2026. Không gian rộng rãi, hiện đại, có quầy bar cà phê.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "The Coffee House Vivuland",
+    "phone": null,
+    "price_range": 2,
+    "slug": "the-coffee-house-vivuland-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu 01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "The Fitzroy Cafe & Bistro",
+    "slug": "fitzroy-cafe-ocean-park",
+    "category": "cafe",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - 1 Hải Âu 1",
+    "description": "Cafe kết hợp bistro, có đồ ăn nhẹ.",
+    "address": "1 Hải Âu 1, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.992255,
+    "lng": 105.953429,
+    "phone": null,
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "name": "Tracy's Corner",
+    "slug": "tracys-corner-ocean-park",
+    "category": "cafe",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - SP23-28, Sao Biển 19A",
+    "description": "Cafe tại Sao Biển 19A.",
+    "address": "SP23-28, Sao Biển 19A, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99582988,
+    "lng": 105.95822566,
+    "phone": "0877799770",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "address": "Tầng 1, Tòa S2.17, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "cafe",
+    "description": "Thương hiệu cà phê đặc sản, hạt cà phê chọn lọc, rang xay và pha chế bởi barista giàu kinh nghiệm. Không gian tầng 1 tòa S2.17. Giá 25.000-65.000đ.",
+    "facebook": "https://www.facebook.com/twitterbeanscoffeeofficial",
+    "hours": {
+      "fri": [
+        "07:00",
+        "22:00"
+      ],
+      "mon": [
+        "07:00",
+        "22:00"
+      ],
+      "sat": [
+        "07:00",
+        "22:00"
+      ],
+      "sun": [
+        "07:00",
+        "22:00"
+      ],
+      "thu": [
+        "07:00",
+        "22:00"
+      ],
+      "tue": [
+        "07:00",
+        "22:00"
+      ],
+      "wed": [
+        "07:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.98996,
+    "lng": 105.942888,
+    "menu": [],
+    "name": "Twitter Beans Coffee Ocean Park",
+    "phone": "02439142666",
+    "price_range": 2,
+    "slug": "twitter-beans-coffee-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.17",
+    "website": "https://twitterbeanscoffee.com/",
+    "zalo": null
+  },
+  {
+    "address": "HD5A-SP-41 và HD5A-SP-45, Malibu, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "fast-food",
+    "description": "Gà rán, mì Ý, khoai tây chiên. Chi nhánh Malibu khai trương 30/11/2026, combo khai trương 79.000 VNĐ.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Jollibee Malibu Ocean Park",
+    "phone": null,
+    "price_range": 2,
+    "slug": "jollibee-malibu-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Malibu, Hải Đăng 5",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "fast-food",
+    "description": "Gà rán sốt ngọt kiểu Philippines, mì Ý sốt cà chua, khoai tây chiên.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "09:30",
+        "22:00"
+      ],
+      "mon": [
+        "09:30",
+        "22:00"
+      ],
+      "sat": [
+        "09:30",
+        "22:00"
+      ],
+      "sun": [
+        "09:30",
+        "22:00"
+      ],
+      "thu": [
+        "09:30",
+        "22:00"
+      ],
+      "tue": [
+        "09:30",
+        "22:00"
+      ],
+      "wed": [
+        "09:30",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Jollibee Vincom Ocean Park",
+    "phone": null,
+    "price_range": 2,
+    "slug": "jollibee-vincom-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park, Tầng 4",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "KFC Vincom Ocean Park",
+    "slug": "kfc-vincom-ocean-park",
+    "category": "fast-food",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park - Gian L4-04, Tầng 4",
+    "description": "Gà rán, burger, cơm gà KFC, gà giòn không xương, khoai tây chiên.",
+    "address": "L04-04, Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99428119,
+    "lng": 105.95955282,
+    "phone": "19006886",
+    "zalo": null,
+    "facebook": "https://www.facebook.com/KFCVietnam/",
+    "website": "http://www.kfcvietnam.com.vn/",
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "10:00",
+        "22:00"
+      ],
+      "tue": [
+        "10:00",
+        "22:00"
+      ],
+      "wed": [
+        "10:00",
+        "22:00"
+      ],
+      "thu": [
+        "10:00",
+        "22:00"
+      ],
+      "fri": [
+        "10:00",
+        "22:00"
+      ],
+      "sat": [
+        "10:00",
+        "22:00"
+      ],
+      "sun": [
+        "10:00",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "fast-food",
+    "description": "Đồ ăn nhanh chuẩn Hàn, burger, gà rán, gà viên, khoai lắc.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Lotteria Vincom Ocean Park",
+    "phone": null,
+    "price_range": 2,
+    "slug": "lotteria-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park, Tầng 4",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Texas Chicken Vincom Ocean Park",
+    "slug": "texas-chicken-ocean-park",
+    "category": "fast-food",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park - Tầng 4",
+    "description": "Gà rán giòn tươi 100% gà tươi, gà cay ướp 5 loại ớt, burger tôm, cánh gà, khoai tây chiên.",
+    "address": "L4-27-28, Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.9940455,
+    "lng": 105.95948216,
+    "phone": "02466584057",
+    "zalo": null,
+    "facebook": "https://www.facebook.com/TexaschickenVN/",
+    "website": "https://texaschickenvn.com/",
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "10:00",
+        "21:30"
+      ],
+      "tue": [
+        "10:00",
+        "21:30"
+      ],
+      "wed": [
+        "10:00",
+        "21:30"
+      ],
+      "thu": [
+        "10:00",
+        "21:30"
+      ],
+      "fri": [
+        "10:00",
+        "21:30"
+      ],
+      "sat": [
+        "10:00",
+        "21:30"
+      ],
+      "sun": [
+        "10:00",
+        "21:30"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "name": "bb.q Chicken Vinhomes Ocean Park 1",
+    "slug": "bbq-chicken-ocean-park",
+    "category": "fast-food",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.12, căn 01S10",
+    "description": "Gà rán Hàn Quốc bb.q Chicken.",
+    "address": "Tòa S2.12, căn 01S10, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "lat": 20.99219538,
+    "lng": 105.94416713,
+    "phone": "0978533316",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "10:00",
+        "22:00"
+      ],
+      "tue": [
+        "10:00",
+        "22:00"
+      ],
+      "wed": [
+        "10:00",
+        "22:00"
+      ],
+      "thu": [
+        "10:00",
+        "22:00"
+      ],
+      "fri": [
+        "10:00",
+        "22:00"
+      ],
+      "sat": [
+        "10:00",
+        "22:00"
+      ],
+      "sun": [
+        "10:00",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "L4-20, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Nhà hàng Âu/Ý, pizza đế giòn, pasta, steak, sườn nướng BBQ kiểu Mỹ, món Việt và Mexico. Giá 70.000-690.000 VNĐ/món.",
+    "facebook": "https://www.facebook.com/alfrescosvietnam/",
+    "hours": {
+      "fri": [
+        "11:00",
+        "22:00"
+      ],
+      "mon": [
+        "11:00",
+        "22:00"
+      ],
+      "sat": [
+        "11:00",
+        "22:00"
+      ],
+      "sun": [
+        "11:00",
+        "22:00"
+      ],
+      "thu": [
+        "11:00",
+        "22:00"
+      ],
+      "tue": [
+        "11:00",
+        "22:00"
+      ],
+      "wed": [
+        "11:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Al Fresco's",
+    "phone": "02432020358",
+    "price_range": 3,
+    "slug": "al-frescos-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park, Tầng 4, L4-20",
+    "website": "https://alfrescos.com.vn/",
+    "zalo": null
+  },
+  {
+    "address": "01 Hải Âu, KĐT Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Steakhouse nướng khói kiểu Argentina, tomahawk, ribeye, tacos, empanadas, view biển hồ. Giờ mở cửa chia 2 ca trưa/tối.",
+    "facebook": "https://www.facebook.com/profile.php?id=61570177223379",
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.992419,
+    "lng": 105.953783,
+    "menu": [],
+    "name": "BORN FIRE - Smoke Grill & BBQ",
+    "phone": "0866655268",
+    "price_range": 4,
+    "slug": "born-fire-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu 01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "BT Hải Âu 01-01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Ẩm thực Thái Lan, gần 100 món, lẩu Thái Tomyum, Pad Thai, gỏi xoài cá trê, gà nướng sốt Thái. Giá 150.000-300.000 VNĐ/người.",
+    "facebook": "https://www.facebook.com/KohYamThai",
+    "hours": {
+      "fri": [
+        "11:00",
+        "22:00"
+      ],
+      "mon": [
+        "11:00",
+        "22:00"
+      ],
+      "sat": [
+        "11:00",
+        "22:00"
+      ],
+      "sun": [
+        "11:00",
+        "22:00"
+      ],
+      "thu": [
+        "11:00",
+        "22:00"
+      ],
+      "tue": [
+        "11:00",
+        "22:00"
+      ],
+      "wed": [
+        "11:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.992662,
+    "lng": 105.959631,
+    "menu": [],
+    "name": "Bếp Thái Koh Yam",
+    "phone": "0901165577",
+    "price_range": 3,
+    "slug": "bep-thai-koh-yam-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Biệt thự Hải Âu 01-01",
+    "website": "https://kohyam.vn/",
+    "zalo": null
+  },
+  {
+    "address": "Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Lẩu riêu cua gia truyền gần 40 năm 3 thế hệ, không gian chill. Chi nhánh Ocean Park 1 khai trương cuối tháng 10/2026.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Cậu Chiến Quán Xưa - Lẩu Riêu Cua Gia Truyền",
+    "phone": null,
+    "price_range": null,
+    "slug": "cau-chien-quan-xua-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Don Chicken Vinhomes Ocean Park",
+    "slug": "don-chicken-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - 33 San Hô 05",
+    "description": "Gà rán Hàn Quốc, tokbokki.",
+    "address": "33 San Hô 05, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": null,
+    "lng": null,
+    "phone": "18006634",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "10:30",
+        "21:30"
+      ],
+      "tue": [
+        "10:30",
+        "21:30"
+      ],
+      "wed": [
+        "10:30",
+        "21:30"
+      ],
+      "thu": [
+        "10:30",
+        "21:30"
+      ],
+      "fri": [
+        "10:30",
+        "21:30"
+      ],
+      "sat": [
+        "10:30",
+        "21:30"
+      ],
+      "sun": [
+        "10:30",
+        "21:30"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "name": "Dookki",
+    "slug": "dookki-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park - Tầng 4",
+    "description": "Buffet lẩu tokbokki Hàn Quốc tự chọn, 7 loại sốt, cơm trộn kim chi kết bữa. Buffet 139.000 VNĐ/người lớn.",
+    "address": "Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99332369,
+    "lng": 105.960488,
+    "phone": "02462902864",
+    "zalo": null,
+    "facebook": "https://www.facebook.com/DookkivincomOceanPark",
+    "website": "https://dookkivietnam.vn/",
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "10:30",
+        "22:00"
+      ],
+      "tue": [
+        "10:30",
+        "22:00"
+      ],
+      "wed": [
+        "10:30",
+        "22:00"
+      ],
+      "thu": [
+        "10:30",
+        "22:00"
+      ],
+      "fri": [
+        "10:30",
+        "22:00"
+      ],
+      "sat": [
+        "10:30",
+        "22:00"
+      ],
+      "sun": [
+        "10:30",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "name": "GU Hotpot - Buffet Lẩu",
+    "slug": "gu-hotpot-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park - Tầng 4",
+    "description": "Nhà hàng buffet lẩu trong Vincom Mega Mall Ocean Park.",
+    "address": "TTTM Vincom Mega Mall Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99389132,
+    "lng": 105.95938755,
+    "phone": "0357181376",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "10:00",
+        "22:00"
+      ],
+      "tue": [
+        "10:00",
+        "22:00"
+      ],
+      "wed": [
+        "10:00",
+        "22:00"
+      ],
+      "thu": [
+        "10:00",
+        "22:00"
+      ],
+      "fri": [
+        "10:00",
+        "22:00"
+      ],
+      "sat": [
+        "10:00",
+        "22:00"
+      ],
+      "sun": [
+        "10:00",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "name": "Gogi House",
+    "slug": "gogi-house-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park - Tầng 4",
+    "description": "Thịt nướng Hàn Quốc, buffet nướng lẩu không khói, thịt bò Mỹ, panchan kèm. Buffet 249.000-529.000 VNĐ/người, gọi món từ 69.000 VNĐ.",
+    "address": "L4-30, Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.9943545,
+    "lng": 105.95909116,
+    "phone": "02473007370",
+    "zalo": null,
+    "facebook": null,
+    "website": "http://gogi.com.vn/",
+    "price_range": 3,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "10:00",
+        "22:00"
+      ],
+      "tue": [
+        "10:00",
+        "22:00"
+      ],
+      "wed": [
+        "10:00",
+        "22:00"
+      ],
+      "thu": [
+        "10:00",
+        "22:00"
+      ],
+      "fri": [
+        "10:00",
+        "22:00"
+      ],
+      "sat": [
+        "09:30",
+        "22:00"
+      ],
+      "sun": [
+        "09:30",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "01S12A, Tòa S2.15, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Nhà hàng Hy Lạp, món Gyros, ẩm thực Địa Trung Hải.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99117,
+    "lng": 105.94357,
+    "menu": [],
+    "name": "Greek Gyros",
+    "phone": null,
+    "price_range": null,
+    "slug": "greek-gyros-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.15, 01S12A",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Nhà hàng trong khu ẩm thực Vincom Mega Mall Ocean Park (theo danh sách gian hàng ẩm thực chính thức của Vincom).",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.993893,
+    "lng": 105.959389,
+    "menu": [],
+    "name": "Gui Gui",
+    "phone": null,
+    "price_range": 2,
+    "slug": "gui-gui-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park, Tầng 4",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Sao Biển 22-24, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Nhà hàng Hàn Quốc, thịt nướng BBQ, bossam, cơm trộn đá, kimchi jjigae, jajangmyeon. Giá khoảng 200.000 VNĐ/người.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "10:30",
+        "22:00"
+      ],
+      "mon": [
+        "10:30",
+        "22:00"
+      ],
+      "sat": [
+        "10:30",
+        "22:00"
+      ],
+      "sun": [
+        "10:30",
+        "22:00"
+      ],
+      "thu": [
+        "10:30",
+        "22:00"
+      ],
+      "tue": [
+        "10:30",
+        "22:00"
+      ],
+      "wed": [
+        "10:30",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99598,
+    "lng": 105.95754,
+    "menu": [],
+    "name": "Gyeong Bokgung",
+    "phone": "0379372017",
+    "price_range": 3,
+    "slug": "gyeong-bokgung-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Sao Biển 22-24",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Haidilao Hot Pot",
+    "slug": "haidilao-hot-pot-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park - Tầng L1",
+    "description": "Lẩu Tứ Xuyên nổi tiếng Trung Quốc, dịch vụ làm nail, múa mì, quầy bar đồ uống tự chế biến. Giá 300.000-500.000 VNĐ/người.",
+    "address": "Tầng 1, L1-17, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99318102,
+    "lng": 105.95985145,
+    "phone": "02439039090",
+    "zalo": null,
+    "facebook": "https://www.facebook.com/HaidilaoVietnam/",
+    "website": "https://haidilao.com.vn/",
+    "price_range": 3,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "10:00",
+        "01:30"
+      ],
+      "tue": [
+        "10:00",
+        "01:30"
+      ],
+      "wed": [
+        "10:00",
+        "01:30"
+      ],
+      "thu": [
+        "10:00",
+        "01:30"
+      ],
+      "fri": [
+        "10:00",
+        "01:30"
+      ],
+      "sat": [
+        "10:00",
+        "01:30"
+      ],
+      "sun": [
+        "10:00",
+        "01:30"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "name": "Haochi Dimsum Taipei",
+    "slug": "haochi-dimsum-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - 27 Hải Âu 1",
+    "description": "Dimsum Đài Loan.",
+    "address": "27 Hải Âu 1, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99267909,
+    "lng": 105.9581026,
+    "phone": "0961691629",
+    "zalo": null,
+    "facebook": null,
+    "website": "http://haochidimsum.vn/menu-premium",
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "name": "Hải Sư",
+    "slug": "hai-su-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park - Tầng 4",
+    "description": "Nhà hàng trong khu ẩm thực Vincom (theo danh sách gian hàng Vincom).",
+    "address": "Tầng 4, Vincom Mega Mall Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "phone": null,
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "name": "Kichi-Kichi",
+    "slug": "kichi-kichi-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park - Tầng 4",
+    "description": "Buffet lẩu băng chuyền phong cách Nhật, hơn 60 loại topping, 5 vị nước lẩu. Buffet trưa 269.000 VNĐ, tối 299.000 VNĐ/người.",
+    "address": "TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.9940511,
+    "lng": 105.95945559,
+    "phone": "02473000218",
+    "zalo": null,
+    "facebook": "https://www.facebook.com/kichi.oceanpark",
+    "website": "https://kichi.com.vn/",
+    "price_range": 3,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "10:00",
+        "22:00"
+      ],
+      "tue": [
+        "10:00",
+        "22:00"
+      ],
+      "wed": [
+        "10:00",
+        "22:00"
+      ],
+      "thu": [
+        "10:00",
+        "22:00"
+      ],
+      "fri": [
+        "10:00",
+        "22:00"
+      ],
+      "sat": [
+        "09:30",
+        "22:00"
+      ],
+      "sun": [
+        "09:30",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "name": "King BBQ",
+    "slug": "king-bbq-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park - Tầng 4",
+    "description": "Buffet nướng lẩu Hàn Quốc, hơn 200 món, nước sốt King độc quyền. Giá buffet khoảng 250.000-500.000 VNĐ/người.",
+    "address": "L4-16-17, Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99389875,
+    "lng": 105.95938981,
+    "phone": "02466885266",
+    "zalo": null,
+    "facebook": "https://www.facebook.com/KingBBQ.VN",
+    "website": "http://kingbbq.vn/",
+    "price_range": 3,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "10:00",
+        "22:00"
+      ],
+      "tue": [
+        "10:00",
+        "22:00"
+      ],
+      "wed": [
+        "10:00",
+        "22:00"
+      ],
+      "thu": [
+        "10:00",
+        "22:00"
+      ],
+      "fri": [
+        "10:00",
+        "22:00"
+      ],
+      "sat": [
+        "10:00",
+        "22:00"
+      ],
+      "sun": [
+        "10:00",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "226 Hải Âu 03, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Buffet nướng lẩu Hàn Quốc, lòng bò nướng, nhiều vị lẩu, buffet từ 139.000 VNĐ/người.",
+    "facebook": "https://www.facebook.com/kkulbbqvn.OceanPark",
+    "hours": {
+      "fri": [
+        "11:00",
+        "22:30"
+      ],
+      "mon": [
+        "11:00",
+        "22:30"
+      ],
+      "sat": [
+        "11:00",
+        "22:30"
+      ],
+      "sun": [
+        "11:00",
+        "22:30"
+      ],
+      "thu": [
+        "11:00",
+        "22:30"
+      ],
+      "tue": [
+        "11:00",
+        "22:30"
+      ],
+      "wed": [
+        "11:00",
+        "22:30"
+      ]
+    },
+    "images": [],
+    "lat": 20.989532,
+    "lng": 105.952018,
+    "menu": [],
+    "name": "Kkul BBQ & Hotpot",
+    "phone": "0987379269",
+    "price_range": 2,
+    "slug": "kkul-bbq-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu 03",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Làng Chài Hạ Long - Ẩm Thực Làng Chài",
+    "slug": "lang-chai-ha-long-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Sảnh Tòa S1.01",
+    "description": "Hải sản tươi sống: chả mực, bún bề bề, bún tôm, lẩu hải sản. Giờ mở cửa theo ca sáng và tối (06:00-14:00 và 17:00-22:00).",
+    "address": "Sảnh Tòa S1.01, KĐT Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99369,
+    "lng": 105.94306,
+    "phone": "0812302525",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "address": "SH 0688, Đại lộ San Hô, KĐT Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Lẩu nướng tự chọn, nướng than hoa buổi tối, thịt bò tươi. Mở bán từ 02/12/2026.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Lẩu Nướng Ohh Chill",
+    "phone": "0906255886",
+    "price_range": null,
+    "slug": "ohh-chill-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Đại lộ San Hô, SH 0688",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "M01-L3, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Lẩu nấm thiên nhiên, combo 390.000 VNĐ cho 3 khách, 690.000 VNĐ cho 5 khách, sức chứa khoảng 100 khách.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Lẩu Nấm Gia Khánh",
+    "phone": "0886395868",
+    "price_range": 3,
+    "slug": "lau-nam-gia-khanh-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park, M01-L3",
+    "website": "https://launamgiakhanh.vn/",
+    "zalo": null
+  },
+  {
+    "address": "Thời Đại 15A, Thiên Đường Ẩm Thực, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Lẩu cá dọn 99.000 VNĐ, set lẩu đoàn viên 999.000 VNĐ, lẩu cá nhân và lẩu nhóm. Khai trương 01/09/2026, đối diện Vincom.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Lẩu Đỉnh Kao",
+    "phone": null,
+    "price_range": 2,
+    "slug": "lau-dinh-kao-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Thời Đại 15A, Thiên Đường Ẩm Thực",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Lẩu Đài Loan buffet, bò Mỹ/Úc, heo Iberico, quầy buffet gia vị chấm, rau và tráng miệng. Buffet người lớn 439.000 VNĐ.",
+    "facebook": "https://www.facebook.com/Manwah.Taiwanese.Hotpot.GoldenGateGroup/",
+    "hours": {
+      "fri": [
+        "11:00",
+        "22:00"
+      ],
+      "mon": [
+        "11:00",
+        "22:00"
+      ],
+      "sat": [
+        "11:00",
+        "22:00"
+      ],
+      "sun": [
+        "11:00",
+        "22:00"
+      ],
+      "thu": [
+        "11:00",
+        "22:00"
+      ],
+      "tue": [
+        "11:00",
+        "22:00"
+      ],
+      "wed": [
+        "11:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.994025,
+    "lng": 105.959784,
+    "menu": [],
+    "name": "Manwah Taiwanese Hot Pot",
+    "phone": "02473000655",
+    "price_range": 4,
+    "slug": "manwah-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park, Tầng 4",
+    "website": "https://manwah.com.vn/",
+    "zalo": null
+  },
+  {
+    "address": "L4-26, Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Nhà hàng Hàn Quốc, gà xào bắp cải phô mai, gà rút xương sốt cay ngọt, mì lạnh. Giá khoảng 50.000-250.000 VNĐ/người.",
+    "facebook": "https://www.facebook.com/Mrdakgalbioceanpark",
+    "hours": {
+      "fri": [
+        "10:00",
+        "22:00"
+      ],
+      "mon": [
+        "10:00",
+        "22:00"
+      ],
+      "sat": [
+        "10:00",
+        "22:00"
+      ],
+      "sun": [
+        "10:00",
+        "22:00"
+      ],
+      "thu": [
+        "10:00",
+        "22:00"
+      ],
+      "tue": [
+        "10:00",
+        "22:00"
+      ],
+      "wed": [
+        "10:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99419,
+    "lng": 105.959725,
+    "menu": [],
+    "name": "Mr. Dakgalbi",
+    "phone": "0398586197",
+    "price_range": 2,
+    "slug": "mr-dakgalbi-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park, Tầng 4, L4-26",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Ẩm thực Nhật Bản, mỳ ramen, sashimi, cơm cuộn, món nướng chuẩn vị Nhật.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Mỳ Long",
+    "phone": null,
+    "price_range": null,
+    "slug": "my-long-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park, Tầng 4",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Nhà Hàng Chay An Du",
+    "slug": "an-du-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - 29 San Hô 2B",
+    "description": "Nhà hàng chay, không gian thanh tịnh.",
+    "address": "29 San Hô 2B, KĐT Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "lat": null,
+    "lng": null,
+    "phone": "0979638229",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "09:00",
+        "21:00"
+      ],
+      "tue": [
+        "09:00",
+        "21:00"
+      ],
+      "wed": [
+        "09:00",
+        "21:00"
+      ],
+      "thu": [
+        "09:00",
+        "21:00"
+      ],
+      "fri": [
+        "09:00",
+        "21:00"
+      ],
+      "sat": [
+        "09:00",
+        "21:00"
+      ],
+      "sun": [
+        "09:00",
+        "21:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "name": "Nhà Hàng Hải Sản Hoa Biển",
+    "slug": "hai-san-hoa-bien-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - HA03 122-124",
+    "description": "Hải sản: bề bề hấp sả, ghẹ rang muối Hong Kong, tôm sú cháy tỏi, lẩu hải sản.",
+    "address": "HA03 122-124, KĐT Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": null,
+    "lng": null,
+    "phone": "0966624877",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "10:00",
+        "23:00"
+      ],
+      "tue": [
+        "10:00",
+        "23:00"
+      ],
+      "wed": [
+        "10:00",
+        "23:00"
+      ],
+      "thu": [
+        "10:00",
+        "23:00"
+      ],
+      "fri": [
+        "10:00",
+        "23:00"
+      ],
+      "sat": [
+        "10:00",
+        "23:00"
+      ],
+      "sun": [
+        "10:00",
+        "23:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "San Hô 06-130-132, KĐT Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Nhà hàng Nhật Bản, sushi, sashimi, cơm bento, món nướng, phòng riêng 4-30 người. Giá khoảng 400.000-500.000 VNĐ/người.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "10:00",
+        "22:00"
+      ],
+      "mon": [
+        "10:00",
+        "22:00"
+      ],
+      "sat": [
+        "10:00",
+        "22:00"
+      ],
+      "sun": [
+        "10:00",
+        "22:00"
+      ],
+      "thu": [
+        "10:00",
+        "22:00"
+      ],
+      "tue": [
+        "10:00",
+        "22:00"
+      ],
+      "wed": [
+        "10:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.991715,
+    "lng": 105.945555,
+    "menu": [],
+    "name": "Nhà Hàng Nhật Bản Minori",
+    "phone": "0854168888",
+    "price_range": 4,
+    "slug": "minori-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - San Hô 06-130-132",
+    "website": "https://nhahangminori.vn/",
+    "zalo": null
+  },
+  {
+    "name": "Nhà Hàng Tiểu Minh",
+    "slug": "tieu-minh-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - San Hô SH2A-SP.18",
+    "description": "Ẩm thực Trung Hoa truyền thống.",
+    "address": "San Hô SH2A-SP.18-02 & 18-06, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": null,
+    "lng": null,
+    "phone": "0395128128",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "08:00",
+        "21:00"
+      ],
+      "tue": [
+        "08:00",
+        "21:00"
+      ],
+      "wed": [
+        "08:00",
+        "21:00"
+      ],
+      "thu": [
+        "08:00",
+        "21:00"
+      ],
+      "fri": [
+        "08:00",
+        "21:00"
+      ],
+      "sat": [
+        "08:00",
+        "21:00"
+      ],
+      "sun": [
+        "08:00",
+        "21:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "L4-02, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Ẩm thực Huế, bún bò Huế, bánh khoái, bánh nậm, bánh bèo. Giá 50.000-150.000 VNĐ/người.",
+    "facebook": "https://www.facebook.com/nhahangnethue/",
+    "hours": {
+      "fri": [
+        "09:00",
+        "21:30"
+      ],
+      "mon": [
+        "09:00",
+        "21:30"
+      ],
+      "sat": [
+        "09:00",
+        "21:30"
+      ],
+      "sun": [
+        "09:00",
+        "21:30"
+      ],
+      "thu": [
+        "09:00",
+        "21:30"
+      ],
+      "tue": [
+        "09:00",
+        "21:30"
+      ],
+      "wed": [
+        "09:00",
+        "21:30"
+      ]
+    },
+    "images": [],
+    "lat": 20.993719,
+    "lng": 105.960183,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún bò Huế",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Cơm hến",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bánh bột lọc",
+        "price": null
+      }
+    ],
+    "name": "Nét Huế",
+    "phone": "0916186815",
+    "price_range": 2,
+    "slug": "net-hue-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park, Tầng 4, L4-02",
+    "website": "https://nethue.com.vn/",
+    "zalo": null
+  },
+  {
+    "name": "Olli's Pizza",
+    "slug": "ollis-pizza-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - S215/01S16",
+    "description": "Pizza chuẩn vị Ý.",
+    "address": "S215/01S16, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99117,
+    "lng": 105.94357,
+    "phone": null,
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "name": "Pai Kin Khao",
+    "slug": "pai-kin-khao-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - 131 Hải Âu",
+    "description": "Nhà hàng Thái tại khu Hải Âu (giờ mở cửa buổi chiều-tối theo dữ liệu địa điểm).",
+    "address": "131 Hải Âu, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99088744,
+    "lng": 105.95152734,
+    "phone": "0965281518",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "17:30",
+        "22:00"
+      ],
+      "tue": [
+        "17:30",
+        "22:00"
+      ],
+      "wed": [
+        "17:30",
+        "22:00"
+      ],
+      "thu": [
+        "17:30",
+        "22:00"
+      ],
+      "fri": [
+        "17:30",
+        "22:00"
+      ],
+      "sat": [
+        "17:30",
+        "22:00"
+      ],
+      "sun": [
+        "17:30",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "Sao Biển, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Pizza và steak phong cách phương Tây, không gian thân thiện gia đình. Giá khoảng 200.000 VNĐ/người.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.996381,
+    "lng": 105.954911,
+    "menu": [],
+    "name": "Retro Pizza & Steak Ocean Park",
+    "phone": null,
+    "price_range": 3,
+    "slug": "retro-pizza-steak-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Sao Biển",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Khu HA2.133, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Nhà hàng ẩm thực Châu Âu, món Âu chế biến bởi đầu bếp chuyên nghiệp.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Sammy",
+    "phone": null,
+    "price_range": 3,
+    "slug": "sammy-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - HA2.133",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Nhà hàng Nhật Bản, sushi, sashimi tươi, set lẩu và nướng kiểu Nhật với bạch tuộc, mực ống, ba chỉ bò Mỹ.",
+    "facebook": "https://www.facebook.com/sushimikoto/",
+    "hours": {
+      "fri": [
+        "09:00",
+        "22:00"
+      ],
+      "mon": [
+        "09:00",
+        "22:00"
+      ],
+      "sat": [
+        "09:00",
+        "22:00"
+      ],
+      "sun": [
+        "09:00",
+        "22:00"
+      ],
+      "thu": [
+        "09:00",
+        "22:00"
+      ],
+      "tue": [
+        "09:00",
+        "22:00"
+      ],
+      "wed": [
+        "09:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Sushimi Koto",
+    "phone": "1900988934",
+    "price_range": 3,
+    "slug": "sushimi-koto-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park, Tầng 4",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Lô 22-23, Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Nhà hàng Thái Lan, Pad Thai, Tom Yum, miến xào hải sản, chả tôm. Giá khoảng 200.000-400.000 VNĐ/người.",
+    "facebook": "https://www.facebook.com/thaiexpress.vietnam",
+    "hours": {
+      "fri": [
+        "10:00",
+        "22:00"
+      ],
+      "mon": [
+        "10:00",
+        "22:00"
+      ],
+      "sat": [
+        "10:00",
+        "22:00"
+      ],
+      "sun": [
+        "10:00",
+        "22:00"
+      ],
+      "thu": [
+        "10:00",
+        "22:00"
+      ],
+      "tue": [
+        "10:00",
+        "22:00"
+      ],
+      "wed": [
+        "10:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Thai Express",
+    "phone": "02466885288",
+    "price_range": 3,
+    "slug": "thai-express-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park, Tầng 4, Lô 22-23",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Thai Market Restaurant",
+    "slug": "thai-market-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park - Tầng 4",
+    "description": "Nhà hàng Thái Lan, hơn 100 món Thái, Pad Thai, Tom Yum, cơm chiên dứa, xôi xoài. Khai trương 07/08/2026.",
+    "address": "L4-29, Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99393642,
+    "lng": 105.95930182,
+    "phone": "19000207",
+    "zalo": null,
+    "facebook": "https://www.facebook.com/thaimarket.restaurant",
+    "website": "https://thaimarket.com.vn/",
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "10:00",
+        "22:00"
+      ],
+      "tue": [
+        "10:00",
+        "22:00"
+      ],
+      "wed": [
+        "10:00",
+        "22:00"
+      ],
+      "thu": [
+        "10:00",
+        "22:00"
+      ],
+      "fri": [
+        "10:00",
+        "22:00"
+      ],
+      "sat": [
+        "10:00",
+        "22:00"
+      ],
+      "sun": [
+        "10:00",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Lẩu bò tươi Triều Châu, thịt bò tươi thái tay, khay bò dài 1m, bò viên Triều Châu, nước lẩu collagen táo đỏ kỷ tử. Từ khoảng 300.000 VNĐ/người.",
+    "facebook": "https://www.facebook.com/tianlong.laubotuoitrieuchau",
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.994185,
+    "lng": 105.95925,
+    "menu": [],
+    "name": "Tian Long - Lẩu Bò Tươi Triều Châu",
+    "phone": null,
+    "price_range": 4,
+    "slug": "tian-long-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park, Tầng 4",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Trâu Tươi Kiến Minh",
+    "slug": "trau-tuoi-kien-minh-ocean-park",
+    "category": "nha-hang",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park - Tầng 4",
+    "description": "Nhà hàng chuyên các món thịt trâu tươi, không gian rộng phù hợp tiệc, sự kiện gia đình.",
+    "address": "Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "phone": "0904999222",
+    "zalo": null,
+    "facebook": "https://www.facebook.com/TrauTuoiKienMinh/",
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "08:00",
+        "22:00"
+      ],
+      "tue": [
+        "08:00",
+        "22:00"
+      ],
+      "wed": [
+        "08:00",
+        "22:00"
+      ],
+      "thu": [
+        "08:00",
+        "22:00"
+      ],
+      "fri": [
+        "08:00",
+        "22:00"
+      ],
+      "sat": [
+        "08:00",
+        "22:00"
+      ],
+      "sun": [
+        "08:00",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "L4-21, Tầng 4, TTTM Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "nha-hang",
+    "description": "Thịt nướng Yakiniku Nhật Bản nướng bếp ga tại bàn, lưỡi bò kẹp chanh, sốt mơ, cơm trộn bát đá. Khoảng 300.000-375.000 VNĐ/người. Khai trương 01/08/2026.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.993545,
+    "lng": 105.959755,
+    "menu": [],
+    "name": "UME Yakiniku",
+    "phone": "0914538855",
+    "price_range": 4,
+    "slug": "ume-yakiniku-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park, Tầng 4, L4-21",
+    "website": "https://umeyakiniku.vn/",
+    "zalo": null
+  },
+  {
+    "address": "01S16, Tòa S1.10, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bánh mì pate 25-35k, pate jambon, pate giò, thập cẩm đặc biệt; freeship.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99527,
+    "lng": 105.94422,
+    "menu": [
+      {
+        "description": "25.000-35.000đ",
+        "image": null,
+        "name": "Bánh mì pate jambon",
+        "price": 25000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bánh mì pate giò",
+        "price": 25000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bánh mì thập cẩm đặc biệt",
+        "price": 35000
+      }
+    ],
+    "name": "Bami - Bánh Mì Như Ý",
+    "phone": "0916041466",
+    "price_range": 1,
+    "slug": "bami-banh-mi-nhu-y-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.10, căn 01S16",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "BreadTalk Vincom Ocean Park",
+    "slug": "breadtalk-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park",
+    "description": "Tiệm bánh BreadTalk tại khu ẩm thực tầng 4 TTTM Vincom Mega Mall Ocean Park. Bánh mì, bánh ngọt kiểu Singapore.",
+    "address": "Tầng 4, TTTM Vincom Mega Mall Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99356182,
+    "lng": 105.95948215,
+    "phone": "02432053005",
+    "zalo": null,
+    "facebook": null,
+    "website": "http://breadtalkvietnam.com/",
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "07:00",
+        "22:00"
+      ],
+      "tue": [
+        "07:00",
+        "22:00"
+      ],
+      "wed": [
+        "07:00",
+        "22:00"
+      ],
+      "thu": [
+        "07:00",
+        "22:00"
+      ],
+      "fri": [
+        "07:00",
+        "22:00"
+      ],
+      "sat": [
+        "07:00",
+        "22:00"
+      ],
+      "sun": [
+        "07:00",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "Tòa S1.05, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bánh cuốn Cao Bằng ăn sáng tại tòa S1.05, combo 30-40k.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99463,
+    "lng": 105.94081,
+    "menu": [
+      {
+        "description": "Combo 30.000-40.000đ",
+        "image": null,
+        "name": "Bánh cuốn Cao Bằng",
+        "price": 30000
+      }
+    ],
+    "name": "Bánh Cuốn Cao Bằng",
+    "phone": null,
+    "price_range": 1,
+    "slug": "banh-cuon-cao-bang-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.05",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.09, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bánh cuốn Tuyên Quang tại chân đế tòa S2.09.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.992935,
+    "lng": 105.942672,
+    "menu": [],
+    "name": "Bánh Cuốn Tuyên Quang",
+    "phone": null,
+    "price_range": 1,
+    "slug": "banh-cuon-tuyen-quang-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.09",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Biển Hồ 10A - SP10.06, Đường Đại Tây Dương, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bánh mì nướng than, giao hàng trong Ocean Park.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Bánh Mì A Lành",
+    "phone": "0927662288",
+    "price_range": 1,
+    "slug": "banh-mi-a-lanh-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Biển Hồ 10A, SP10.06, Đại Tây Dương",
+    "website": null,
+    "zalo": "0927662288"
+  },
+  {
+    "address": "Tòa S2.15, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bánh mì, khai trương 11/08/2026.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99117,
+    "lng": 105.94357,
+    "menu": [],
+    "name": "Bánh Mì Bơ Ú",
+    "phone": "0357368343",
+    "price_range": 1,
+    "slug": "banh-mi-bo-u-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.15",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.05, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bánh mì tại chân đế tòa S2.05.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.992113,
+    "lng": 105.939283,
+    "menu": [],
+    "name": "Bánh Mì Hip",
+    "phone": null,
+    "price_range": 1,
+    "slug": "banh-mi-hip-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.05",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S1.05, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bánh mì pate truyền thống và bánh mì bơ tỏi nướng, freeship OCP1.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99463,
+    "lng": 105.94081,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Bánh mì pate truyền thống",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bánh mì bơ tỏi nướng",
+        "price": null
+      }
+    ],
+    "name": "Bánh Mì Oceanpark",
+    "phone": "0762277717",
+    "price_range": 1,
+    "slug": "banh-mi-oceanpark-s105-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.05",
+    "website": null,
+    "zalo": "0762277717"
+  },
+  {
+    "address": "Tòa S1.08, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bánh mì, xôi, cháo, bít tết; chuyển từ S2.15 về S1.08, đồng giá 10k đợt khai trương chuyển địa điểm.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99418,
+    "lng": 105.94342,
+    "menu": [
+      {
+        "description": "Giá khuyến mãi chuyển địa điểm",
+        "image": null,
+        "name": "Bánh mì",
+        "price": 10000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bít tết",
+        "price": null
+      }
+    ],
+    "name": "Bánh Mì Quốc Dân",
+    "phone": "0979285953",
+    "price_range": 1,
+    "slug": "banh-mi-quoc-dan-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.08",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "San Hô 06-82, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Phở bò đặc sản và lẩu bò nhúng dấm.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Phở bò",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Lẩu bò nhúng dấm",
+        "price": null
+      }
+    ],
+    "name": "Bò 888",
+    "phone": null,
+    "price_range": 2,
+    "slug": "bo-888-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - San Hô 06-82",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Bông Ốc Hải Phòng",
+    "slug": "bong-oc-hai-phong-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - SP-19, Phố Đi Bộ Malibu",
+    "description": "Ốc và hải sản tươi sống phong cách Hải Phòng, không gian ngoài trời.",
+    "address": "SP-19, Phố Đi Bộ Malibu, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": null,
+    "lng": null,
+    "phone": "0946252582",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "address": "Hải Âu 02.251, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Quán bún bò Huế tại khu Hải Âu 2.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Bún Bò Huế Hải Âu 2",
+    "phone": null,
+    "price_range": 2,
+    "slug": "bun-bo-hue-hai-au-2-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu 02.251",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bún bò Huế 50-80k, mở 06:00-22:00, khai trương 23/11/2026.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "06:00",
+        "22:00"
+      ],
+      "mon": [
+        "06:00",
+        "22:00"
+      ],
+      "sat": [
+        "06:00",
+        "22:00"
+      ],
+      "sun": [
+        "06:00",
+        "22:00"
+      ],
+      "thu": [
+        "06:00",
+        "22:00"
+      ],
+      "tue": [
+        "06:00",
+        "22:00"
+      ],
+      "wed": [
+        "06:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún bò Huế thường",
+        "price": 50000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún bò Huế thập cẩm",
+        "price": 60000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún bò Huế đặc biệt",
+        "price": 80000
+      }
+    ],
+    "name": "Bún Bò Huế Ngự Viên",
+    "phone": "0979987993",
+    "price_range": 2,
+    "slug": "bun-bo-hue-ngu-vien-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Gần Vincom Mega Mall",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.01, căn 01S15, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bún chả chuẩn Bắc, giá từ 35.000đ/bát, giao hàng miễn phí trong khu.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "06:30",
+        "21:00"
+      ],
+      "mon": [
+        "06:30",
+        "21:00"
+      ],
+      "sat": [
+        "06:30",
+        "21:00"
+      ],
+      "sun": [
+        "06:30",
+        "21:00"
+      ],
+      "thu": [
+        "06:30",
+        "21:00"
+      ],
+      "tue": [
+        "06:30",
+        "21:00"
+      ],
+      "wed": [
+        "06:30",
+        "21:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99044,
+    "lng": 105.94092,
+    "menu": [
+      {
+        "description": "Giá từ 35.000đ",
+        "image": null,
+        "name": "Bún chả",
+        "price": 35000
+      }
+    ],
+    "name": "Bún Chả Khuyên",
+    "phone": "0982081128",
+    "price_range": 1,
+    "slug": "bun-cha-khuyen-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.01, căn 01S15",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Hải Âu 3B-01, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bún chả nướng than hoa, bún mọc, nem rán, bánh cuốn Phủ Lý; mở 06:00-14:00 hằng ngày.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "06:00",
+        "14:00"
+      ],
+      "mon": [
+        "06:00",
+        "14:00"
+      ],
+      "sat": [
+        "06:00",
+        "14:00"
+      ],
+      "sun": [
+        "06:00",
+        "14:00"
+      ],
+      "thu": [
+        "06:00",
+        "14:00"
+      ],
+      "tue": [
+        "06:00",
+        "14:00"
+      ],
+      "wed": [
+        "06:00",
+        "14:00"
+      ]
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún chả Hà Nội",
+        "price": 50000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bánh cuốn Phủ Lý",
+        "price": 50000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún mọc",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Nem rán",
+        "price": null
+      }
+    ],
+    "name": "Bún Chả Thanh - Bánh Cuốn Phủ Lý",
+    "phone": "0912285566",
+    "price_range": 2,
+    "slug": "bun-cha-thanh-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Âu 3B-01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.16, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bún cá cay Hải Phòng 45-65k, cháo sườn sụn 45k, freeship trong Vin Ocean Park.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99087,
+    "lng": 105.94295,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún cá cay truyền thống",
+        "price": 45000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún cá cay thập cẩm",
+        "price": 55000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún cá đặc biệt",
+        "price": 65000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Cháo sườn sụn",
+        "price": 45000
+      }
+    ],
+    "name": "Bún Cá Cay Hải Phòng - Cô Lyn",
+    "phone": "0785286678",
+    "price_range": 2,
+    "slug": "bun-ca-cay-hai-phong-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.16 và S2.07",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Bún Hải Sản Phú Quý",
+    "slug": "bun-hai-san-phu-quy-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - San Hô 2A",
+    "description": "Bún hải sản tại khu San Hô 2A.",
+    "address": "San Hô 2A, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.98989451,
+    "lng": 105.94872495,
+    "phone": null,
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "address": "Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bún hải sản nhiều topping tại Ocean Park 1.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Bún Hải Sản Tuấn Béo",
+    "phone": null,
+    "price_range": 2,
+    "slug": "bun-hai-san-tuan-beo-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "12A TMDV, Tòa M1 Masteri, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bún riêu cua 45-85k, cơm rang, cháo thịt bằm; mở 06:30-14:30; freeship OCP1.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "06:30",
+        "14:30"
+      ],
+      "mon": [
+        "06:30",
+        "14:30"
+      ],
+      "sat": [
+        "06:30",
+        "14:30"
+      ],
+      "sun": [
+        "06:30",
+        "14:30"
+      ],
+      "thu": [
+        "06:30",
+        "14:30"
+      ],
+      "tue": [
+        "06:30",
+        "14:30"
+      ],
+      "wed": [
+        "06:30",
+        "14:30"
+      ]
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún riêu cua truyền thống",
+        "price": 55000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún riêu cua đặc biệt ốc bò",
+        "price": 85000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún riêu cua cổ điển",
+        "price": 45000
+      },
+      {
+        "description": "45.000đ trẻ em, 55.000đ người lớn",
+        "image": null,
+        "name": "Cháo thịt bằm",
+        "price": 55000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Cơm rang thập cẩm",
+        "price": 85000
+      }
+    ],
+    "name": "Bún Riêu Cua Mr Tâm",
+    "phone": "0972649692",
+    "price_range": 2,
+    "slug": "bun-rieu-cua-mr-tam-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - 12A TMDV, Tòa M1 Masteri Waterfront",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "SH 06-84, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bún riêu cua và bún/bánh đa cá Hải Phòng; bún cá đặc biệt 70k, bún riêu đặc biệt 65k; mở 06:00-14:00 và 17:30-22:00 (giờ 2 ca nên hours để null).",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún cá đặc biệt",
+        "price": 70000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún riêu cua đặc biệt",
+        "price": 65000
+      }
+    ],
+    "name": "Bún Riêu Cua và Bún Cá Hải Phòng Chất Căng",
+    "phone": null,
+    "price_range": 2,
+    "slug": "bun-rieu-cua-bun-ca-chat-cang-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - SH 06-84, Đại lộ San Hô",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S1.01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bún riêu tại chân đế tòa S1.01.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.990804,
+    "lng": 105.940707,
+    "menu": [],
+    "name": "Bún Riêu Cô Thuỷ",
+    "phone": "0975038958",
+    "price_range": 1,
+    "slug": "bun-rieu-co-thuy-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tầng 3, Vincom Mega Mall Ocean Park, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bún riêu tóp mỡ, lẩu bún riêu; chuyển về tầng 3 Vincom Mega Mall từ 14/08/2026.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Bún Riêu Tóp Mỡ Huyền Anh",
+    "phone": null,
+    "price_range": 2,
+    "slug": "bun-rieu-top-mo-huyen-anh-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tầng 3, Vincom Mega Mall Ocean Park, gian 12 Food Court",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "64 Malibu Walk, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bún đậu mắm tôm, mẹt từ 40k, mẹt đầy đủ 80k; còn có bún chả phên, chả cá Lã Vọng.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [
+      {
+        "description": "Mẹt từ 40.000đ, đầy đủ 80.000đ",
+        "image": null,
+        "name": "Bún đậu mắm tôm",
+        "price": 40000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún chả phên",
+        "price": 50000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Chả cá Lã Vọng",
+        "price": 145000
+      }
+    ],
+    "name": "Bún Đậu Làng Mơ",
+    "phone": "0965511648",
+    "price_range": 2,
+    "slug": "bun-dau-lang-mo-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - 64 Malibu Walk",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.12, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Bún ốc tại chân đế tòa S2.12.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99194,
+    "lng": 105.94406,
+    "menu": [],
+    "name": "Bún Ốc Bà Điền",
+    "phone": null,
+    "price_range": 2,
+    "slug": "bun-oc-ba-dien-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.12",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S1.06, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Xôi 15-50k, mì trộn 20-30k, đồ ăn vặt và đồ uống; freeship OCP1.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99495,
+    "lng": 105.93988,
+    "menu": [
+      {
+        "description": "Xôi 15.000-50.000đ",
+        "image": null,
+        "name": "Xôi thập cẩm",
+        "price": null
+      },
+      {
+        "description": "20.000-30.000đ",
+        "image": null,
+        "name": "Mì trộn",
+        "price": 20000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Nem chua rán",
+        "price": null
+      }
+    ],
+    "name": "Bếp Nhà Mochi Ocean Park",
+    "phone": "0968656937",
+    "price_range": 1,
+    "slug": "bep-nha-mochi-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.06",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Cơm văn phòng giao tận nơi trong OCP1, 35-50k/suất, menu thay đổi theo ngày.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Bếp Nhà Ngọc",
+    "phone": null,
+    "price_range": 1,
+    "slug": "bep-nha-ngoc-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Chao Quán Ocean Park",
+    "slug": "chao-quan-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - SH06-110 San Hô 11",
+    "description": "Quán nhậu Việt, cháo và các món nhậu.",
+    "address": "SH06-110 San Hô 11, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99132559,
+    "lng": 105.94630592,
+    "phone": "0906100866",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "address": "Tòa S2.09, căn 01S17, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Cháo lòng tại chân đế tòa S2.09.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99263,
+    "lng": 105.94242,
+    "menu": [],
+    "name": "Cháo Lòng 1984",
+    "phone": null,
+    "price_range": 1,
+    "slug": "chao-long-1984-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.09, căn 01S17",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Cháo lòng và bia hơi tại chân đế tòa S2.01.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.990203,
+    "lng": 105.940897,
+    "menu": [],
+    "name": "Cháo Lòng Thanh Nga",
+    "phone": "0962124957",
+    "price_range": 1,
+    "slug": "chao-long-thanh-nga-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Chè Chang Hi Vinhomes Ocean Park",
+    "slug": "che-chang-hi-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - 134 Ngọc Trai",
+    "description": "Quán chè tại đường Ngọc Trai.",
+    "address": "134 Ngọc Trai, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99471532,
+    "lng": 105.94715663,
+    "phone": "0989313666",
+    "zalo": null,
+    "facebook": "https://www.facebook.com/changhivinhomesoceanpark",
+    "website": null,
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "09:00",
+        "22:00"
+      ],
+      "tue": [
+        "09:00",
+        "22:00"
+      ],
+      "wed": [
+        "09:00",
+        "22:00"
+      ],
+      "thu": [
+        "09:00",
+        "22:00"
+      ],
+      "fri": [
+        "09:00",
+        "22:00"
+      ],
+      "sat": [
+        "09:00",
+        "22:00"
+      ],
+      "sun": [
+        "09:00",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "Shop 08 - sảnh S2.16, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Cơm gia đình thời bao cấp: cá kho, thịt rang cháy cạnh, canh chua; mở 11:00-14:30 và 18:00-21:00 (giờ 2 ca nên hours để null).",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99087,
+    "lng": 105.94295,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Cá kho",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Thịt rang cháy cạnh",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Canh chua",
+        "price": null
+      }
+    ],
+    "name": "Cơm Bao Cấp 1993s",
+    "phone": "0856658828",
+    "price_range": 2,
+    "slug": "com-bao-cap-1993s-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.16, Shop 08",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Cơm gà Hội An 65k, mì gà chua cay 60k, cơm suất 80-90k, giao hàng trong khu.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Cơm gà",
+        "price": 65000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Mì gà chua cay",
+        "price": 60000
+      },
+      {
+        "description": "80.000-90.000đ",
+        "image": null,
+        "name": "Cơm suất",
+        "price": 80000
+      }
+    ],
+    "name": "Cơm Gà Bà Nga",
+    "phone": "0823588799",
+    "price_range": 2,
+    "slug": "com-ga-ba-nga-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Cơm Niêu Singapore KOMBO",
+    "slug": "kombo-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - SH06-86 đường San Hô",
+    "description": "Cơm niêu Singapore, cơm cháy giòn.",
+    "address": "SH06-86 đường San Hô, KĐT Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "lat": 20.990646,
+    "lng": 105.947488,
+    "phone": null,
+    "zalo": null,
+    "facebook": null,
+    "website": "https://kombo.vn/",
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "address": "Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Cơm văn phòng chọn món 40.000đ/suất và bún đậu, freeship.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [
+      {
+        "description": "2 món chính, 1 món phụ, kèm canh",
+        "image": null,
+        "name": "Cơm văn phòng chọn món",
+        "price": 40000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún đậu",
+        "price": null
+      }
+    ],
+    "name": "Cơm Văn Phòng 1995",
+    "phone": "0775863526",
+    "price_range": 1,
+    "slug": "com-van-phong-1995-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Dê Ngon Quán By Chef Thái Râu",
+    "slug": "de-ngon-quan-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - 29 Hải Âu 1",
+    "description": "Chuyên các món dê.",
+    "address": "29 Hải Âu 1, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "lat": null,
+    "lng": null,
+    "phone": null,
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "name": "Goods Court - Food Court Vincom Ocean Park",
+    "slug": "goods-court-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park - Tầng 3",
+    "description": "Khu ẩm thực tập trung theo mô hình food court, nhiều quầy món trong cùng một khu vực.",
+    "address": "Tầng 3, Vincom Mega Mall Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.994476,
+    "lng": 105.958838,
+    "phone": null,
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "10:00",
+        "22:00"
+      ],
+      "tue": [
+        "10:00",
+        "22:00"
+      ],
+      "wed": [
+        "10:00",
+        "22:00"
+      ],
+      "thu": [
+        "10:00",
+        "22:00"
+      ],
+      "fri": [
+        "10:00",
+        "22:00"
+      ],
+      "sat": [
+        "10:00",
+        "22:00"
+      ],
+      "sun": [
+        "10:00",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "address": "Tòa S2.12, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Quán gà tại chân đế tòa S2.12.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99194,
+    "lng": 105.94406,
+    "menu": [],
+    "name": "Gà Choong Man",
+    "phone": "0983323638",
+    "price_range": 2,
+    "slug": "ga-choong-man-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.12",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "145 Hải Âu 1, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Cơm văn phòng, cơm trưa 65.000đ/suất, nấu như cơm nhà, bán từ 11h.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Cơm văn phòng",
+        "price": 65000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Cơm trưa",
+        "price": 65000
+      }
+    ],
+    "name": "HP Restaurant - Cơm Nhà HP",
+    "phone": "0829934173",
+    "price_range": 2,
+    "slug": "hp-restaurant-com-nha-hp-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - 145 Hải Âu 1",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Hải Sản Quảng Ninh Xuân Mai",
+    "slug": "hai-san-quang-ninh-xuan-mai-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - San Hô 2A",
+    "description": "Hải sản Quảng Ninh tại khu San Hô 2A.",
+    "address": "San Hô 2A, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.98992195,
+    "lng": 105.94850965,
+    "phone": "19004338",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "name": "Kem Tràng Tiền Vincom Ocean Park",
+    "slug": "kem-trang-tien-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park - Tầng L4",
+    "description": "Kem Tràng Tiền trong Vincom (theo danh sách gian hàng Vincom).",
+    "address": "Tầng L4, Vincom Mega Mall Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.994068,
+    "lng": 105.959855,
+    "phone": null,
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "address": "SH06-88, Đại lộ San Hô, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Quán món Việt: phở gà, cháo gà, cơm sườn, cơm đảo gà; phở thường từ 45.000đ.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [
+      {
+        "description": "Giá phở thường",
+        "image": null,
+        "name": "Phở gà",
+        "price": 45000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Cơm sườn",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Cháo gà",
+        "price": null
+      }
+    ],
+    "name": "Kim Alo",
+    "phone": "0906255886",
+    "price_range": 1,
+    "slug": "kim-alo-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - San Hô 06-88, Đại lộ San Hô",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.09, căn 01S15, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Quán ngan tại chân đế tòa S2.09.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99263,
+    "lng": 105.94242,
+    "menu": [],
+    "name": "Ngan 42",
+    "phone": null,
+    "price_range": 2,
+    "slug": "ngan-42-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.09, căn 01S15",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S1.01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Ngan nướng, bún ngan, canh măng; mở 06:00-22:00.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "06:00",
+        "22:00"
+      ],
+      "mon": [
+        "06:00",
+        "22:00"
+      ],
+      "sat": [
+        "06:00",
+        "22:00"
+      ],
+      "sun": [
+        "06:00",
+        "22:00"
+      ],
+      "thu": [
+        "06:00",
+        "22:00"
+      ],
+      "tue": [
+        "06:00",
+        "22:00"
+      ],
+      "wed": [
+        "06:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99369,
+    "lng": 105.94306,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Ngan nướng",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún ngan",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Canh măng",
+        "price": null
+      }
+    ],
+    "name": "Ngan Cửa Đông",
+    "phone": "0945255879",
+    "price_range": 2,
+    "slug": "ngan-cua-dong-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.06, căn 01S03, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Chuyên các món ngan: hấp, nướng, xào; nhận đặt tiệc gia đình, công ty; mở 06:30-21:30.",
+    "facebook": "https://www.facebook.com/NganPhoOceanPark/",
+    "hours": {
+      "fri": [
+        "06:30",
+        "21:30"
+      ],
+      "mon": [
+        "06:30",
+        "21:30"
+      ],
+      "sat": [
+        "06:30",
+        "21:30"
+      ],
+      "sun": [
+        "06:30",
+        "21:30"
+      ],
+      "thu": [
+        "06:30",
+        "21:30"
+      ],
+      "tue": [
+        "06:30",
+        "21:30"
+      ],
+      "wed": [
+        "06:30",
+        "21:30"
+      ]
+    },
+    "images": [],
+    "lat": 20.992889,
+    "lng": 105.940791,
+    "menu": [],
+    "name": "Ngan Phố",
+    "phone": "0931582636",
+    "price_range": 2,
+    "slug": "ngan-pho-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.06, căn 01S03",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Căn 01S10, Tòa S2.18, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Ngan hấp mỡ hành, xôi lạc ngan, bún ngan xào sả, chả ngan xôi mỡ, ngan cháy tỏi.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.9896,
+    "lng": 105.94258,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Ngan hấp mỡ hành",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún ngan xào sả",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Ngan cháy tỏi",
+        "price": null
+      }
+    ],
+    "name": "Ngan Việt Hoa",
+    "phone": null,
+    "price_range": 2,
+    "slug": "ngan-viet-hoa-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.18, căn 01S10",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Phở bò, cơm rang, lẩu; quán 2 tầng gần Vincom Mega Mall.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Phở An Gia",
+    "phone": null,
+    "price_range": 2,
+    "slug": "pho-an-gia-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Gần Vincom Mega Mall",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tầng 1, Shop 16, Tòa S2.09, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Phở gà, phở bò, phở trộn, cơm văn phòng, lẩu 4 mùa tại S2.09.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.993038,
+    "lng": 105.942529,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Phở gà",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Phở bò",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Phở trộn",
+        "price": null
+      }
+    ],
+    "name": "Phở Gà 16 Tường Tiền",
+    "phone": null,
+    "price_range": 2,
+    "slug": "pho-ga-16-tuong-tien-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.09, Shop 16",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.09, căn 01S20, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Phở gà và các món đồng quê tại S2.09.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.992569,
+    "lng": 105.942377,
+    "menu": [],
+    "name": "Phở Gà Phương",
+    "phone": "0949001994",
+    "price_range": 2,
+    "slug": "pho-ga-phuong-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.09, căn 01S20/22",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "HD 09.SP.09-21, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Phở gà phố cổ, khai trương tháng 09/2026, có khuyến mãi phở 30.000đ.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [
+      {
+        "description": "Giá khuyến mãi khai trương",
+        "image": null,
+        "name": "Phở gà",
+        "price": 30000
+      }
+    ],
+    "name": "Phở Gà Phố Cổ Vị Xưa",
+    "phone": null,
+    "price_range": 1,
+    "slug": "pho-ga-pho-co-vi-xua-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - HD 09.SP.09-21",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.16, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Quán phở tại chân đế tòa S2.16.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99087,
+    "lng": 105.94295,
+    "menu": [],
+    "name": "Phở Kim Xa",
+    "phone": "0812945945",
+    "price_range": 2,
+    "slug": "pho-kim-xa-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.16",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Shophouse 01S05, Tòa S2.03, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Phở bò và phở gà ta, nước dùng đậm đà; mở 06:00-22:00.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "06:00",
+        "22:00"
+      ],
+      "mon": [
+        "06:00",
+        "22:00"
+      ],
+      "sat": [
+        "06:00",
+        "22:00"
+      ],
+      "sun": [
+        "06:00",
+        "22:00"
+      ],
+      "thu": [
+        "06:00",
+        "22:00"
+      ],
+      "tue": [
+        "06:00",
+        "22:00"
+      ],
+      "wed": [
+        "06:00",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99133,
+    "lng": 105.93954,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Phở bò",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Phở gà",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Miến gà",
+        "price": null
+      }
+    ],
+    "name": "Phở Lý Quốc Sư",
+    "phone": "0902188082",
+    "price_range": 2,
+    "slug": "pho-ly-quoc-su-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.03, Shop 01S05 (còn có cơ sở S1.12 và S2.06)",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S1.01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Quán phở tại chân đế tòa S1.01.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.993683,
+    "lng": 105.942518,
+    "menu": [],
+    "name": "Phở Minh",
+    "phone": null,
+    "price_range": 2,
+    "slug": "pho-minh-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.01",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Shop 03 và 06, Tòa S1.12, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Chuỗi phở: phở bò, nước cốt phở, lẩu bò, lẩu gà.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99642,
+    "lng": 105.94471,
+    "menu": [],
+    "name": "Phở Nam Nhất",
+    "phone": "0902854666",
+    "price_range": 2,
+    "slug": "pho-nam-nhat-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.12, Shop 03 và 06",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "SH2A-SP05-15/19, Đường San Hô 5, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Phở cuốn, phở chiên phồng, phở xào bò, cơm rang; freeship nội khu OCP1.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Phở cuốn",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Phở chiên phồng",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Phở xào bò",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Cơm rang",
+        "price": null
+      }
+    ],
+    "name": "Phở Roll Ocean Park 1",
+    "phone": "0867480519",
+    "price_range": 2,
+    "slug": "pho-roll-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - SH2A-SP05-15/19, Đường San Hô 5",
+    "website": null,
+    "zalo": "0867480519"
+  },
+  {
+    "address": "SH6-108, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Phở Thìn tại Ocean Park.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Phở Thìn",
+    "phone": null,
+    "price_range": 2,
+    "slug": "pho-thin-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - SH6-108",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tầng 1, Shop 01S23, Tòa S2.03, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Quán phở tại chân đế tòa S2.03.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99133,
+    "lng": 105.93954,
+    "menu": [],
+    "name": "Phở Thúy",
+    "phone": null,
+    "price_range": 2,
+    "slug": "pho-thuy-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.03, Shop 01S23",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "R1.05, Phân khu Zenpark, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Phở bò tái chín, phở gà ta, phở sốt vang; nước dùng hầm xương ống.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 21.00105,
+    "lng": 105.94419,
+    "menu": [
+      {
+        "description": "",
+        "image": null,
+        "name": "Phở bò tái chín",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Phở gà ta",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Phở sốt vang",
+        "price": null
+      }
+    ],
+    "name": "Phở Tân Minh",
+    "phone": null,
+    "price_range": 2,
+    "slug": "pho-tan-minh-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - R1.05, Phân khu Zenpark",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "72 Malibu, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Phở bò và lẩu bò, khai trương 06/12/2026, mở 06:30-22:00.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "06:30",
+        "22:00"
+      ],
+      "mon": [
+        "06:30",
+        "22:00"
+      ],
+      "sat": [
+        "06:30",
+        "22:00"
+      ],
+      "sun": [
+        "06:30",
+        "22:00"
+      ],
+      "thu": [
+        "06:30",
+        "22:00"
+      ],
+      "tue": [
+        "06:30",
+        "22:00"
+      ],
+      "wed": [
+        "06:30",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": null,
+    "lng": null,
+    "menu": [],
+    "name": "Phở Đắc",
+    "phone": "0946437411",
+    "price_range": 2,
+    "slug": "pho-dac-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - 72 Malibu",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "name": "Quán 1994 - Ẩm Thực Việt",
+    "slug": "quan-1994-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - San Hô 6-78",
+    "description": "Ẩm thực Việt: lẩu gà lá é, gà Hỏa Diệm Sơn, mẹt gà, mẹt lợn, lẩu cá tầm, lẩu riêu cua.",
+    "address": "San Hô 6-78, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": null,
+    "lng": null,
+    "phone": "0948921994",
+    "zalo": null,
+    "facebook": "https://www.facebook.com/105679685727621/",
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "name": "Quán Ngon Miền Tây",
+    "slug": "quan-ngon-mien-tay-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - 27 Sao Biển 18",
+    "description": "Ẩm thực miền Tây: lẩu cá kèo, cá kèo nướng, lẩu gà lá Giang, cơm cháy kho quẹt.",
+    "address": "27 Sao Biển 18, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99598,
+    "lng": 105.95754,
+    "phone": "0984551827",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "name": "Thanh Vị Quán - Chay Thực Dưỡng",
+    "slug": "thanh-vi-quan-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.09",
+    "description": "Quán chay thực dưỡng hiện đại.",
+    "address": "S2.09, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99220128,
+    "lng": 105.94205419,
+    "phone": "19007369",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "address": "Nội khu Tòa S2.12, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Ẩm thực Huế: bún bò Huế, bún mắm nêm, bánh tráng cuốn thịt heo; bún 35-50k.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99194,
+    "lng": 105.94406,
+    "menu": [
+      {
+        "description": "35.000-50.000đ",
+        "image": null,
+        "name": "Bún bò Huế",
+        "price": 35000
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bún mắm nêm",
+        "price": null
+      },
+      {
+        "description": "",
+        "image": null,
+        "name": "Bánh tráng cuốn thịt heo",
+        "price": null
+      }
+    ],
+    "name": "The Hue",
+    "phone": null,
+    "price_range": 1,
+    "slug": "the-hue-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.12",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Shop 01S09, Tòa S1.12, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Tiệm cháo tại chân đế tòa S1.12.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99642,
+    "lng": 105.94471,
+    "menu": [],
+    "name": "Tiệm Cháo BaBuu",
+    "phone": null,
+    "price_range": 1,
+    "slug": "tiem-chao-babuu-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.12, Shop 01S09",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S1.10, Vinhomes Ocean Park 1, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "quan-an",
+    "description": "Cơm văn phòng 40-45k và cơm rang 40-50k, freeship chung cư từ 1 suất.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99527,
+    "lng": 105.94422,
+    "menu": [
+      {
+        "description": "Từ 40.000đ",
+        "image": null,
+        "name": "Cơm văn phòng",
+        "price": 40000
+      },
+      {
+        "description": "Từ 40.000đ",
+        "image": null,
+        "name": "Cơm rang",
+        "price": 40000
+      }
+    ],
+    "name": "Tiệm Cơm Bô Nấu",
+    "phone": "0365062899",
+    "price_range": 1,
+    "slug": "tiem-com-bo-nau-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.10",
+    "website": null,
+    "zalo": "0365062899"
+  },
+  {
+    "name": "Ốc Bà Điền",
+    "slug": "oc-ba-dien-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.01",
+    "description": "Quán ốc buổi tối.",
+    "address": "Tòa S1.01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.993931,
+    "lng": 105.94334099,
+    "phone": "0919798889",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": [
+        "17:30",
+        "22:00"
+      ],
+      "tue": [
+        "17:30",
+        "22:00"
+      ],
+      "wed": [
+        "17:30",
+        "22:00"
+      ],
+      "thu": [
+        "17:30",
+        "22:00"
+      ],
+      "fri": [
+        "17:30",
+        "22:00"
+      ],
+      "sat": [
+        "17:30",
+        "22:00"
+      ],
+      "sun": [
+        "17:30",
+        "22:00"
+      ]
+    },
+    "menu": []
+  },
+  {
+    "name": "Ốc Chang - Hải Sản Quảng Ninh",
+    "slug": "oc-chang-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - 06 San Hô 1",
+    "description": "Ốc và hải sản phong cách Quảng Ninh: ốc hương bơ tỏi, ốc cà na xào cay, ốc bông cháy tỏi.",
+    "address": "06 San Hô 1, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99032041,
+    "lng": 105.94998551,
+    "phone": "0935368888",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "name": "Ốc Ngon Hải Đăng Ocean Park 1",
+    "slug": "oc-ngon-hai-dang-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - Hải Đăng 2",
+    "description": "Quán ốc tại khu Hải Đăng.",
+    "address": "Hải Đăng 2, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99479547,
+    "lng": 105.94101041,
+    "phone": "0359151789",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "name": "Ốc Phương Sài Gòn",
+    "slug": "oc-phuong-sai-gon-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - SP02-06, Sao Biển 01",
+    "description": "Ốc Sài Gòn: hàu nướng, ngao xào, ốc sốt trứng muối, cháo hàu; combo 2-3 người 399k, 4-5 người 599k.",
+    "address": "SP02-06, Sao Biển 01, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.99598,
+    "lng": 105.95754,
+    "phone": "0333686926",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 2,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "name": "Ốc Sài Gòn 6",
+    "slug": "oc-sai-gon-6-ocean-park",
+    "category": "quan-an",
+    "area": "ocean-park",
+    "sub_area": "Vinhomes Ocean Park 1 - San Hô 2A",
+    "description": "Quán ốc Sài Gòn tại khu San Hô 2A.",
+    "address": "San Hô 2A, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "lat": 20.9898848,
+    "lng": 105.94879978,
+    "phone": "0869917950",
+    "zalo": null,
+    "facebook": null,
+    "website": null,
+    "price_range": 1,
+    "status": "approved",
+    "images": [],
+    "hours": {
+      "mon": null,
+      "tue": null,
+      "wed": null,
+      "thu": null,
+      "fri": null,
+      "sat": null,
+      "sun": null
+    },
+    "menu": []
+  },
+  {
+    "address": "Tòa S2.17, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "tra-sua",
+    "description": "Quán trà sữa Dear Tea tại tòa S2.17, Vinhomes Ocean Park 1. Thực đơn trà sữa đa dạng.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99025,
+    "lng": 105.94319,
+    "menu": [],
+    "name": "Dear Tea Ocean Park",
+    "phone": null,
+    "price_range": 1,
+    "slug": "dear-tea-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.17",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S206 - 01S12, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "tra-sua",
+    "description": "Chi nhánh trà sữa Dingtea tại Vinhomes Ocean Park 1. Trà sữa và các loại trà hoa quả.",
+    "facebook": "https://www.facebook.com/Dingtea.VinhomesOceanPark/",
+    "hours": {
+      "fri": [
+        "07:30",
+        "22:30"
+      ],
+      "mon": [
+        "07:30",
+        "22:30"
+      ],
+      "sat": [
+        "07:30",
+        "22:30"
+      ],
+      "sun": [
+        "07:30",
+        "22:30"
+      ],
+      "thu": [
+        "07:30",
+        "22:30"
+      ],
+      "tue": [
+        "07:30",
+        "22:30"
+      ],
+      "wed": [
+        "07:30",
+        "22:30"
+      ]
+    },
+    "images": [],
+    "lat": 20.99261,
+    "lng": 105.94143,
+    "menu": [],
+    "name": "Dingtea Vinhomes Ocean Park",
+    "phone": "0394998998",
+    "price_range": 1,
+    "slug": "dingtea-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.06",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "TTTM Vincom Mega Mall Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "tra-sua",
+    "description": "Chuỗi trà sữa Miutea trong TTTM Vincom Mega Mall Ocean Park, thức uống sáng tạo, hợp khẩu vị giới trẻ.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Miutea Vincom Mega Mall Ocean Park",
+    "phone": null,
+    "price_range": 1,
+    "slug": "miutea-vincom-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S1.03, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "tra-sua",
+    "description": "Trà sữa và kem tươi Mixue tại tòa S1.03, Vinhomes Ocean Park 1.",
+    "facebook": "https://www.facebook.com/Mixue.Vietnam",
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99439,
+    "lng": 105.94258,
+    "menu": [],
+    "name": "Mixue S1.03 Ocean Park",
+    "phone": null,
+    "price_range": 1,
+    "slug": "mixue-s103-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S1.03",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tòa S2.17, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "tra-sua",
+    "description": "Trà sữa và kem tươi Mixue. Trà sữa nướng, trà sữa 3Q, 2J, trân châu đường đen, dương chi cam lộ, trà sữa thạch dừa, kem ốc quế.",
+    "facebook": "https://www.facebook.com/Mixue.Vietnam",
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99025,
+    "lng": 105.94319,
+    "menu": [],
+    "name": "Mixue S2.17 Ocean Park",
+    "phone": "0829206666",
+    "price_range": 1,
+    "slug": "mixue-s217-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.17",
+    "website": null,
+    "zalo": null
+  },
+  {
+    "address": "Tầng 2, TTTM Vincom Mega Mall Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "tra-sua",
+    "description": "Trà sữa Đài Loan tại tầng 2 TTTM Vincom Mega Mall Ocean Park. Lá trà tuyển chọn, sữa tươi cao cấp, trân châu nấu thủ công.",
+    "facebook": null,
+    "hours": {
+      "fri": [
+        "09:30",
+        "22:00"
+      ],
+      "mon": [
+        "09:30",
+        "22:00"
+      ],
+      "sat": [
+        "09:30",
+        "22:00"
+      ],
+      "sun": [
+        "09:30",
+        "22:00"
+      ],
+      "thu": [
+        "09:30",
+        "22:00"
+      ],
+      "tue": [
+        "09:30",
+        "22:00"
+      ],
+      "wed": [
+        "09:30",
+        "22:00"
+      ]
+    },
+    "images": [],
+    "lat": 20.99389,
+    "lng": 105.95938,
+    "menu": [],
+    "name": "Pozaa Tea Vincom Mega Mall Ocean Park",
+    "phone": "0346272076",
+    "price_range": 1,
+    "slug": "pozaa-tea-vincom-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Vincom Mega Mall Ocean Park",
+    "website": "https://pozaatea.vn/",
+    "zalo": null
+  },
+  {
+    "address": "S2.09 - 01S01, Tòa S2.09, Vinhomes Ocean Park, Gia Lâm, Hà Nội",
+    "area": "ocean-park",
+    "category": "tra-sua",
+    "description": "Trà sữa ToCoToCo tại tòa S2.09. Trà sữa, trà hoa quả tươi, macchiato kem cheese, series 1 lít, topping phong phú. Có ship nội khu Ocean Park 1-2-3.",
+    "facebook": null,
+    "hours": {
+      "fri": null,
+      "mon": null,
+      "sat": null,
+      "sun": null,
+      "thu": null,
+      "tue": null,
+      "wed": null
+    },
+    "images": [],
+    "lat": 20.99263,
+    "lng": 105.94242,
+    "menu": [],
+    "name": "ToCoToCo Ocean Park S2.09",
+    "phone": null,
+    "price_range": 1,
+    "slug": "tocotoco-s209-ocean-park",
+    "status": "approved",
+    "sub_area": "Vinhomes Ocean Park 1 - Tòa S2.09",
+    "website": "http://www.tocotocotea.com/",
+    "zalo": null
+  }
+]

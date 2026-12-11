@@ -1,0 +1,196 @@
+import uuid
+from datetime import datetime, time
+from typing import Literal, Optional
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.schemas.public import HoursOut, ImageOut
+
+
+class HoursIn(BaseModel):
+    weekday: int = Field(ge=0, le=6)
+    opens_at: time
+    closes_at: time
+
+
+class ImageIn(BaseModel):
+    image_url: str = Field(min_length=1, max_length=1000)
+    alt_text: Optional[str] = Field(default=None, max_length=300)
+    sort_order: int = Field(default=0, ge=0)
+
+
+class MenuItemIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    description: Optional[str] = None
+    price: Optional[int] = Field(default=None, ge=0)
+    image_url: Optional[str] = Field(default=None, max_length=1000)
+    sort_order: int = Field(default=0, ge=0)
+
+
+class BusinessCreateIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    category_id: uuid.UUID
+    area_id: uuid.UUID
+    description: Optional[str] = None
+    address: Optional[str] = None
+    sub_area: Optional[str] = None
+    phone: Optional[str] = Field(default=None, max_length=40)
+    zalo: Optional[str] = Field(default=None, max_length=500)
+    facebook: Optional[str] = Field(default=None, max_length=500)
+    website: Optional[str] = Field(default=None, max_length=500)
+    price_level: Optional[int] = Field(default=None, ge=1, le=4)
+    lat: Optional[float] = Field(default=None, ge=-90, le=90)
+    lng: Optional[float] = Field(default=None, ge=-180, le=180)
+    hours: list[HoursIn] = Field(default_factory=list)
+    images: list[ImageIn] = Field(default_factory=list)
+    menu: list[MenuItemIn] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def validate_coordinates(self):
+        if (self.lat is None) != (self.lng is None):
+            raise ValueError("lat và lng phải được truyền cùng nhau.")
+        if self.lat == 0 and self.lng == 0:
+            raise ValueError("Tọa độ 0,0 không hợp lệ.")
+        if len({hour.weekday for hour in self.hours}) != len(self.hours):
+            raise ValueError("Mỗi ngày trong tuần chỉ được khai báo một lần.")
+        return self
+
+
+class BusinessUpdateIn(BaseModel):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    category_id: Optional[uuid.UUID] = None
+    area_id: Optional[uuid.UUID] = None
+    description: Optional[str] = None
+    address: Optional[str] = None
+    sub_area: Optional[str] = None
+    phone: Optional[str] = Field(default=None, max_length=40)
+    zalo: Optional[str] = Field(default=None, max_length=500)
+    facebook: Optional[str] = Field(default=None, max_length=500)
+    website: Optional[str] = Field(default=None, max_length=500)
+    price_level: Optional[int] = Field(default=None, ge=1, le=4)
+    lat: Optional[float] = Field(default=None, ge=-90, le=90)
+    lng: Optional[float] = Field(default=None, ge=-180, le=180)
+    hours: Optional[list[HoursIn]] = None
+    images: Optional[list[ImageIn]] = None
+
+    @model_validator(mode="after")
+    def validate_coordinates(self):
+        if ("lat" in self.model_fields_set) != ("lng" in self.model_fields_set):
+            raise ValueError("lat và lng phải được cập nhật cùng nhau.")
+        if self.lat == 0 and self.lng == 0:
+            raise ValueError("Tọa độ 0,0 không hợp lệ.")
+        if self.hours is not None and len({hour.weekday for hour in self.hours}) != len(self.hours):
+            raise ValueError("Mỗi ngày trong tuần chỉ được khai báo một lần.")
+        return self
+
+
+class BusinessManageOut(BaseModel):
+    id: uuid.UUID
+    slug: str
+    name: str
+    description: Optional[str]
+    address: Optional[str]
+    sub_area: Optional[str]
+    category_id: uuid.UUID
+    category_slug: str
+    category_name: str
+    area_id: uuid.UUID
+    area_slug: str
+    area_name: str
+    phone: Optional[str]
+    zalo: Optional[str]
+    facebook: Optional[str]
+    website: Optional[str]
+    price_level: Optional[int]
+    status: str
+    lat: Optional[float]
+    lng: Optional[float]
+    has_location: bool
+    hours: list[HoursOut] = Field(default_factory=list)
+    images: list[ImageOut] = Field(default_factory=list)
+
+
+class BusinessManagePage(BaseModel):
+    items: list[BusinessManageOut]
+    total: int
+    page: int
+    page_size: int
+
+
+class BusinessStatusIn(BaseModel):
+    status: Literal["pending", "approved", "hidden"]
+
+
+class LocationUpdateIn(BaseModel):
+    lat: Optional[float] = Field(default=None, ge=-90, le=90)
+    lng: Optional[float] = Field(default=None, ge=-180, le=180)
+
+    @model_validator(mode="after")
+    def validate_coordinates(self):
+        if (self.lat is None) != (self.lng is None):
+            raise ValueError("lat và lng phải được truyền cùng nhau.")
+        if self.lat == 0 and self.lng == 0:
+            raise ValueError("Tọa độ 0,0 không hợp lệ.")
+        return self
+
+
+class LocationUpdateOut(BaseModel):
+    business: BusinessManageOut
+    warnings: list[str] = Field(default_factory=list)
+
+
+class UserAdminOut(BaseModel):
+    id: uuid.UUID
+    email: str
+    role: str
+    is_active: bool
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class UserAdminUpdateIn(BaseModel):
+    role: Optional[Literal["owner", "admin"]] = None
+    is_active: Optional[bool] = None
+
+
+class CategoryCreateIn(BaseModel):
+    slug: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=120)
+    name: str = Field(min_length=1, max_length=160)
+    parent_id: Optional[uuid.UUID] = None
+    is_active: bool = True
+    coming_soon: bool = False
+    sort_order: int = 0
+
+
+class CategoryAdminOut(BaseModel):
+    id: uuid.UUID
+    slug: str
+    name: str
+    parent_id: Optional[uuid.UUID]
+    is_active: bool
+    coming_soon: bool
+    sort_order: int
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class CategoryUpdateIn(BaseModel):
+    slug: Optional[str] = Field(default=None, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=120)
+    name: Optional[str] = Field(default=None, min_length=1, max_length=160)
+    parent_id: Optional[uuid.UUID] = None
+    is_active: Optional[bool] = None
+    coming_soon: Optional[bool] = None
+    sort_order: Optional[int] = None
+
+
+class AreaCreateIn(BaseModel):
+    slug: str = Field(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=120)
+    name: str = Field(min_length=1, max_length=160)
+    parent_id: Optional[uuid.UUID] = None
+
+
+class AreaUpdateIn(BaseModel):
+    slug: Optional[str] = Field(default=None, pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*$", max_length=120)
+    name: Optional[str] = Field(default=None, min_length=1, max_length=160)
+    parent_id: Optional[uuid.UUID] = None

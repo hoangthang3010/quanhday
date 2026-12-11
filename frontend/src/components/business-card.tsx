@@ -1,0 +1,60 @@
+import Link from "next/link";
+import { ArrowUpRight, MapPin, Phone } from "lucide-react";
+
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { formatPriceLevel } from "@/lib/utils";
+import type { Business } from "@/lib/types";
+
+const categoryLabels: Record<string, string> = {
+  "quan-an": "Quán ăn",
+  cafe: "Cà phê",
+  "nha-hang": "Nhà hàng",
+  "tra-sua": "Trà sữa",
+  "fast-food": "Đồ ăn nhanh",
+  bakery: "Tiệm bánh",
+};
+
+export function BusinessCard({ business }: { business: Business }) {
+  return (
+    <Card className="group overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-md">
+      <CardContent className="flex gap-4 p-4 sm:p-5">
+        <div aria-hidden className="grid size-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-orange-100 to-amber-50 text-3xl dark:from-orange-950 dark:to-amber-950">
+          {business.category_slug === "cafe" ? "☕" : business.category_slug === "tra-sua" ? "🧋" : "🍜"}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0">
+              <Link className="font-bold leading-snug hover:text-primary" href={`/businesses/${business.slug}`}>
+                {business.name}
+              </Link>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {categoryLabels[business.category_slug] ?? business.category_slug}
+                <span className="mx-1.5">·</span>
+                {formatPriceLevel(business.price_level)}
+              </p>
+            </div>
+            {!business.has_location && <Badge className="bg-muted text-muted-foreground">Chưa có tọa độ</Badge>}
+          </div>
+          {(business.sub_area || business.address) && (
+            <p className="mt-3 flex items-start gap-1.5 text-sm text-muted-foreground">
+              <MapPin className="mt-0.5 size-4 shrink-0" />
+              <span className="line-clamp-2">{business.sub_area || business.address}</span>
+            </p>
+          )}
+          <div className="mt-3 flex items-center justify-between gap-3">
+            {business.phone ? (
+              <a className="inline-flex items-center gap-1.5 text-sm font-medium text-primary" href={`tel:${business.phone.replace(/[^\d+]/g, "")}`}>
+                <Phone className="size-3.5" /> {business.phone}
+              </a>
+            ) : <span />}
+            <Button asChild className="h-9 px-3" size="sm" variant="ghost">
+              <Link href={`/businesses/${business.slug}`}>Chi tiết <ArrowUpRight className="size-4" /></Link>
+            </Button>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

@@ -1,0 +1,212 @@
+import uuid
+from datetime import datetime, time
+from typing import Optional
+
+from geoalchemy2 import Geography
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Computed,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    SmallInteger,
+    String,
+    Text,
+    Time,
+    Uuid,
+    func,
+    text,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.db.base import Base
+
+
+class TimestampMixin:
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now(), onupdate=func.now()
+    )
+
+
+class User(TimestampMixin, Base):
+    __tablename__ = "users"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(320), nullable=False, unique=True)
+    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
+    role: Mapped[str] = mapped_column(String(20), nullable=False, server_default="owner")
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
+
+    __table_args__ = (
+        CheckConstraint("role IN ('owner', 'admin')", name="ck_users_role"),
+    )
+
+
+class RefreshToken(Base):
+    __tablename__ = "refresh_tokens"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    jti: Mapped[str] = mapped_column(String(36), nullable=False, unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    revoked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+    user: Mapped[User] = relationship()
+
+    __table_args__ = (Index("ix_refresh_tokens_user_id", "user_id"),)
+
+
+class Category(TimestampMixin, Base):
+    __tablename__ = "categories"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    parent_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        Uuid, ForeignKey("categories.id", ondelete="SET NULL")
+    )
+    slug: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
+    coming_soon: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+
+    parent: Mapped[Optional["Category"]] = relationship(remote_side=lambda: [Category.id])
+
+    __table_args__ = (Index("ix_categories_parent_id", "parent_id"),)
+
+
+class Area(TimestampMixin, Base):
+    __tablename__ = "areas"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    parent_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        Uuid, ForeignKey("areas.id", ondelete="SET NULL")
+    )
+    slug: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
+    name: Mapped[str] = mapped_column(String(160), nullable=False)
+
+    parent: Mapped[Optional["Area"]] = relationship(remote_side=lambda: [Area.id])
+
+    __table_args__ = (Index("ix_areas_parent_id", "parent_id"),)
+
+
+class Business(TimestampMixin, Base):
+    __tablename__ = "businesses"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    owner_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL")
+    )
+    category_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("categories.id", ondelete="RESTRICT"), nullable=False
+    )
+    area_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("areas.id", ondelete="RESTRICT"), nullable=False
+    )
+    slug: Mapped[str] = mapped_column(String(180), nullable=False, unique=True)
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[Optional[str]] = mapped_column(Text)
+    address: Mapped[Optional[str]] = mapped_column(Text)
+    sub_area_text: Mapped[Optional[str]] = mapped_column(Text)
+    phone: Mapped[Optional[str]] = mapped_column(String(40))
+    zalo: Mapped[Optional[str]] = mapped_column(String(500))
+    facebook: Mapped[Optional[str]] = mapped_column(String(500))
+    website: Mapped[Optional[str]] = mapped_column(String(500))
+    price_level: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="pending")
+    location = mapped_column(Geography(geometry_type="POINT", srid=4326, spatial_index=False))
+    has_location: Mapped[bool] = mapped_column(
+        Boolean, Computed("location IS NOT NULL", persisted=True), nullable=False
+    )
+    deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    category: Mapped[Category] = relationship()
+    area: Mapped[Area] = relationship()
+    menu_items: Mapped[list["MenuItem"]] = relationship(
+        back_populates="business", cascade="all, delete-orphan"
+    )
+    hours: Mapped[list["BusinessHour"]] = relationship(
+        back_populates="business", cascade="all, delete-orphan"
+    )
+    images: Mapped[list["BusinessImage"]] = relationship(
+        back_populates="business", cascade="all, delete-orphan"
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending', 'approved', 'hidden')", name="ck_businesses_status"
+        ),
+        CheckConstraint("price_level IS NULL OR price_level BETWEEN 1 AND 4", name="ck_businesses_price_level"),
+        Index("ix_businesses_category_status", "category_id", "status"),
+        Index("ix_businesses_area_status", "area_id", "status"),
+        Index("ix_businesses_owner_id", "owner_id"),
+        Index("ix_businesses_has_location", "has_location"),
+        Index("ix_businesses_location_gist", "location", postgresql_using="gist"),
+    )
+
+
+class MenuItem(TimestampMixin, Base):
+    __tablename__ = "menu_items"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False
+    )
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[Optional[str]] = mapped_column(Text)
+    price: Mapped[Optional[int]] = mapped_column(Integer)
+    image_url: Mapped[Optional[str]] = mapped_column(String(1000))
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
+
+    business: Mapped[Business] = relationship(back_populates="menu_items")
+
+    __table_args__ = (
+        CheckConstraint("price IS NULL OR price >= 0", name="ck_menu_items_price"),
+        Index("ix_menu_items_business_active", "business_id", "is_active"),
+        Index("ix_menu_items_business_active_price", "business_id", "is_active", "price"),
+    )
+
+
+class BusinessHour(Base):
+    __tablename__ = "business_hours"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False
+    )
+    weekday: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    opens_at: Mapped[time] = mapped_column(Time, nullable=False)
+    closes_at: Mapped[time] = mapped_column(Time, nullable=False)
+
+    business: Mapped[Business] = relationship(back_populates="hours")
+
+    __table_args__ = (
+        CheckConstraint("weekday BETWEEN 0 AND 6", name="ck_business_hours_weekday"),
+        Index("ix_business_hours_business_weekday", "business_id", "weekday"),
+    )
+
+
+class BusinessImage(TimestampMixin, Base):
+    __tablename__ = "business_images"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False
+    )
+    image_url: Mapped[str] = mapped_column(String(1000), nullable=False)
+    alt_text: Mapped[Optional[str]] = mapped_column(String(300))
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+
+    business: Mapped[Business] = relationship(back_populates="images")
+
+    __table_args__ = (Index("ix_business_images_business_order", "business_id", "sort_order"),)

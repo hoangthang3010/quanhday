@@ -1,0 +1,36 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import { MapPin } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { Business } from "@/lib/types";
+
+const LeafletMap = dynamic(
+  () => import("@/components/leaflet-map").then((module) => module.LeafletMap),
+  {
+    ssr: false,
+    loading: () => <Skeleton className="h-[420px] w-full rounded-2xl" />,
+  },
+);
+
+type MapBounds = { west: number; south: number; east: number; north: number };
+
+export function MapShell({
+  businesses,
+  onBoundsChange,
+  center,
+}: {
+  businesses: Business[];
+  onBoundsChange?: (bounds: MapBounds) => void;
+  center?: [number, number];
+}) {
+  return (
+    <div className="relative overflow-hidden rounded-2xl border border-border">
+      <LeafletMap businesses={businesses} center={center} onBoundsChange={onBoundsChange} />
+      <div className="pointer-events-none absolute left-3 top-3 z-[500] rounded-full border border-border/70 bg-background/90 px-3 py-1.5 text-xs font-medium shadow-sm">
+        <MapPin className="mr-1 inline size-3.5 text-primary" />
+        Ocean Park, Gia Lâm
+      </div>
+    </div>
+  );
+}
