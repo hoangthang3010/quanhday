@@ -24,3 +24,12 @@ or pasted `lat, lng`. The admin dashboard provides moderation, user access
 controls, missing-location workflows, and category/area management. Browser
 sessions keep the short-lived access token and rotating refresh token in
 `sessionStorage`; production deployments should serve the app over HTTPS.
+
+## Continuous integration
+
+GitHub Actions runs lint, TypeScript checks, a production build, and the npm
+dependency audit. Backend tests, Python compilation, and offline Alembic
+migration generation run in the same workflow on pushes and pull requests
+targeting `main`. Successful CI on `main` builds ARM64 images; deployment to
+Oracle Cloud is gated by the `OCI_DEPLOY_ENABLED` repository variable and the
+secrets described in [deploy/README.md](../deploy/README.md).

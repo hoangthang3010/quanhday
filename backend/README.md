@@ -62,3 +62,10 @@ python -m app.scripts.update_locations ./locations.csv
 
 Missing/placeholder coordinates are stored as SQL `NULL`; `has_location` is a
 stored generated column and cannot drift from the PostGIS geography point.
+
+## Continuous integration
+
+The repository GitHub Actions workflow runs the backend pytest suite, compiles
+Python modules, and generates migration SQL in offline mode. It also runs the
+frontend lint, type-check, production build, and npm audit on pushes and pull
+requests targeting `main`.
