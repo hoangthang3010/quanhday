@@ -1,15 +1,18 @@
 # Oracle Cloud deployment
 
-The production stack targets an Ubuntu 24.04 ARM64 VM. GitHub Actions builds
-ARM64 images in GHCR after the `CI` workflow succeeds on `main`. Deployment
-uses SSH and Docker Compose; Caddy obtains and renews HTTPS certificates.
+The production stack targets an Ubuntu 24.04 ARM64 VM with an existing host
+nginx. GitHub Actions builds ARM64 images in GHCR after the `CI` workflow
+succeeds on `main`. Deployment uses SSH and Docker Compose. Compose binds the
+frontend and backend to loopback only; host nginx keeps ports 80/443 and
+terminates HTTPS.
 
 ## 1. Prepare the Oracle VM
 
 Create a DNS `A` record for `quanhday.hoantiennhanh.vn` pointing to the VM's
 public IPv4 address. In the OCI network security list/NSG and the VM firewall,
-allow inbound TCP 22, 80, and 443, plus UDP 443 for HTTP/3. Do not expose
-PostgreSQL or the backend port publicly.
+allow inbound TCP 22, 80, and 443. Do not expose PostgreSQL, port 3000, or
+port 8000 publicly. Keep Cloudflare in front of nginx and configure the
+Cloudflare SSL/TLS mode as **Full (strict)**.
 
 Copy this repository's `deploy/setup-oci-ubuntu.sh` to the VM and run it as
 root, passing the SSH account that GitHub Actions will use:
@@ -22,7 +25,58 @@ The account must already have SSH access using a public key. Log out and back
 in after the script adds it to the Docker group. Verify `docker compose version`
 before continuing.
 
-## 2. Configure GitHub Actions
+## 2. Configure host nginx
+
+Reuse the TLS directives/certificate setup already used by the other
+subdomains. Add a `server` block for `quanhday.hoantiennhanh.vn` that proxies
+the app to its loopback-bound containers:
+
+```nginx
+server {
+    listen 80;
+    server_name quanhday.hoantiennhanh.vn;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl http2;
+    server_name quanhday.hoantiennhanh.vn;
+
+    # Reuse the ssl_certificate and ssl_certificate_key directives used by
+    # the existing Cloudflare Origin CA certificate on this server.
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+
+    location = /health {
+        proxy_pass http://127.0.0.1:8000/health;
+        proxy_set_header Host $host;
+    }
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+    }
+}
+```
+
+Replace the certificate comment with the real certificate directives or the
+same include already used for the other HTTPS virtual hosts. Validate with
+`sudo nginx -t` and reload nginx only after it succeeds. This repository does
+not overwrite the host's nginx configuration.
+
+## 3. Configure GitHub Actions
 
 Add these **repository secrets** under Settings → Secrets and variables →
 Actions:
@@ -47,14 +101,13 @@ Add the repository variable `OCI_DEPLOY_ENABLED` with value `true` only after
 the VM, DNS, secrets, and ingress rules are ready. Until then, the ARM64 images
 can be built and published, but the deploy job remains skipped.
 
-## 3. Production environment
+## 4. Production environment
 
 Use long, unique credentials. `DATABASE_URL` must use the same database name,
 username, and password as the `POSTGRES_*` values. URL-encode special
 characters in the URL password.
 
 ```dotenv
-SITE_DOMAIN=quanhday.hoantiennhanh.vn
 POSTGRES_DB=quanhday
 POSTGRES_USER=quanhday
 POSTGRES_PASSWORD=replace-with-a-long-random-url-safe-password
@@ -68,17 +121,18 @@ DEBUG=false
 NOMINATIM_USER_AGENT=QuanhDay/0.1 (contact: replace-with-your-email)
 ```
 
-The app and Caddy share the domain; Caddy sends `/api/*` and `/health` to
-FastAPI and other paths to Next.js. The PostGIS database stays on the private
-Compose network and persists in a named volume.
+The host nginx sends `/api/*` and `/health` to FastAPI and other paths to
+Next.js. Compose publishes these services only on `127.0.0.1`; PostgreSQL
+stays on the private Compose network and persists in a named volume.
 
-## 4. Deploy and bootstrap
+## 5. Deploy and bootstrap
 
 Push or merge a change to `main`. Once CI passes, the deploy workflow builds
 and publishes `linux/arm64` images, then connects to the VM and updates the
-Compose stack. Caddy can issue a certificate after DNS resolves to the VM and
-ports 80/443 are reachable from the internet. The first rollout may take a few
-minutes while the database initializes and Alembic applies migrations.
+Compose stack. Confirm DNS resolves to the VM, nginx is configured and
+`nginx -t` passes before enabling the deployment workflow. The first rollout
+may take a few minutes while the database initializes and Alembic applies
+migrations.
 
 Create the first administrator interactively after deployment:
 

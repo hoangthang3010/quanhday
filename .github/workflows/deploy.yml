@@ -102,7 +102,7 @@ jobs:
           ssh -i "$HOME/.ssh/oci_deploy" -o IdentitiesOnly=yes "$OCI_USER@$OCI_HOST" \
             'mkdir -p "$HOME/quanh-day"'
           scp -i "$HOME/.ssh/oci_deploy" -o IdentitiesOnly=yes \
-            deploy/compose.prod.yml deploy/Caddyfile \
+            deploy/compose.prod.yml \
             "$OCI_USER@$OCI_HOST:quanh-day/"
           printf '%s' "$OCI_ENV_FILE" | \
             ssh -i "$HOME/.ssh/oci_deploy" -o IdentitiesOnly=yes "$OCI_USER@$OCI_HOST" \
