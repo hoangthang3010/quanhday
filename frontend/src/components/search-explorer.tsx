@@ -191,20 +191,22 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
         </label>
         <Select
           aria-label="Danh mục"
-          onChange={(event) => updateFilter("category", event.target.value || undefined)}
+          onValueChange={(value) => updateFilter("category", value || undefined)}
+          options={[
+            { value: "", label: "Tất cả ăn uống" },
+            ...foodSubcategories.map((category) => ({ value: category.slug, label: category.name })),
+          ]}
           value={filters.category ?? ""}
-        >
-          <option value="">Tất cả ăn uống</option>
-          {foodSubcategories.map((category) => <option key={category.id} value={category.slug}>{category.name}</option>)}
-        </Select>
+        />
         <Select
           aria-label="Khu vực"
-          onChange={(event) => updateFilter("area", event.target.value || undefined)}
+          onValueChange={(value) => updateFilter("area", value || undefined)}
+          options={[
+            { value: "", label: "Ocean Park" },
+            ...areas.map((area) => ({ value: area.slug, label: area.name })),
+          ]}
           value={filters.area ?? ""}
-        >
-          <option value="">Ocean Park</option>
-          {areas.map((area) => <option key={area.id} value={area.slug}>{area.name}</option>)}
-        </Select>
+        />
         <Input
           aria-label="Tòa nhà hoặc phân khu"
           onChange={(event) => updateFilter("sub_area", event.target.value || undefined)}
@@ -292,13 +294,14 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             className="h-10"
             containerClassName="w-auto"
             id="sort-order"
-            onChange={(event) => updateFilter("sort", event.target.value as BusinessFilters["sort"])}
+            onValueChange={(value) => updateFilter("sort", value as BusinessFilters["sort"])}
+            options={[
+              { value: "name", label: "Tên quán" },
+              { value: "newest", label: "Mới cập nhật" },
+              ...(filters.lat !== undefined ? [{ value: "distance", label: "Gần nhất" }] : []),
+            ]}
             value={filters.sort ?? "name"}
-          >
-            <option value="name">Tên quán</option>
-            <option value="newest">Mới cập nhật</option>
-            {filters.lat !== undefined && <option value="distance">Gần nhất</option>}
-          </Select>
+          />
           <div className="flex rounded-xl border border-border p-1" role="group" aria-label="Chế độ xem">
             <Button
               aria-pressed={view === "list"}

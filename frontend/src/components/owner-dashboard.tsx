@@ -300,26 +300,26 @@ export function OwnerDashboard() {
                   <label className="space-y-1.5 text-sm font-medium">
                     Danh mục *
                     <Select
-                      onChange={(event) => setForm((current) => ({ ...current, category_id: event.target.value }))}
+                      onValueChange={(category_id) => setForm((current) => ({ ...current, category_id }))}
+                      options={[
+                        { value: "", label: "Chọn danh mục" },
+                        ...categories.map((category) => ({ value: category.id, label: category.name })),
+                      ]}
                       required
                       value={form.category_id}
-                    >
-                      <option value="">Chọn danh mục</option>
-                      {categories.map((category) => (
-                        <option key={category.id} value={category.id}>{category.name}</option>
-                      ))}
-                    </Select>
+                    />
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">
                     Khu vực *
                     <Select
-                      onChange={(event) => setForm((current) => ({ ...current, area_id: event.target.value }))}
+                      onValueChange={(area_id) => setForm((current) => ({ ...current, area_id }))}
+                      options={[
+                        { value: "", label: "Chọn khu vực" },
+                        ...areas.map((area) => ({ value: area.id, label: area.name })),
+                      ]}
                       required
                       value={form.area_id}
-                    >
-                      <option value="">Chọn khu vực</option>
-                      {areas.map((area) => <option key={area.id} value={area.id}>{area.name}</option>)}
-                    </Select>
+                    />
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">
                     Phân khu / tòa
@@ -344,15 +344,18 @@ export function OwnerDashboard() {
                   <label className="space-y-1.5 text-sm font-medium">
                     Mức giá
                     <Select
-                      onChange={(event) => setForm((current) => ({ ...current, price_level: event.target.value ? Number(event.target.value) : null }))}
-                      value={form.price_level ?? ""}
-                    >
-                      <option value="">Chưa rõ</option>
-                      <option value="1">Bình dân</option>
-                      <option value="2">Vừa phải</option>
-                      <option value="3">Khá</option>
-                      <option value="4">Cao cấp</option>
-                    </Select>
+                      onValueChange={(value) =>
+                        setForm((current) => ({ ...current, price_level: value ? Number(value) : null }))
+                      }
+                      options={[
+                        { value: "", label: "Chưa rõ" },
+                        { value: "1", label: "Bình dân" },
+                        { value: "2", label: "Vừa phải" },
+                        { value: "3", label: "Khá" },
+                        { value: "4", label: "Cao cấp" },
+                      ]}
+                      value={form.price_level?.toString() ?? ""}
+                    />
                   </label>
                 </div>
                 <label className="block space-y-1.5 text-sm font-medium">

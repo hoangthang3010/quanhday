@@ -275,13 +275,14 @@ export function AdminDashboard() {
                 aria-label="Lọc cơ sở"
                 className="h-11 w-auto min-w-44"
                 containerClassName="w-auto"
-                onChange={(event) => setFilter(event.target.value as BusinessFilter)}
+                onValueChange={(value) => setFilter(value as BusinessFilter)}
+                options={[
+                  { value: "missing", label: "Chưa có tọa độ" },
+                  { value: "pending", label: "Chờ duyệt" },
+                  { value: "all", label: "Tất cả" },
+                ]}
                 value={filter}
-              >
-                <option value="missing">Chưa có tọa độ</option>
-                <option value="pending">Chờ duyệt</option>
-                <option value="all">Tất cả</option>
-              </Select>
+              />
             </div>
             <div className="grid gap-5 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.2fr)]">
               <div className="max-h-[720px] space-y-2 overflow-y-auto pr-1">
@@ -382,14 +383,13 @@ export function AdminDashboard() {
                         aria-label={`Vai trò ${target.email}`}
                         className="h-10 w-auto min-w-28 px-3"
                         containerClassName="w-auto"
-                        onChange={(event) =>
-                          void updateUser(target, { role: event.target.value as AdminUser["role"] })
-                        }
+                        onValueChange={(value) => void updateUser(target, { role: value as AdminUser["role"] })}
+                        options={[
+                          { value: "owner", label: "Owner" },
+                          { value: "admin", label: "Admin" },
+                        ]}
                         value={target.role}
-                      >
-                        <option value="owner">Owner</option>
-                        <option value="admin">Admin</option>
-                      </Select>
+                      />
                       <Button
                         onClick={() => void updateUser(target, { is_active: !target.is_active })}
                         size="sm"

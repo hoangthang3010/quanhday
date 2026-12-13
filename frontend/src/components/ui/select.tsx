@@ -1,30 +1,201 @@
-import * as React from "react";
-import { ChevronDown } from "lucide-react";
+"use client";
 
+import * as React from "react";
+import { Check, ChevronDown, Search } from "lucide-react";
+
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-type SelectProps = React.ComponentProps<"select"> & {
+export type SelectOption = {
+  value: string;
+  label: string;
+};
+
+type SelectProps = {
+  options: SelectOption[];
+  value: string;
+  onValueChange: (value: string) => void;
+  id?: string;
+  "aria-label"?: string;
+  required?: boolean;
+  disabled?: boolean;
+  className?: string;
   containerClassName?: string;
 };
 
-export const Select = React.forwardRef<HTMLSelectElement, SelectProps>(
-  ({ children, className, containerClassName, ...props }, ref) => (
-    <div className={cn("relative min-w-0", containerClassName)}>
-      <select
+function normalizeSearch(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .toLocaleLowerCase("vi");
+}
+
+export function Select({
+  options,
+  value,
+  onValueChange,
+  id,
+  "aria-label": ariaLabel,
+  required = false,
+  disabled = false,
+  className,
+  containerClassName,
+}: SelectProps) {
+  const [open, setOpen] = React.useState(false);
+  const [query, setQuery] = React.useState("");
+  const [activeIndex, setActiveIndex] = React.useState(0);
+  const rootRef = React.useRef<HTMLDivElement>(null);
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const searchRef = React.useRef<HTMLInputElement>(null);
+  const listboxId = React.useId();
+
+  const normalizedQuery = normalizeSearch(query.trim());
+  const filteredOptions = options.filter((option) =>
+    normalizeSearch(option.label).includes(normalizedQuery),
+  );
+  const selectedOption = options.find((option) => option.value === value);
+  const activeOption = filteredOptions[activeIndex];
+
+  React.useEffect(() => {
+    if (!open) return;
+    searchRef.current?.focus();
+    const handlePointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [open]);
+
+  const openMenu = () => {
+    if (disabled) return;
+    setQuery("");
+    setActiveIndex(0);
+    setOpen(true);
+  };
+
+  const chooseOption = (option: SelectOption) => {
+    onValueChange(option.value);
+    setOpen(false);
+    setQuery("");
+    triggerRef.current?.focus();
+  };
+
+  const handleSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setActiveIndex((index) => Math.min(index + 1, filteredOptions.length - 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveIndex((index) => Math.max(index - 1, 0));
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      if (activeOption) chooseOption(activeOption);
+    } else if (event.key === "Escape") {
+      event.preventDefault();
+      setOpen(false);
+      triggerRef.current?.focus();
+    }
+  };
+
+  return (
+    <div className={cn("relative min-w-0", containerClassName)} ref={rootRef}>
+      <button
+        aria-activedescendant={open && activeOption ? `${listboxId}-option-${activeIndex}` : undefined}
+        aria-controls={listboxId}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-label={ariaLabel}
+        aria-required={required || undefined}
         className={cn(
-          "h-12 w-full appearance-none rounded-xl border border-input bg-background px-4 pr-10 text-sm font-medium text-foreground shadow-sm outline-none transition-[border-color,box-shadow] hover:border-primary/35 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-50",
+          "flex h-12 w-full items-center justify-between gap-3 rounded-xl border border-input bg-background px-4 text-left text-sm font-medium text-foreground shadow-sm outline-none transition-[border-color,box-shadow] hover:border-primary/35 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-50",
+          open && "border-primary ring-4 ring-primary/10",
           className,
         )}
-        ref={ref}
-        {...props}
+        disabled={disabled}
+        id={id}
+        onClick={() => (open ? setOpen(false) : openMenu())}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" || event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openMenu();
+          }
+        }}
+        ref={triggerRef}
+        role="combobox"
+        type="button"
       >
-        {children}
-      </select>
-      <ChevronDown
-        aria-hidden="true"
-        className="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-      />
+        <span className={cn("truncate", !selectedOption && "text-muted-foreground")}>
+          {selectedOption?.label ?? "Chọn một mục"}
+        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
+        />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 top-full z-[80] mt-2 w-full min-w-56 overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-xl shadow-black/10">
+          <label className="relative block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              aria-label={ariaLabel ? `Tìm ${ariaLabel.toLocaleLowerCase("vi")}` : "Tìm lựa chọn"}
+              aria-activedescendant={activeOption ? `${listboxId}-option-${activeIndex}` : undefined}
+              aria-autocomplete="list"
+              aria-controls={listboxId}
+              autoComplete="off"
+              className="h-10 rounded-xl pl-9 pr-3 shadow-none"
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setActiveIndex(0);
+              }}
+              onKeyDown={handleSearchKeyDown}
+              placeholder="Tìm trong danh sách..."
+              ref={searchRef}
+              role="searchbox"
+              value={query}
+            />
+          </label>
+          <div
+            aria-label={ariaLabel}
+            className="mt-2 max-h-64 overflow-y-auto"
+            id={listboxId}
+            role="listbox"
+          >
+            {filteredOptions.length > 0 ? (
+              filteredOptions.map((option, index) => {
+                const selected = option.value === value;
+                const active = index === activeIndex;
+                return (
+                  <button
+                    aria-selected={selected}
+                    className={cn(
+                      "flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors",
+                      active ? "bg-primary/10 text-primary" : "hover:bg-muted",
+                      selected && "font-semibold",
+                    )}
+                    id={`${listboxId}-option-${index}`}
+                    key={option.value}
+                    onClick={() => chooseOption(option)}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    role="option"
+                    type="button"
+                  >
+                    <span className="min-w-0 truncate">{option.label}</span>
+                    {selected && <Check aria-hidden="true" className="size-4 shrink-0" />}
+                  </button>
+                );
+              })
+            ) : (
+              <p className="px-3 py-6 text-center text-sm text-muted-foreground" role="status">
+                Không tìm thấy lựa chọn phù hợp.
+              </p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
-  ),
-);
-Select.displayName = "Select";
+  );
+}
