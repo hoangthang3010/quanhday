@@ -199,7 +199,12 @@ async def import_records(records: list[dict[str, Any]], session: AsyncSession) -
         business = await session.scalar(select(Business).where(Business.slug == row["slug"]))
         is_new = business is None
         if business is None:
-            business = Business(slug=row["slug"])
+            business = Business(
+                    slug=row["slug"],
+                category_id=category.id,
+                area_id=area.id,
+                name=row["name"],
+            )
             session.add(business)
             await session.flush()
         elif await _same_record(session, business, row):
