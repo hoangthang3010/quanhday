@@ -1,5 +1,10 @@
+import asyncio
+import uuid
+from types import SimpleNamespace
+
 import pytest
 
+from app.scripts import seed
 from app.services.seed_import import (
     SeedValidationError,
     is_outside_ocean_park,
@@ -61,3 +66,71 @@ def test_duplicate_slugs_fail_with_a_record_number():
     }
     with pytest.raises(SeedValidationError, match="Bản ghi 2 .*slug bị trùng"):
         validate_records([row, row])
+
+
+def test_new_business_has_required_fields_before_flush(monkeypatch):
+    category = SimpleNamespace(id=uuid.uuid4())
+    area = SimpleNamespace(id=uuid.uuid4())
+
+    async def no_op(*_args):
+        return None
+
+    async def get_category(*_args):
+        return category
+
+    async def get_area(*_args):
+        return area
+
+    monkeypatch.setattr(seed, "_ensure_coming_soon_categories", no_op)
+    monkeypatch.setattr(seed, "_get_or_create_category", get_category)
+    monkeypatch.setattr(seed, "_get_or_create_area", get_area)
+
+    class ImportSession:
+        business = None
+
+        async def scalar(self, _statement):
+            return None
+
+        def add(self, instance):
+            if isinstance(instance, seed.Business):
+                self.business = instance
+
+        async def flush(self):
+            assert self.business is not None
+            assert self.business.category_id == category.id
+            assert self.business.area_id == area.id
+            assert self.business.name == "Sample Cafe"
+
+        async def execute(self, _statement):
+            return None
+
+        def add_all(self, _instances):
+            pass
+
+        async def commit(self):
+            pass
+
+    row = {
+        "slug": "sample-cafe",
+        "name": "Sample Cafe",
+        "category": "cafe",
+        "area": "ocean-park",
+        "lat": None,
+        "lng": None,
+        "description": None,
+        "address": None,
+        "sub_area_text": None,
+        "phone": None,
+        "zalo": None,
+        "facebook": None,
+        "website": None,
+        "price_level": None,
+        "status": "approved",
+        "hours": [],
+        "menu": [],
+        "images": [],
+    }
+
+    summary = asyncio.run(seed.import_records([row], ImportSession()))
+
+    assert summary["added"] == 1

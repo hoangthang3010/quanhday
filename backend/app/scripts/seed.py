@@ -200,7 +200,7 @@ async def import_records(records: list[dict[str, Any]], session: AsyncSession) -
         is_new = business is None
         if business is None:
             business = Business(
-                    slug=row["slug"],
+                slug=row["slug"],
                 category_id=category.id,
                 area_id=area.id,
                 name=row["name"],
