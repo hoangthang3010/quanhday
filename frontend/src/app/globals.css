@@ -78,54 +78,105 @@ body {
 }
 
 .quanh-day-map-marker {
+  --map-marker-background: #fffaf5;
   position: relative;
-  display: grid;
+  display: block;
   width: 36px;
-  height: 36px;
-  place-items: center;
+  height: 42px;
+  filter: drop-shadow(0 3px 6px rgb(75 30 10 / 35%));
+}
+
+.quanh-day-map-marker::before {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 1px;
+  width: 34px;
+  height: 34px;
   border: 2px solid white;
-  border-radius: 9999px;
-  background: #fffaf5;
+  border-radius: 50%;
+  background: var(--map-marker-background);
+  content: "";
+}
+
+.quanh-day-map-marker::after {
+  position: absolute;
+  z-index: 0;
+  bottom: 2px;
+  left: 12px;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  border-right: 2px solid white;
+  border-bottom: 2px solid white;
+  background: var(--map-marker-background);
+  content: "";
+}
+
+.quanh-day-map-marker-icon {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 1px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
   font-size: 18px;
-  box-shadow: 0 3px 12px rgb(75 30 10 / 30%);
 }
 
 .quanh-day-map-marker.food,
 .quanh-day-map-marker.restaurant,
 .quanh-day-map-marker.bakery {
-  background: #fff1e8;
+  --map-marker-background: #fff1e8;
 }
 
 .quanh-day-map-marker.cafe {
-  background: #f5eee4;
+  --map-marker-background: #f5eee4;
 }
 
 .quanh-day-map-marker.tea {
-  background: #f5efff;
+  --map-marker-background: #f5efff;
 }
 
 .quanh-day-map-marker.fast-food {
-  background: #fff7d6;
+  --map-marker-background: #fff7d6;
+}
+
+.quanh-day-map-marker.open {
+  --map-marker-background: #16a34a;
 }
 
 .quanh-day-map-status {
   position: absolute;
-  right: -2px;
-  bottom: -2px;
-  width: 8px;
-  height: 8px;
-  flex: 0 0 auto;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid white;
   border-radius: 9999px;
+  background: #9ca3af;
 }
 
 .quanh-day-map-status.open {
-  background: #16a34a;
+  display: none;
 }
 
 .quanh-day-map-status.closed {
   background: #e11d48;
 }
 
-.quanh-day-map-status.unknown {
-  background: #9ca3af;
+.leaflet-tooltip.quanh-day-map-label {
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: var(--background);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 15%);
+}
+
+.leaflet-tooltip.quanh-day-map-label::before {
+  display: none;
 }

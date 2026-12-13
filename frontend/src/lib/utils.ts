@@ -9,6 +9,27 @@ export function formatPrice(price: number) {
   return `${new Intl.NumberFormat("vi-VN").format(price)}đ`;
 }
 
+export function distanceInMeters(
+  firstLatitude: number,
+  firstLongitude: number,
+  secondLatitude: number,
+  secondLongitude: number,
+) {
+  const radians = (degrees: number) => (degrees * Math.PI) / 180;
+  const latitudeDelta = radians(secondLatitude - firstLatitude);
+  const longitudeDelta = radians(secondLongitude - firstLongitude);
+  const a =
+    Math.sin(latitudeDelta / 2) ** 2 +
+    Math.cos(radians(firstLatitude)) *
+      Math.cos(radians(secondLatitude)) *
+      Math.sin(longitudeDelta / 2) ** 2;
+  return 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+export function formatDistance(meters: number) {
+  return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
+}
+
 export function googleMapsSearchUrl(business: {
   lat: number | null;
   lng: number | null;

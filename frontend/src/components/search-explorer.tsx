@@ -99,7 +99,7 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
     () => categories.filter((category) => category.parent_id === foodCategory?.id && !category.coming_soon),
     [categories, foodCategory?.id],
   );
-  const highlightOceanPark = useMemo(
+  const showOceanParkFocus = useMemo(
     () => areaIsInOceanPark(filters.area, areas),
     [areas, filters.area],
   );
@@ -371,9 +371,9 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
           <MapShell
             businesses={results?.items ?? []}
             center={filters.lat !== undefined && filters.lng !== undefined ? [filters.lat, filters.lng] : undefined}
-            highlightOceanPark={highlightOceanPark}
             onBoundsChange={handleMapBounds}
             radiusM={filters.lat !== undefined ? filters.radius_m : undefined}
+            showOceanParkFocus={showOceanParkFocus}
           />
         ) : loading ? (
           <div className="grid gap-3 md:grid-cols-2">
@@ -381,7 +381,17 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
           </div>
         ) : results?.items.length ? (
           <div className="grid gap-3 md:grid-cols-2">
-            {results.items.map((business) => <BusinessCard business={business} key={business.id} />)}
+            {results.items.map((business) => (
+              <BusinessCard
+                business={business}
+                distanceFrom={
+                  filters.lat !== undefined && filters.lng !== undefined
+                    ? { lat: filters.lat, lng: filters.lng }
+                    : undefined
+                }
+                key={business.id}
+              />
+            ))}
           </div>
         ) : !error ? (
           <EmptyState

@@ -20,22 +20,22 @@ export function MapShell({
   onBoundsChange,
   center,
   radiusM,
-  highlightOceanPark = false,
+  showOceanParkFocus = false,
 }: {
   businesses: Business[];
   onBoundsChange?: (bounds: MapBounds) => void;
   center?: [number, number];
   radiusM?: number;
-  highlightOceanPark?: boolean;
+  showOceanParkFocus?: boolean;
 }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-border">
       <LeafletMap
         businesses={businesses}
         center={center}
-        highlightOceanPark={highlightOceanPark}
         onBoundsChange={onBoundsChange}
         radiusM={radiusM}
+        showOceanParkFocus={showOceanParkFocus}
       />
       <div className="pointer-events-none absolute left-3 top-3 z-[500] rounded-full border border-border/70 bg-background/90 px-3 py-1.5 text-xs font-medium shadow-sm">
         <MapPin className="mr-1 inline size-3.5 text-primary" />

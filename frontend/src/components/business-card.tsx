@@ -1,13 +1,35 @@
 import Link from "next/link";
-import { ArrowUpRight, MapPin, Phone } from "lucide-react";
+import { ArrowUpRight, MapPin, Navigation, Phone } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatPriceLevel, getCategoryLabel, serviceModeLabels } from "@/lib/utils";
+import {
+  distanceInMeters,
+  formatDistance,
+  formatPriceLevel,
+  getCategoryLabel,
+  serviceModeLabels,
+} from "@/lib/utils";
 import type { Business } from "@/lib/types";
 
-export function BusinessCard({ business }: { business: Business }) {
+export function BusinessCard({
+  business,
+  distanceFrom,
+}: {
+  business: Business;
+  distanceFrom?: { lat: number; lng: number };
+}) {
+  const distance =
+    distanceFrom &&
+    business.has_location &&
+    business.lat !== null &&
+    business.lng !== null
+      ? formatDistance(
+          distanceInMeters(distanceFrom.lat, distanceFrom.lng, business.lat, business.lng),
+        )
+      : null;
+
   return (
     <Card className="group overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-md">
       <CardContent className="flex gap-4 p-4 sm:p-5">
@@ -42,6 +64,12 @@ export function BusinessCard({ business }: { business: Business }) {
             <p className="mt-3 flex items-start gap-1.5 text-sm text-muted-foreground">
               <MapPin className="mt-0.5 size-4 shrink-0" />
               <span className="line-clamp-2">{business.sub_area || business.address}</span>
+            </p>
+          )}
+          {distance && (
+            <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-blue-700 dark:text-blue-300">
+              <Navigation className="size-3.5 shrink-0" />
+              Cách bạn khoảng {distance} · đường thẳng
             </p>
           )}
           <div className="mt-3 flex items-center justify-between gap-3">

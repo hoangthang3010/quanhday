@@ -4,10 +4,25 @@ import L from "leaflet";
 import Link from "next/link";
 import { useCallback, useEffect } from "react";
 import { LocateFixed } from "lucide-react";
-import { Circle, MapContainer, Marker, Popup, Rectangle, TileLayer, useMap, useMapEvents } from "react-leaflet";
+import {
+  Circle,
+  MapContainer,
+  Marker,
+  Popup,
+  TileLayer,
+  Tooltip,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
 
 import type { Business } from "@/lib/types";
-import { formatPriceLevel, getCategoryLabel, serviceModeLabels } from "@/lib/utils";
+import {
+  distanceInMeters,
+  formatDistance,
+  formatPriceLevel,
+  getCategoryLabel,
+  serviceModeLabels,
+} from "@/lib/utils";
 
 const OCEAN_PARK_BOUNDS: [[number, number], [number, number]] = [
   [20.9840728, 105.9334479],
@@ -38,9 +53,9 @@ function businessMarkerIcon(business: Business) {
 
   return L.divIcon({
     className: "quanh-day-map-icon",
-    html: `<span class="quanh-day-map-marker ${categoryStyle}"><span aria-hidden="true">${icon}</span><span class="quanh-day-map-status ${stateClass}"></span></span>`,
-    iconSize: [36, 36],
-    iconAnchor: [18, 18],
+    html: `<span class="quanh-day-map-marker ${categoryStyle} ${stateClass}"><span class="quanh-day-map-marker-icon" aria-hidden="true">${icon}</span><span class="quanh-day-map-status ${stateClass}"></span></span>`,
+    iconSize: [36, 42],
+    iconAnchor: [18, 42],
   });
 }
 
@@ -81,9 +96,9 @@ function MapRecenter({ center }: { center: [number, number] }) {
   return null;
 }
 
-function MapActions({ highlightOceanPark }: { highlightOceanPark: boolean }) {
+function MapActions({ showOceanParkFocus }: { showOceanParkFocus: boolean }) {
   const map = useMap();
-  if (!highlightOceanPark) return null;
+  if (!showOceanParkFocus) return null;
 
   return (
     <div className="leaflet-top leaflet-right pointer-events-none z-[1000] p-3">
@@ -103,35 +118,18 @@ function MapActions({ highlightOceanPark }: { highlightOceanPark: boolean }) {
   );
 }
 
-function distanceMeters(latitude: number, longitude: number, center: [number, number]) {
-  const radians = (degrees: number) => (degrees * Math.PI) / 180;
-  const [centerLatitude, centerLongitude] = center;
-  const latDelta = radians(latitude - centerLatitude);
-  const lngDelta = radians(longitude - centerLongitude);
-  const a =
-    Math.sin(latDelta / 2) ** 2 +
-    Math.cos(radians(centerLatitude)) *
-      Math.cos(radians(latitude)) *
-      Math.sin(lngDelta / 2) ** 2;
-  return 6_371_000 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-}
-
-function formatDistance(meters: number) {
-  return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
-}
-
 export function LeafletMap({
   businesses,
   onBoundsChange,
   center = [20.9955, 105.9455],
   radiusM,
-  highlightOceanPark = false,
+  showOceanParkFocus = false,
 }: {
   businesses: Business[];
   onBoundsChange?: (bounds: MapBounds) => void;
   center?: [number, number];
   radiusM?: number;
-  highlightOceanPark?: boolean;
+  showOceanParkFocus?: boolean;
 }) {
   const reportBounds = useCallback((bounds: MapBounds) => onBoundsChange?.(bounds), [onBoundsChange]);
 
@@ -143,12 +141,6 @@ export function LeafletMap({
       zoom={16}
     >
       <MapRecenter center={center} />
-      {highlightOceanPark && (
-        <Rectangle
-          bounds={OCEAN_PARK_BOUNDS}
-          pathOptions={{ color: "#d85d32", fillColor: "#f97316", fillOpacity: 0.14, weight: 2, dashArray: "7 6" }}
-        />
-      )}
       {radiusM !== undefined && radiusM > 0 && (
         <Circle
           center={center}
@@ -162,7 +154,7 @@ export function LeafletMap({
         url="https://tile.openstreetmap.de/{z}/{x}/{y}.png"
       />
       <BoundsReporter onChange={reportBounds} />
-      <MapActions highlightOceanPark={highlightOceanPark} />
+      <MapActions showOceanParkFocus={showOceanParkFocus} />
       {businesses.filter(hasCoordinates).map((business) => (
         <Marker
           alt={`${getCategoryLabel(business)}: ${business.name}`}
@@ -171,6 +163,9 @@ export function LeafletMap({
           position={[business.lat, business.lng]}
           title={`${getCategoryLabel(business)} · ${business.name}`}
         >
+          <Tooltip className="quanh-day-map-label" direction="top" offset={[0, -38]}>
+            {business.name}
+          </Tooltip>
           <Popup>
             <div className="min-w-40">
               <p className="text-xs font-semibold text-primary">
@@ -184,7 +179,11 @@ export function LeafletMap({
               </p>
               {radiusM !== undefined && (
                 <p className="mt-1 text-xs text-gray-600">
-                  Cách bạn {formatDistance(distanceMeters(business.lat, business.lng, center))}
+                  Cách bạn khoảng{" "}
+                  {formatDistance(
+                    distanceInMeters(center[0], center[1], business.lat, business.lng),
+                  )}{" "}
+                  · đường thẳng
                 </p>
               )}
               {(business.service_modes ?? []).length > 0 && (
