@@ -52,7 +52,7 @@ jobs:
             ghcr.io/hoangthang3010/quanhday-backend:${{ github.event.workflow_run.head_sha }}
             ghcr.io/hoangthang3010/quanhday-backend:latest
           cache-from: type=gha,scope=backend-arm64
-          cache-to: type=gha,mode=max,scope=backend-arm64
+          cache-to: type=gha,scope=backend-arm64,mode=max
 
       - name: Build and publish frontend image
         uses: docker/build-push-action@v6
@@ -61,13 +61,13 @@ jobs:
           platforms: linux/arm64
           push: true
           build-args: |
-            NEXT_PUBLIC_API_BASE_URL=https://quanhday.hoantiennhanh.vn/api/v1
-            NEXT_PUBLIC_SITE_URL=https://quanhday.hoantiennhanh.vn
+            NEXT_PUBLIC_API_URL=${{ vars.NEXT_PUBLIC_API_URL }}
+            NEXT_PUBLIC_SITE_URL=${{ vars.NEXT_PUBLIC_SITE_URL }}
           tags: |
             ghcr.io/hoangthang3010/quanhday-frontend:${{ github.event.workflow_run.head_sha }}
             ghcr.io/hoangthang3010/quanhday-frontend:latest
           cache-from: type=gha,scope=frontend-arm64
-          cache-to: type=gha,mode=max,scope=frontend-arm64
+          cache-to: type=gha,scope=frontend-arm64,mode=max
 
   deploy:
     name: Deploy to Oracle Cloud VM
@@ -92,33 +92,40 @@ jobs:
           printf '%s\n' "$OCI_SSH_KNOWN_HOSTS" > "$HOME/.ssh/known_hosts"
           chmod 600 "$HOME/.ssh/known_hosts"
 
-      - name: Upload compose configuration and production environment
+      - name: Upload compose configuration
         env:
           OCI_HOST: ${{ secrets.OCI_HOST }}
           OCI_USER: ${{ secrets.OCI_USER }}
-          OCI_ENV_FILE: ${{ secrets.OCI_ENV_FILE }}
         run: |
           set -eu
-          ssh -i "$HOME/.ssh/oci_deploy" -o IdentitiesOnly=yes "$OCI_USER@$OCI_HOST" \
-            'mkdir -p "$HOME/quanh-day"'
           scp -i "$HOME/.ssh/oci_deploy" -o IdentitiesOnly=yes \
-            deploy/compose.prod.yml \
-            "$OCI_USER@$OCI_HOST:quanh-day/"
-          printf '%s' "$OCI_ENV_FILE" | \
-            ssh -i "$HOME/.ssh/oci_deploy" -o IdentitiesOnly=yes "$OCI_USER@$OCI_HOST" \
-            'umask 077; cat > "$HOME/quanh-day/.env.production"'
+            deploy/compose.prod.yml deploy/Dockerfile.postgis \
+            "$OCI_USER@$OCI_HOST:apps/quanhday/deploy/"
 
       - name: Pull and start the tested release
         env:
           OCI_HOST: ${{ secrets.OCI_HOST }}
           OCI_USER: ${{ secrets.OCI_USER }}
-          GHCR_READ_USER: ${{ secrets.GHCR_READ_USER }}
-          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
           IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -eu
-          printf '%s' "$GHCR_READ_TOKEN" | \
-            ssh -i "$HOME/.ssh/oci_deploy" -o IdentitiesOnly=yes "$OCI_USER@$OCI_HOST" \
-            "docker login ghcr.io --username '$GHCR_READ_USER' --password-stdin"
           ssh -i "$HOME/.ssh/oci_deploy" -o IdentitiesOnly=yes "$OCI_USER@$OCI_HOST" \
-            "cd \"\$HOME/quanh-day\" && IMAGE_TAG='$IMAGE_TAG' docker compose --env-file .env.production -f compose.prod.yml pull && IMAGE_TAG='$IMAGE_TAG' docker compose --env-file .env.production -f compose.prod.yml up -d --remove-orphans && docker image prune -f"
+            "cd \"\$HOME/apps/quanhday/deploy\" && IMAGE_TAG='$IMAGE_TAG' sudo docker compose --env-file .env.production -f compose.prod.yml pull backend frontend && IMAGE_TAG='$IMAGE_TAG' sudo docker compose --env-file .env.production -f compose.prod.yml up -d && sudo docker image prune -f"
+
+      - name: Health check
+        env:
+          OCI_HOST: ${{ secrets.OCI_HOST }}
+          OCI_USER: ${{ secrets.OCI_USER }}
+        run: |
+          set -eu
+          ssh -i "$HOME/.ssh/oci_deploy" -o IdentitiesOnly=yes "$OCI_USER@$OCI_HOST" '
+            for i in $(seq 1 20); do
+              if curl -fsS http://127.0.0.1:8005/health >/dev/null && curl -fsS -o /dev/null http://127.0.0.1:3005/; then
+                echo "health ok"; exit 0
+              fi
+              sleep 5
+            done
+            echo "health check failed"
+            cd "$HOME/apps/quanhday/deploy" && sudo docker compose --env-file .env.production -f compose.prod.yml ps
+            exit 1
+          '
