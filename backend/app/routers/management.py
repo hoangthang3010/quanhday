@@ -150,6 +150,7 @@ async def create_business(
         facebook=payload.facebook,
         website=payload.website,
         price_level=payload.price_level,
+        service_modes=payload.service_modes,
         status="pending",
         location=location_point(payload.lat, payload.lng),
     )
@@ -207,6 +208,7 @@ async def update_business(
         "facebook": "facebook",
         "website": "website",
         "price_level": "price_level",
+        "service_modes": "service_modes",
     }
     for field, column in field_map.items():
         if field in changes:

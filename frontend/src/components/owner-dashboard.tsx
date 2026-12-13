@@ -22,6 +22,7 @@ import type {
   ManagedBusiness,
   ManagedBusinessPage,
   MenuItemInput,
+  ServiceMode,
 } from "@/lib/types";
 
 const WEEKDAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
@@ -38,6 +39,7 @@ const blankBusiness: BusinessInput = {
   facebook: "",
   website: "",
   price_level: null,
+  service_modes: [],
   lat: null,
   lng: null,
   hours: [],
@@ -138,6 +140,7 @@ export function OwnerDashboard() {
       facebook: business.facebook,
       website: business.website,
       price_level: business.price_level,
+      service_modes: business.service_modes ?? [],
       lat: business.lat,
       lng: business.lng,
       hours: business.hours,
@@ -358,6 +361,45 @@ export function OwnerDashboard() {
                     />
                   </label>
                 </div>
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-semibold">Hình thức phục vụ</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {([
+                      ["dine_in", "Có chỗ ngồi tại quán"],
+                      ["takeaway", "Mua mang đi"],
+                      ["delivery", "Có giao hàng"],
+                      ["online_only", "Chỉ bán online"],
+                    ] as const).map(([mode, label]) => {
+                      const selected = form.service_modes ?? [];
+                      return (
+                        <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm" key={mode}>
+                          <input
+                            checked={selected.includes(mode)}
+                            className="size-4 accent-primary"
+                            onChange={(event) => {
+                              setForm((current) => {
+                                const modes = current.service_modes ?? [];
+                                if (mode === "online_only") {
+                                  return {
+                                    ...current,
+                                    service_modes: event.target.checked ? [mode] : [],
+                                  };
+                                }
+                                const otherModes = modes.filter((item) => item !== "online_only");
+                                const nextModes: ServiceMode[] = event.target.checked
+                                  ? [...otherModes, mode]
+                                  : otherModes.filter((item) => item !== mode);
+                                return { ...current, service_modes: nextModes };
+                              });
+                            }}
+                            type="checkbox"
+                          />
+                          {label}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
                 <label className="block space-y-1.5 text-sm font-medium">
                   Mô tả
                   <Textarea

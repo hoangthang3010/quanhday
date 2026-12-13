@@ -55,6 +55,7 @@ def serialize_managed_business(row: Any) -> BusinessManageOut:
         facebook=business.facebook,
         website=business.website,
         price_level=business.price_level,
+        service_modes=business.service_modes or [],
         status=business.status,
         lat=float(lat) if lat is not None else None,
         lng=float(lng) if lng is not None else None,

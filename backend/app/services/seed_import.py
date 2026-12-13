@@ -16,6 +16,7 @@ CATEGORY_NAMES = {
     "fast-food": "Đồ ăn nhanh",
     "bakery": "Tiệm bánh",
 }
+SERVICE_MODES = {"dine_in", "takeaway", "delivery", "online_only"}
 COMING_SOON_CATEGORIES = (
     ("spa", "Spa", 20),
     ("pet-spa", "Pet spa", 21),
@@ -120,6 +121,17 @@ def validate_record(raw: Any, index: int) -> dict[str, Any]:
         if price_level not in range(1, 5):
             raise _record_error(index, slug, "price_range phải nằm trong khoảng 1 đến 4.")
 
+    service_modes = raw.get("service_modes", [])
+    if (
+        not isinstance(service_modes, list)
+        or any(not isinstance(mode, str) or mode not in SERVICE_MODES for mode in service_modes)
+    ):
+        raise _record_error(index, slug, "service_modes chỉ nhận dine_in, takeaway, delivery hoặc online_only.")
+    if len(set(service_modes)) != len(service_modes):
+        raise _record_error(index, slug, "service_modes không được có giá trị trùng.")
+    if "online_only" in service_modes and len(service_modes) > 1:
+        raise _record_error(index, slug, "online_only không thể kết hợp với hình thức phục vụ khác.")
+
     status = raw.get("status", "pending")
     if not isinstance(status, str) or status not in {"pending", "approved", "hidden"}:
         raise _record_error(index, slug, "status chỉ nhận pending, approved hoặc hidden.")
@@ -176,6 +188,7 @@ def validate_record(raw: Any, index: int) -> dict[str, Any]:
         "facebook": raw.get("facebook"),
         "website": raw.get("website"),
         "price_level": price_level,
+        "service_modes": service_modes,
         "status": status,
         "lat": lat,
         "lng": lng,

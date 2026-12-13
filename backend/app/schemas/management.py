@@ -2,9 +2,17 @@ import uuid
 from datetime import datetime, time
 from typing import Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.schemas.public import HoursOut, ImageOut
+from app.schemas.public import HoursOut, ImageOut, ServiceMode
+
+
+def _validate_service_modes(modes: list[ServiceMode]) -> list[ServiceMode]:
+    if len(set(modes)) != len(modes):
+        raise ValueError("Không được chọn trùng hình thức phục vụ.")
+    if "online_only" in modes and len(modes) > 1:
+        raise ValueError("“Chỉ bán online” không thể chọn cùng hình thức khác.")
+    return modes
 
 
 class HoursIn(BaseModel):
@@ -39,11 +47,17 @@ class BusinessCreateIn(BaseModel):
     facebook: Optional[str] = Field(default=None, max_length=500)
     website: Optional[str] = Field(default=None, max_length=500)
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
+    service_modes: list[ServiceMode] = Field(default_factory=list)
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
     hours: list[HoursIn] = Field(default_factory=list)
     images: list[ImageIn] = Field(default_factory=list)
     menu: list[MenuItemIn] = Field(default_factory=list)
+
+    @field_validator("service_modes")
+    @classmethod
+    def validate_service_modes(cls, modes: list[ServiceMode]) -> list[ServiceMode]:
+        return _validate_service_modes(modes)
 
     @model_validator(mode="after")
     def validate_coordinates(self):
@@ -68,10 +82,16 @@ class BusinessUpdateIn(BaseModel):
     facebook: Optional[str] = Field(default=None, max_length=500)
     website: Optional[str] = Field(default=None, max_length=500)
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
+    service_modes: list[ServiceMode] = Field(default_factory=list)
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
     hours: Optional[list[HoursIn]] = None
     images: Optional[list[ImageIn]] = None
+
+    @field_validator("service_modes")
+    @classmethod
+    def validate_service_modes(cls, modes: list[ServiceMode]) -> list[ServiceMode]:
+        return _validate_service_modes(modes)
 
     @model_validator(mode="after")
     def validate_coordinates(self):
@@ -102,6 +122,7 @@ class BusinessManageOut(BaseModel):
     facebook: Optional[str]
     website: Optional[str]
     price_level: Optional[int]
+    service_modes: list[ServiceMode] = Field(default_factory=list)
     status: str
     lat: Optional[float]
     lng: Optional[float]

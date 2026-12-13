@@ -23,6 +23,20 @@ type Props = {
 
 type MapBounds = { west: number; south: number; east: number; north: number };
 
+function areaIsInOceanPark(slug: string | undefined, areas: Area[]) {
+  if (!slug) return true;
+  const root = areas.find((area) => area.slug === "ocean-park");
+  let current = areas.find((area) => area.slug === slug);
+  if (slug === "ocean-park") return true;
+  if (!root || !current) return false;
+
+  for (let depth = 0; current && depth <= areas.length; depth += 1) {
+    if (current.id === root.id) return true;
+    current = areas.find((area) => area.id === current?.parent_id);
+  }
+  return false;
+}
+
 export function SearchExplorer({ initialQuery = "", initialCategory = "", initialArea = "" }: Props) {
   const [filters, setFilters] = useState<BusinessFilters>({
     q: initialQuery,
@@ -85,6 +99,10 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
     () => categories.filter((category) => category.parent_id === foodCategory?.id && !category.coming_soon),
     [categories, foodCategory?.id],
   );
+  const highlightOceanPark = useMemo(
+    () => areaIsInOceanPark(filters.area, areas),
+    [areas, filters.area],
+  );
   const pageCount = results ? Math.max(1, Math.ceil(results.total / results.page_size)) : 1;
 
   const updateFilter = useCallback(
@@ -129,7 +147,7 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             ...next,
             lat: coords.latitude,
             lng: coords.longitude,
-            radius_m: 3000,
+            radius_m: 500,
             sort: "distance",
             page: 1,
           };
@@ -251,6 +269,23 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             <LocateFixed className="size-4" /> {filters.lat !== undefined ? "Đang tìm gần bạn" : "Gần tôi"}
           </Button>
           {filters.lat !== undefined && (
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              Bán kính
+              <Select
+                aria-label="Bán kính tìm kiếm"
+                className="h-10 w-auto min-w-28"
+                containerClassName="w-auto"
+                onValueChange={(value) => updateFilter("radius_m", Number(value))}
+                options={[
+                  { value: "500", label: "500 m" },
+                  { value: "1000", label: "1 km" },
+                  { value: "3000", label: "3 km" },
+                ]}
+                value={String(filters.radius_m ?? 500)}
+              />
+            </label>
+          )}
+          {filters.lat !== undefined && (
             <Button onClick={clearMyLocation} type="button" variant="ghost"><X className="size-4" /> Bỏ vị trí</Button>
           )}
           {locationError && <p className="self-center text-sm text-destructive">{locationError}</p>}
@@ -336,7 +371,9 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
           <MapShell
             businesses={results?.items ?? []}
             center={filters.lat !== undefined && filters.lng !== undefined ? [filters.lat, filters.lng] : undefined}
+            highlightOceanPark={highlightOceanPark}
             onBoundsChange={handleMapBounds}
+            radiusM={filters.lat !== undefined ? filters.radius_m : undefined}
           />
         ) : loading ? (
           <div className="grid gap-3 md:grid-cols-2">

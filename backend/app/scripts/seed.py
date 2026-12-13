@@ -107,6 +107,7 @@ async def _same_record(session: AsyncSession, business: Business, row: dict[str,
         and business.facebook == row["facebook"]
         and business.website == row["website"]
         and business.price_level == row["price_level"]
+        and (business.service_modes or []) == row["service_modes"]
         and business.status == row["status"]
         and location_matches
     )
@@ -222,6 +223,7 @@ async def import_records(records: list[dict[str, Any]], session: AsyncSession) -
         business.facebook = row["facebook"]
         business.website = row["website"]
         business.price_level = row["price_level"]
+        business.service_modes = row["service_modes"]
         business.status = row["status"]
         if row["lat"] is not None:
             # PostGIS point coordinates are longitude first, latitude second.

@@ -48,6 +48,29 @@ def _open_now_condition(now: datetime):
     ).exists()
 
 
+def _is_open_now(hours: list[BusinessHour], now: datetime) -> Optional[bool]:
+    if not hours:
+        return None
+
+    current_time = now.time().replace(tzinfo=None)
+    today = now.weekday()
+    yesterday = (today - 1) % 7
+    for interval in hours:
+        if interval.weekday == today:
+            if interval.closes_at > interval.opens_at:
+                if interval.opens_at <= current_time < interval.closes_at:
+                    return True
+            elif interval.opens_at <= current_time:
+                return True
+        elif (
+            interval.weekday == yesterday
+            and interval.closes_at <= interval.opens_at
+            and interval.closes_at > current_time
+        ):
+            return True
+    return False
+
+
 async def list_businesses(
     session: AsyncSession,
     *,
@@ -99,8 +122,8 @@ async def list_businesses(
         if max_price is not None:
             menu_conditions.append(MenuItem.price <= max_price)
         base_conditions.append(select(MenuItem.id).where(*menu_conditions).exists())
+    now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
     if open_now:
-        now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
         base_conditions.append(_open_now_condition(now))
 
     spatial_conditions = []
@@ -130,12 +153,14 @@ async def list_businesses(
     columns = (
         Business,
         Category.slug.label("category_slug"),
+        Category.name.label("category_name"),
         Area.slug.label("area_slug"),
         latitude,
         longitude,
     )
     statement = (
         select(*columns)
+        .options(selectinload(Business.hours))
         .join(Category, Category.id == Business.category_id)
         .join(Area, Area.id == Business.area_id)
         .where(*filters)
@@ -162,7 +187,7 @@ async def list_businesses(
 
     rows = (await session.execute(statement.offset((page - 1) * page_size).limit(page_size))).all()
     output = []
-    for business, category_slug, area_slug, lat_value, lng_value in rows:
+    for business, category_slug, category_name, area_slug, lat_value, lng_value in rows:
         output.append(
             BusinessOut(
                 id=business.id,
@@ -172,12 +197,15 @@ async def list_businesses(
                 address=business.address,
                 sub_area=business.sub_area_text,
                 category_slug=category_slug,
+                category_name=category_name,
                 area_slug=area_slug,
                 phone=business.phone,
                 zalo=business.zalo,
                 facebook=business.facebook,
                 website=business.website,
                 price_level=business.price_level,
+                service_modes=business.service_modes or [],
+                is_open_now=_is_open_now(business.hours, now),
                 lat=float(lat_value) if lat_value is not None else None,
                 lng=float(lng_value) if lng_value is not None else None,
                 has_location=business.has_location,
@@ -200,6 +228,7 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
             select(
                 Business,
                 Category.slug.label("category_slug"),
+                Category.name.label("category_name"),
                 Area.slug.label("area_slug"),
                 func.ST_Y(location_geometry).label("lat"),
                 func.ST_X(location_geometry).label("lng"),
@@ -217,7 +246,7 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
     if row is None:
         return None
 
-    business, category_slug, area_slug, lat, lng = row
+    business, category_slug, category_name, area_slug, lat, lng = row
     return BusinessOut(
         id=business.id,
         slug=business.slug,
@@ -226,12 +255,17 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
         address=business.address,
         sub_area=business.sub_area_text,
         category_slug=category_slug,
+        category_name=category_name,
         area_slug=area_slug,
         phone=business.phone,
         zalo=business.zalo,
         facebook=business.facebook,
         website=business.website,
         price_level=business.price_level,
+        service_modes=business.service_modes or [],
+        is_open_now=_is_open_now(
+            business.hours, datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
+        ),
         lat=float(lat) if lat is not None else None,
         lng=float(lng) if lng is not None else None,
         has_location=business.has_location,

@@ -34,6 +34,8 @@ export type MenuItem = {
   image_url: string | null;
 };
 
+export type ServiceMode = "dine_in" | "takeaway" | "delivery" | "online_only";
+
 export type Business = {
   id: string;
   slug: string;
@@ -42,12 +44,15 @@ export type Business = {
   address: string | null;
   sub_area: string | null;
   category_slug: string;
+  category_name?: string;
   area_slug: string;
   phone: string | null;
   zalo: string | null;
   facebook: string | null;
   website: string | null;
   price_level: number | null;
+  service_modes?: ServiceMode[];
+  is_open_now?: boolean | null;
   lat: number | null;
   lng: number | null;
   has_location: boolean;
@@ -135,6 +140,7 @@ export type BusinessInput = {
   facebook?: string | null;
   website?: string | null;
   price_level?: number | null;
+  service_modes?: ServiceMode[];
   lat?: number | null;
   lng?: number | null;
   hours?: BusinessHour[];

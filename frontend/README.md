@@ -28,8 +28,10 @@ these variables. Avoid testing write operations against production data.
 ## Management screens
 
 The owner dashboard supports business details, contact links, opening hours,
-image URLs, menu items, and location selection by map click, address search,
-or pasted `lat, lng`. The admin dashboard provides moderation, user access
+service modes, image URLs, menu items, and location selection by map click,
+address search, or pasted `lat, lng`. Search supports nearby radius filtering;
+the map uses category icons, an Ocean Park focus control, and open-status
+details in marker popups. The admin dashboard provides moderation, user access
 controls, missing-location workflows, and category/area management. Browser
 sessions keep the short-lived access token and rotating refresh token in
 `sessionStorage`; production deployments should serve the app over HTTPS.

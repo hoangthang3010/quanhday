@@ -22,7 +22,20 @@ export function googleMapsSearchUrl(business: {
 }
 
 export function googleMapsDirectionsUrl(lat: number, lng: number) {
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+  return googleMapsDirectionsUrlFrom(lat, lng);
+}
+
+export function googleMapsDirectionsUrlFrom(
+  lat: number,
+  lng: number,
+  origin?: { lat: number; lng: number },
+) {
+  const params = new URLSearchParams({
+    api: "1",
+    destination: `${lat},${lng}`,
+  });
+  if (origin) params.set("origin", `${origin.lat},${origin.lng}`);
+  return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
 
 export function externalUrl(value: string) {
@@ -33,4 +46,24 @@ export function externalUrl(value: string) {
 
 export function formatPriceLevel(level: number | null) {
   return level ? `${"₫".repeat(level)}` : "Chưa cập nhật giá";
+}
+
+export const serviceModeLabels = {
+  dine_in: "Có chỗ ngồi",
+  takeaway: "Mua mang đi",
+  delivery: "Có giao hàng",
+  online_only: "Chỉ bán online",
+} as const;
+
+const categoryLabels: Record<string, string> = {
+  "quan-an": "Quán ăn",
+  cafe: "Cà phê",
+  "nha-hang": "Nhà hàng",
+  "tra-sua": "Trà sữa",
+  "fast-food": "Đồ ăn nhanh",
+  bakery: "Tiệm bánh",
+};
+
+export function getCategoryLabel(business: { category_name?: string; category_slug: string }) {
+  return business.category_name || categoryLabels[business.category_slug] || business.category_slug;
 }

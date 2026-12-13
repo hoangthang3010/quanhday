@@ -1,6 +1,9 @@
+import pytest
 from fastapi.testclient import TestClient
+from pydantic import ValidationError
 
 from app.main import app
+from app.schemas.management import BusinessCreateIn
 from app.schemas.public import BusinessOut
 
 client = TestClient(app)
@@ -40,3 +43,13 @@ def test_business_schema_keeps_absent_coordinates_null():
     assert output.model_dump()["lat"] is None
     assert output.model_dump()["lng"] is None
     assert output.model_dump()["has_location"] is False
+
+
+def test_service_modes_do_not_allow_online_only_with_in_person_services():
+    with pytest.raises(ValidationError, match="Chỉ bán online"):
+        BusinessCreateIn(
+            name="Sample",
+            category_id="00000000-0000-0000-0000-000000000001",
+            area_id="00000000-0000-0000-0000-000000000002",
+            service_modes=["online_only", "dine_in"],
+        )

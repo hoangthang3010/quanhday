@@ -32,9 +32,14 @@ python -m app.scripts.create_admin
 The command prompts for the initial admin credentials. Sign in through
 `POST /api/v1/auth/login`; owner tools are under `/api/v1/owner`, and
 administration is under `/api/v1/admin`. Owners can edit their own businesses,
-hours, images, and menu. Changes to approved listings return them to `pending`.
+hours, images, menu, and service modes (`dine_in`, `takeaway`, `delivery`, or
+`online_only`). Changes to approved listings return them to `pending`.
 Admins can review listings, update locations, manage user access, and create or
 edit categories and areas.
+
+Public business responses include `service_modes` and `is_open_now`; the latter
+is derived from the configured hours in the `Asia/Ho_Chi_Minh` time zone and is
+`null` when hours are unavailable.
 
 Address search is proxied through `/api/v1/geocoding/search`. It caches results
 in process for 24 hours and serializes uncached Nominatim calls to at most one

@@ -4,17 +4,8 @@ import { ArrowUpRight, MapPin, Phone } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatPriceLevel } from "@/lib/utils";
+import { formatPriceLevel, getCategoryLabel, serviceModeLabels } from "@/lib/utils";
 import type { Business } from "@/lib/types";
-
-const categoryLabels: Record<string, string> = {
-  "quan-an": "Quán ăn",
-  cafe: "Cà phê",
-  "nha-hang": "Nhà hàng",
-  "tra-sua": "Trà sữa",
-  "fast-food": "Đồ ăn nhanh",
-  bakery: "Tiệm bánh",
-};
 
 export function BusinessCard({ business }: { business: Business }) {
   return (
@@ -30,12 +21,22 @@ export function BusinessCard({ business }: { business: Business }) {
                 {business.name}
               </Link>
               <p className="mt-1 text-sm text-muted-foreground">
-                {categoryLabels[business.category_slug] ?? business.category_slug}
+                {getCategoryLabel(business)}
                 <span className="mx-1.5">·</span>
                 {formatPriceLevel(business.price_level)}
               </p>
             </div>
             {!business.has_location && <Badge className="bg-muted text-muted-foreground">Chưa có tọa độ</Badge>}
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {typeof business.is_open_now === "boolean" && (
+              <Badge className={business.is_open_now ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : "bg-muted text-muted-foreground"}>
+                {business.is_open_now ? "Đang mở cửa" : "Đã đóng cửa"}
+              </Badge>
+            )}
+            {(business.service_modes ?? []).map((mode) => (
+              <Badge className="bg-secondary text-secondary-foreground" key={mode}>{serviceModeLabels[mode]}</Badge>
+            ))}
           </div>
           {(business.sub_area || business.address) && (
             <p className="mt-3 flex items-start gap-1.5 text-sm text-muted-foreground">

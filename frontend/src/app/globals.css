@@ -77,15 +77,55 @@ body {
   border: 0;
 }
 
-.quanh-day-map-pin {
+.quanh-day-map-marker {
+  position: relative;
   display: grid;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   place-items: center;
-  border: 3px solid white;
+  border: 2px solid white;
   border-radius: 9999px;
-  background: #d85d32;
-  color: white;
-  font-size: 15px;
-  box-shadow: 0 3px 12px rgb(75 30 10 / 35%);
+  background: #fffaf5;
+  font-size: 18px;
+  box-shadow: 0 3px 12px rgb(75 30 10 / 30%);
+}
+
+.quanh-day-map-marker.food,
+.quanh-day-map-marker.restaurant,
+.quanh-day-map-marker.bakery {
+  background: #fff1e8;
+}
+
+.quanh-day-map-marker.cafe {
+  background: #f5eee4;
+}
+
+.quanh-day-map-marker.tea {
+  background: #f5efff;
+}
+
+.quanh-day-map-marker.fast-food {
+  background: #fff7d6;
+}
+
+.quanh-day-map-status {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  border-radius: 9999px;
+}
+
+.quanh-day-map-status.open {
+  background: #16a34a;
+}
+
+.quanh-day-map-status.closed {
+  background: #e11d48;
+}
+
+.quanh-day-map-status.unknown {
+  background: #9ca3af;
 }

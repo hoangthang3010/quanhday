@@ -1,8 +1,10 @@
 import uuid
 from datetime import time
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field
+
+ServiceMode = Literal["dine_in", "takeaway", "delivery", "online_only"]
 
 
 class CategoryOut(BaseModel):
@@ -59,12 +61,15 @@ class BusinessOut(BaseModel):
     address: Optional[str]
     sub_area: Optional[str]
     category_slug: str
+    category_name: str = ""
     area_slug: str
     phone: Optional[str]
     zalo: Optional[str]
     facebook: Optional[str]
     website: Optional[str]
     price_level: Optional[int]
+    service_modes: list[ServiceMode] = Field(default_factory=list)
+    is_open_now: Optional[bool] = None
     lat: Optional[float]
     lng: Optional[float]
     has_location: bool

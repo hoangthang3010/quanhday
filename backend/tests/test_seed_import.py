@@ -57,6 +57,21 @@ def test_record_normalizes_missing_coordinates_and_hour_intervals():
     assert row["hours"][0][0] == 0
 
 
+def test_service_modes_validate_exclusive_online_only_mode():
+    row = {
+        "slug": "online-cafe",
+        "name": "Online Cafe",
+        "category": "cafe",
+        "area": "ocean-park",
+        "service_modes": ["online_only"],
+    }
+    assert validate_record(row, 1)["service_modes"] == ["online_only"]
+
+    row["service_modes"] = ["online_only", "delivery"]
+    with pytest.raises(SeedValidationError, match="online_only không thể kết hợp"):
+        validate_record(row, 1)
+
+
 def test_duplicate_slugs_fail_with_a_record_number():
     row = {
         "slug": "same-shop",
@@ -125,6 +140,7 @@ def test_new_business_has_required_fields_before_flush(monkeypatch):
         "facebook": None,
         "website": None,
         "price_level": None,
+        "service_modes": [],
         "status": "approved",
         "hours": [],
         "menu": [],

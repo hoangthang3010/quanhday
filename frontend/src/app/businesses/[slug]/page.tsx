@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Clock3, ExternalLink, MapPin, Phone } from "lucide-react";
 import { notFound } from "next/navigation";
 
+import { DirectionsButton } from "@/components/directions-button";
 import { MapShell } from "@/components/map-shell";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -11,19 +12,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getBusiness, getBusinessMenu, isNotFound } from "@/lib/api";
-import { externalUrl, formatPrice, formatPriceLevel, googleMapsDirectionsUrl, googleMapsSearchUrl } from "@/lib/utils";
+import { externalUrl, formatPrice, formatPriceLevel, getCategoryLabel, googleMapsSearchUrl, serviceModeLabels } from "@/lib/utils";
 import type { Business, MenuItem } from "@/lib/types";
 
 export const revalidate = 300;
-
-const categoryLabels: Record<string, string> = {
-  "quan-an": "Quán ăn",
-  cafe: "Cà phê",
-  "nha-hang": "Nhà hàng",
-  "tra-sua": "Trà sữa",
-  "fast-food": "Đồ ăn nhanh",
-  bakery: "Tiệm bánh",
-};
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -75,10 +67,6 @@ export default async function BusinessDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const { business, menu } = await loadBusiness(slug);
   const mapSearchUrl = googleMapsSearchUrl(business);
-  const directionsUrl =
-    business.lat !== null && business.lng !== null
-      ? googleMapsDirectionsUrl(business.lat, business.lng)
-      : null;
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
@@ -122,7 +110,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
             )}
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 pt-20 text-white sm:p-7 sm:pt-24">
               <Badge className="border border-white/30 bg-white/15 text-white backdrop-blur">
-                {categoryLabels[business.category_slug] ?? business.category_slug}
+                {getCategoryLabel(business)}
               </Badge>
               <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{business.name}</h1>
               <p className="mt-2 flex items-center gap-1.5 text-sm text-white/85">
@@ -140,7 +128,21 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                 </div>
                 {!business.has_location && <Badge className="bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100">Chưa có tọa độ</Badge>}
               </div>
+              {typeof business.is_open_now === "boolean" && (
+                <Badge className={`mt-4 ${business.is_open_now ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : "bg-muted text-muted-foreground"}`}>
+                  {business.is_open_now ? "Đang mở cửa" : "Đã đóng cửa"}
+                </Badge>
+              )}
               {business.description && <p className="mt-5 leading-7 text-muted-foreground">{business.description}</p>}
+              {(business.service_modes ?? []).length > 0 && (
+                <div className="mt-4 flex flex-wrap gap-2" aria-label="Hình thức phục vụ">
+                  {(business.service_modes ?? []).map((mode) => (
+                    <Badge className="bg-secondary text-secondary-foreground" key={mode}>
+                      {serviceModeLabels[mode]}
+                    </Badge>
+                  ))}
+                </div>
+              )}
 
               <div className="mt-5 space-y-3 border-t border-border pt-5 text-sm">
                 {business.phone && (
@@ -161,7 +163,9 @@ export default async function BusinessDetailPage({ params }: PageProps) {
               </div>
 
               <div className="mt-auto flex flex-wrap gap-2 pt-6">
-                {directionsUrl && <Button asChild><a href={directionsUrl} rel="noreferrer" target="_blank">Chỉ đường</a></Button>}
+                {business.has_location && business.lat !== null && business.lng !== null && (
+                  <DirectionsButton lat={business.lat} lng={business.lng} />
+                )}
                 {business.has_location && mapSearchUrl && (
                   <Button asChild variant="outline"><a href={mapSearchUrl} rel="noreferrer" target="_blank">Mở bằng Google Maps</a></Button>
                 )}

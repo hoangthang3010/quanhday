@@ -1,0 +1,46 @@
+"use client";
+
+import { useState } from "react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { googleMapsDirectionsUrl, googleMapsDirectionsUrlFrom } from "@/lib/utils";
+
+export function DirectionsButton({ lat, lng }: { lat: number; lng: number }) {
+  const [locating, setLocating] = useState(false);
+
+  const openDirections = () => {
+    const fallbackUrl = googleMapsDirectionsUrl(lat, lng);
+    const mapsWindow = window.open(fallbackUrl, "_blank");
+    if (!mapsWindow) {
+      toast.error("Trình duyệt đã chặn cửa sổ Google Maps. Hãy cho phép mở cửa sổ bật lên rồi thử lại.");
+      return;
+    }
+    mapsWindow.opener = null;
+    if (!navigator.geolocation) return;
+
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        mapsWindow.location.replace(
+          googleMapsDirectionsUrlFrom(lat, lng, {
+            lat: coords.latitude,
+            lng: coords.longitude,
+          }),
+        );
+        setLocating(false);
+      },
+      () => {
+        setLocating(false);
+        toast.info("Google Maps đã mở điểm đến. Cho phép định vị để tự điền điểm xuất phát.");
+      },
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
+    );
+  };
+
+  return (
+    <Button onClick={openDirections} type="button">
+      {locating ? "Đang lấy vị trí..." : "Chỉ đường"}
+    </Button>
+  );
+}

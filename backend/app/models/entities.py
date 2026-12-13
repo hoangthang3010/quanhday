@@ -11,6 +11,7 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    JSON,
     SmallInteger,
     String,
     Text,
@@ -122,6 +123,9 @@ class Business(TimestampMixin, Base):
     facebook: Mapped[Optional[str]] = mapped_column(String(500))
     website: Mapped[Optional[str]] = mapped_column(String(500))
     price_level: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    service_modes: Mapped[list[str]] = mapped_column(
+        JSON, nullable=False, default=list, server_default=text("'[]'")
+    )
     status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="pending")
     location = mapped_column(Geography(geometry_type="POINT", srid=4326, spatial_index=False))
     has_location: Mapped[bool] = mapped_column(
