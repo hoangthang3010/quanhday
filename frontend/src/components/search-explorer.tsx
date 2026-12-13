@@ -10,6 +10,7 @@ import { MapShell } from "@/components/map-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAreas, getBusinesses, getCategories } from "@/lib/api";
 import type { Area, BusinessFilters, BusinessPage, Category } from "@/lib/types";
@@ -188,34 +189,32 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             value={filters.q ?? ""}
           />
         </label>
-        <select
+        <Select
           aria-label="Danh mục"
-          className="h-12 rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onChange={(event) => updateFilter("category", event.target.value || undefined)}
           value={filters.category ?? ""}
         >
           <option value="">Tất cả ăn uống</option>
           {foodSubcategories.map((category) => <option key={category.id} value={category.slug}>{category.name}</option>)}
-        </select>
-        <select
+        </Select>
+        <Select
           aria-label="Khu vực"
-          className="h-12 rounded-xl border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onChange={(event) => updateFilter("area", event.target.value || undefined)}
           value={filters.area ?? ""}
         >
           <option value="">Ocean Park</option>
           {areas.map((area) => <option key={area.id} value={area.slug}>{area.name}</option>)}
-        </select>
+        </Select>
         <Input
           aria-label="Tòa nhà hoặc phân khu"
           onChange={(event) => updateFilter("sub_area", event.target.value || undefined)}
           placeholder="Tòa / phân khu"
           value={filters.sub_area ?? ""}
         />
-        <label className="flex h-12 items-center gap-2 rounded-xl border border-input px-3 text-sm">
+        <label className="flex h-12 cursor-pointer items-center gap-2 rounded-xl border border-input bg-background px-4 text-sm shadow-sm transition-colors hover:border-primary/35">
           <input
             checked={filters.open_now ?? false}
-            className="size-4 accent-primary"
+            className="size-4 cursor-pointer accent-primary"
             onChange={(event) => updateFilter("open_now", event.target.checked ? true : undefined)}
             type="checkbox"
           />
@@ -289,8 +288,9 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
         </div>
         <div className="flex items-center gap-2">
           <label className="sr-only" htmlFor="sort-order">Sắp xếp</label>
-          <select
-            className="h-10 rounded-xl border border-input bg-background px-3 text-sm"
+          <Select
+            className="h-10"
+            containerClassName="w-auto"
             id="sort-order"
             onChange={(event) => updateFilter("sort", event.target.value as BusinessFilters["sort"])}
             value={filters.sort ?? "name"}
@@ -298,7 +298,7 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             <option value="name">Tên quán</option>
             <option value="newest">Mới cập nhật</option>
             {filters.lat !== undefined && <option value="distance">Gần nhất</option>}
-          </select>
+          </Select>
           <div className="flex rounded-xl border border-border p-1" role="group" aria-label="Chế độ xem">
             <Button
               aria-pressed={view === "list"}

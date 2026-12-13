@@ -16,6 +16,15 @@ Open [http://localhost:3000](http://localhost:3000). Public discovery is
 available without an account. Owners can sign up at `/login` and manage
 businesses at `/dashboard`; admins use `/admin`.
 
+## Local UI work against production API
+
+The ignored `.env.local` can point server-rendered requests to the production
+API while routing browser requests through the local Next.js dev server. Set
+`API_INTERNAL_URL` and `API_PROXY_ORIGIN` to the production API origin, and set
+`NEXT_PUBLIC_API_BASE_URL=/api/v1`. The development rewrite avoids requiring a
+production CORS change for `localhost`. Restart `npm run dev` after changing
+these variables. Avoid testing write operations against production data.
+
 ## Management screens
 
 The owner dashboard supports business details, contact links, opening hours,

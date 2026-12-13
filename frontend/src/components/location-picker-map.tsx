@@ -45,7 +45,7 @@ export function LocationPickerMap({
       <MapClick onChange={onChange} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        url="https://tile.openstreetmap.de/{z}/{x}/{y}.png"
       />
       {lat !== null && lng !== null && <Marker icon={pin} position={[lat, lng]} />}
     </MapContainer>

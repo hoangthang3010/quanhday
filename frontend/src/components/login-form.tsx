@@ -60,13 +60,14 @@ export function LoginForm() {
       <Button className="w-full" disabled={busy} type="submit">
         {busy ? "Đang xử lý..." : isRegistering ? "Tạo tài khoản chủ cơ sở" : "Đăng nhập"}
       </Button>
-      <button
-        className="w-full text-center text-sm font-medium text-primary hover:underline"
+      <Button
+        className="h-10 w-full"
         onClick={() => setIsRegistering((current) => !current)}
         type="button"
+        variant="link"
       >
         {isRegistering ? "Đã có tài khoản? Đăng nhập" : "Bạn là chủ cơ sở? Tạo tài khoản"}
-      </button>
+      </Button>
     </form>
   );
 }

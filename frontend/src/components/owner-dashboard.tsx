@@ -11,7 +11,9 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
 import { getAreas, getCategories } from "@/lib/api";
 import type {
   Area,
@@ -265,13 +267,18 @@ export function OwnerDashboard() {
             {businesses.map((business) => (
               <Card key={business.id} className={selectedId === business.id ? "border-primary" : ""}>
                 <CardContent className="p-4">
-                  <button className="w-full text-left" onClick={() => void editBusiness(business)} type="button">
+                  <Button
+                    className="h-auto w-full flex-col items-start whitespace-normal p-3 text-left"
+                    onClick={() => void editBusiness(business)}
+                    type="button"
+                    variant="ghost"
+                  >
                     <span className="block font-semibold">{business.name}</span>
                     <span className="mt-1 block text-xs text-muted-foreground">{business.area_name}</span>
                     <Badge className="mt-2">
                       {business.status === "approved" ? "Đã duyệt" : business.status === "hidden" ? "Đang ẩn" : "Chờ duyệt"}
                     </Badge>
-                  </button>
+                  </Button>
                 </CardContent>
               </Card>
             ))}
@@ -292,8 +299,7 @@ export function OwnerDashboard() {
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">
                     Danh mục *
-                    <select
-                      className="h-12 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                    <Select
                       onChange={(event) => setForm((current) => ({ ...current, category_id: event.target.value }))}
                       required
                       value={form.category_id}
@@ -302,19 +308,18 @@ export function OwnerDashboard() {
                       {categories.map((category) => (
                         <option key={category.id} value={category.id}>{category.name}</option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">
                     Khu vực *
-                    <select
-                      className="h-12 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                    <Select
                       onChange={(event) => setForm((current) => ({ ...current, area_id: event.target.value }))}
                       required
                       value={form.area_id}
                     >
                       <option value="">Chọn khu vực</option>
                       {areas.map((area) => <option key={area.id} value={area.id}>{area.name}</option>)}
-                    </select>
+                    </Select>
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">
                     Phân khu / tòa
@@ -338,8 +343,7 @@ export function OwnerDashboard() {
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">
                     Mức giá
-                    <select
-                      className="h-12 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                    <Select
                       onChange={(event) => setForm((current) => ({ ...current, price_level: event.target.value ? Number(event.target.value) : null }))}
                       value={form.price_level ?? ""}
                     >
@@ -348,13 +352,12 @@ export function OwnerDashboard() {
                       <option value="2">Vừa phải</option>
                       <option value="3">Khá</option>
                       <option value="4">Cao cấp</option>
-                    </select>
+                    </Select>
                   </label>
                 </div>
                 <label className="block space-y-1.5 text-sm font-medium">
                   Mô tả
-                  <textarea
-                    className="min-h-24 w-full rounded-xl border border-input bg-background p-3 text-sm"
+                  <Textarea
                     onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
                     value={form.description ?? ""}
                   />
@@ -391,8 +394,8 @@ export function OwnerDashboard() {
 
                 <label className="block space-y-1.5 text-sm font-medium">
                   Menu (mỗi dòng: Tên món | giá | mô tả)
-                  <textarea
-                    className="min-h-28 w-full rounded-xl border border-input bg-background p-3 font-mono text-sm"
+                  <Textarea
+                    className="min-h-28 font-mono"
                     onChange={(event) => setMenuText(event.target.value)}
                     placeholder={"Phở bò | 55000 | Tái nạm\nCà phê sữa | 35000"}
                     value={menuText}
@@ -400,8 +403,8 @@ export function OwnerDashboard() {
                 </label>
                 <label className="block space-y-1.5 text-sm font-medium">
                   Ảnh (mỗi dòng một URL)
-                  <textarea
-                    className="min-h-20 w-full rounded-xl border border-input bg-background p-3 text-sm"
+                  <Textarea
+                    className="min-h-20"
                     onChange={(event) => setImageText(event.target.value)}
                     placeholder="https://..."
                     value={imageText}

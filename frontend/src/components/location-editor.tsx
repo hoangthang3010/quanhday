@@ -106,8 +106,8 @@ export function LocationEditor({
         <ul className="max-h-40 space-y-1 overflow-y-auto rounded-xl border border-border p-2">
           {results.map((result) => (
             <li key={`${result.lat},${result.lng}`}>
-              <button
-                className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-muted"
+              <Button
+                className="h-auto w-full justify-start whitespace-normal px-3 py-2 text-left font-normal leading-relaxed"
                 onClick={() => {
                   onChange(result.lat, result.lng);
                   onAddressChange?.(result.display_name);
@@ -115,9 +115,10 @@ export function LocationEditor({
                   setResults([]);
                 }}
                 type="button"
+                variant="ghost"
               >
                 {result.display_name}
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -150,9 +151,9 @@ export function LocationEditor({
           {lat !== null && lng !== null ? `${lat.toFixed(6)}, ${lng.toFixed(6)}` : "Chưa ghim vị trí"}
         </span>
         {lat !== null && lng !== null && (
-          <button className="text-primary hover:underline" onClick={() => onChange(null, null)} type="button">
+          <Button className="h-auto px-2 py-1" onClick={() => onChange(null, null)} type="button" variant="link">
             Xóa tọa độ
-          </button>
+          </Button>
         )}
       </div>
     </section>

@@ -74,7 +74,7 @@ export function LeafletMap({
       <MapRecenter center={center} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+        url="https://tile.openstreetmap.de/{z}/{x}/{y}.png"
       />
       <BoundsReporter onChange={reportBounds} />
       {businesses.filter(hasCoordinates).map((business) => (

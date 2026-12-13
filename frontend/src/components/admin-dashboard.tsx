@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Area, Category, ManagedBusiness, ManagedBusinessPage } from "@/lib/types";
 
@@ -34,6 +35,7 @@ export function AdminDashboard() {
   const [businesses, setBusinesses] = useState<ManagedBusiness[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedIdRef = useRef<string | null>(null);
+  const locationEditorRef = useRef<HTMLDivElement>(null);
   const [total, setTotal] = useState(0);
   const [location, setLocation] = useState<{ lat: number | null; lng: number | null }>({
     lat: null,
@@ -104,6 +106,11 @@ export function AdminDashboard() {
     selectedIdRef.current = business.id;
     setSelectedId(business.id);
     setLocation({ lat: business.lat, lng: business.lng });
+    if (window.matchMedia("(max-width: 1023px)").matches) {
+      window.requestAnimationFrame(() =>
+        locationEditorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+      );
+    }
   };
 
   const saveLocation = async () => {
@@ -264,23 +271,29 @@ export function AdminDashboard() {
                 <h2 className="text-xl font-bold">Duyệt cơ sở và bổ sung tọa độ</h2>
                 <p className="text-sm text-muted-foreground">{total} cơ sở trong bộ lọc</p>
               </div>
-              <select
+              <Select
                 aria-label="Lọc cơ sở"
-                className="h-11 rounded-xl border border-input bg-background px-3 text-sm"
+                className="h-11 w-auto min-w-44"
+                containerClassName="w-auto"
                 onChange={(event) => setFilter(event.target.value as BusinessFilter)}
                 value={filter}
               >
                 <option value="missing">Chưa có tọa độ</option>
                 <option value="pending">Chờ duyệt</option>
                 <option value="all">Tất cả</option>
-              </select>
+              </Select>
             </div>
             <div className="grid gap-5 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.2fr)]">
               <div className="max-h-[720px] space-y-2 overflow-y-auto pr-1">
                 {businesses.map((business) => (
                   <Card className={selectedId === business.id ? "border-primary" : ""} key={business.id}>
                     <CardContent className="p-4">
-                      <button className="w-full text-left" onClick={() => chooseBusiness(business)} type="button">
+                      <Button
+                        className="h-auto w-full justify-start whitespace-normal p-3 text-left"
+                        onClick={() => chooseBusiness(business)}
+                        type="button"
+                        variant="ghost"
+                      >
                         <span className="block font-semibold">{business.name}</span>
                         <span className="mt-1 block text-xs text-muted-foreground">
                           {business.category_name} · {business.area_name}
@@ -289,7 +302,10 @@ export function AdminDashboard() {
                           <Badge>{business.status === "approved" ? "Đã duyệt" : business.status === "hidden" ? "Đang ẩn" : "Chờ duyệt"}</Badge>
                           {!business.has_location && <Badge className="bg-amber-100 text-amber-900">Chưa có tọa độ</Badge>}
                         </span>
-                      </button>
+                        <span className="mt-2 block text-xs font-medium text-primary">
+                          Chọn quán để ghim vị trí hoặc tìm địa chỉ
+                        </span>
+                      </Button>
                       <div className="mt-3 flex gap-2">
                         <Button onClick={() => void updateStatus(business, "approved")} size="sm">Duyệt</Button>
                         <Button onClick={() => void updateStatus(business, "hidden")} size="sm" variant="outline">Ẩn</Button>
@@ -302,7 +318,7 @@ export function AdminDashboard() {
                 )}
               </div>
               {selected ? (
-                <Card>
+                <Card ref={locationEditorRef}>
                   <CardContent className="space-y-5 p-5">
                     <div>
                       <h3 className="text-lg font-bold">{selected.name}</h3>
@@ -362,9 +378,10 @@ export function AdminDashboard() {
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                      <select
+                      <Select
                         aria-label={`Vai trò ${target.email}`}
-                        className="h-10 rounded-lg border border-input bg-background px-2 text-sm"
+                        className="h-10 w-auto min-w-28 px-3"
+                        containerClassName="w-auto"
                         onChange={(event) =>
                           void updateUser(target, { role: event.target.value as AdminUser["role"] })
                         }
@@ -372,7 +389,7 @@ export function AdminDashboard() {
                       >
                         <option value="owner">Owner</option>
                         <option value="admin">Admin</option>
-                      </select>
+                      </Select>
                       <Button
                         onClick={() => void updateUser(target, { is_active: !target.is_active })}
                         size="sm"
