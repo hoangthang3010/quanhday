@@ -3,14 +3,14 @@
 import L from "leaflet";
 import Link from "next/link";
 import { useCallback, useEffect } from "react";
-import { LocateFixed } from "lucide-react";
+import { LocateFixed, Minus, Plus } from "lucide-react";
 import {
+  AttributionControl,
   Circle,
   MapContainer,
   Marker,
   Popup,
   TileLayer,
-  ZoomControl,
   useMap,
   useMapEvents,
 } from "react-leaflet";
@@ -112,23 +112,54 @@ function MapRecenter({ center }: { center: [number, number] }) {
 
 function MapActions({ showOceanParkFocus }: { showOceanParkFocus: boolean }) {
   const map = useMap();
-  if (!showOceanParkFocus) return null;
 
   return (
-    <div className="leaflet-top leaflet-right pointer-events-none z-[1000] p-3">
-      <button
-        aria-label="Đưa bản đồ về khu vực Ocean Park"
-        className="pointer-events-auto inline-flex size-9 items-center justify-center rounded-xl border border-border bg-background/95 shadow-md transition-colors hover:bg-secondary"
-        onClick={(event) => {
-          event.stopPropagation();
-          map.fitBounds(OCEAN_PARK_BOUNDS, { padding: [32, 32], maxZoom: 16.5, animate: true });
-        }}
-        title="Focus Ocean Park"
-        type="button"
-      >
-        <LocateFixed className="size-4 text-primary" />
-      </button>
-    </div>
+    <>
+      <div className="leaflet-bottom leaflet-right pointer-events-none z-[1000] p-2">
+        <div className="pointer-events-auto flex flex-col items-center gap-1.5">
+          {showOceanParkFocus && (
+            <button
+              aria-label="Đưa bản đồ về khu vực Ocean Park"
+              className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-background/95 shadow-md transition-colors hover:bg-secondary"
+              onClick={(event) => {
+                event.stopPropagation();
+                map.fitBounds(OCEAN_PARK_BOUNDS, { padding: [32, 32], maxZoom: 16.5, animate: true });
+              }}
+              title="Focus Ocean Park"
+              type="button"
+            >
+              <LocateFixed className="size-4 text-primary" />
+            </button>
+          )}
+          <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-background/95 shadow-md">
+            <button
+              aria-label="Zoom in"
+              className="inline-flex size-9 items-center justify-center transition-colors hover:bg-secondary"
+              onClick={(event) => {
+                event.stopPropagation();
+                map.zoomIn();
+              }}
+              type="button"
+            >
+              <Plus className="size-4" />
+            </button>
+            <div className="mx-1 border-t border-border" />
+            <button
+              aria-label="Zoom out"
+              className="inline-flex size-9 items-center justify-center transition-colors hover:bg-secondary"
+              onClick={(event) => {
+                event.stopPropagation();
+                map.zoomOut();
+              }}
+              type="button"
+            >
+              <Minus className="size-4" />
+            </button>
+          </div>
+        </div>
+      </div>
+      <AttributionControl prefix={false} position="bottomleft" />
+    </>
   );
 }
 
@@ -153,11 +184,11 @@ export function LeafletMap({
       className="h-full min-h-[420px] w-full rounded-2xl"
       maxZoom={22}
       scrollWheelZoom
+      attributionControl={false}
       zoomControl={false}
       zoom={16}
     >
       <MapRecenter center={center} />
-      <ZoomControl position="bottomleft" />
       {radiusM !== undefined && radiusM > 0 && (
         <Circle
           center={center}
@@ -167,7 +198,7 @@ export function LeafletMap({
         />
       )}
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright" title="OpenStreetMap contributors">OpenStreetMap</a>'
         maxNativeZoom={19}
         maxZoom={22}
         url="https://tile.openstreetmap.de/{z}/{x}/{y}.png"
@@ -182,7 +213,7 @@ export function LeafletMap({
           position={[business.lat, business.lng]}
           title={`${getCategoryLabel(business)} · ${business.name}`}
         >
-          <Popup>
+          <Popup autoPanPaddingTopLeft={[8, 64]}>
             <div className="min-w-40">
               <p className="text-xs font-semibold text-primary">
                 {getCategoryLabel(business)}
