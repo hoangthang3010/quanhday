@@ -4,7 +4,7 @@ from alembic import op
 import sqlalchemy as sa
 from sqlalchemy.dialects import postgresql
 
-revision = "0004_business_suggestions_and_links"
+revision = "0004_suggestions_links"
 down_revision = "0003_business_service_modes"
 branch_labels = None
 depends_on = None
