@@ -51,7 +51,7 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
   const [areas, setAreas] = useState<Area[]>([]);
   const [results, setResults] = useState<BusinessPage | null>(null);
   const [mapBusinesses, setMapBusinesses] = useState<BusinessPage["items"]>([]);
-  const [view, setView] = useState<"list" | "map">("list");
+  const [view, setView] = useState<"list" | "map">("map");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [metadataError, setMetadataError] = useState<string | null>(null);
