@@ -137,19 +137,21 @@ export function LeafletMap({
   center = [20.9955, 105.9455],
   radiusM,
   showOceanParkFocus = false,
+  className,
 }: {
   businesses: Business[];
   onBoundsChange?: (bounds: MapBounds) => void;
   center?: [number, number];
   radiusM?: number;
   showOceanParkFocus?: boolean;
+  className?: string;
 }) {
   const reportBounds = useCallback((bounds: MapBounds) => onBoundsChange?.(bounds), [onBoundsChange]);
 
   return (
     <MapContainer
       center={center}
-      className="h-full min-h-[420px] w-full rounded-2xl"
+      className={`h-full min-h-[420px] w-full rounded-2xl ${className ?? ""}`}
       maxZoom={22}
       scrollWheelZoom
       zoom={16}

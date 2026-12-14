@@ -34,8 +34,8 @@ and shows approximate straight-line distances in list cards. The map loads all
 matching located businesses across API pages, uses category pins with names in
 the native marker title and click popup, and shows green pins for currently
 open businesses. Hover labels show the business name, and the map can zoom to
-level 22. Its overlay filter panel also provides nearby radius, open-now,
-category, price, and area filters. Listings without saved service modes explicitly show that the
+level 22. Its map-side filters stay visible for nearby radius, open-now,
+category, price, and area. Listings without saved service modes explicitly show that the
 information has not been updated; owners can set dine-in, takeaway, delivery,
 or online-only in the dashboard. The admin dashboard provides moderation,
 user access controls, missing-location workflows, and category/area

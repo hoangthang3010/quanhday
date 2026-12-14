@@ -36,6 +36,7 @@ export function MapShell({
       <LeafletMap
         businesses={businesses}
         center={center}
+        className={controls ? "h-[620px] min-h-[620px]" : undefined}
         onBoundsChange={onBoundsChange}
         radiusM={radiusM}
         showOceanParkFocus={showOceanParkFocus}
