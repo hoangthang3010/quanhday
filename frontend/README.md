@@ -34,8 +34,9 @@ and shows approximate straight-line distances in list cards. The map loads all
 matching located businesses across API pages, uses category pins with names in
 the native marker title and click popup, and shows green pins for currently
 open businesses. Hover labels show the business name, and the map can zoom to
-level 22. The map is the default search view; its nearby radius, open-now,
-category, price, and area filters are separate controls directly on the map.
+level 22. Search supports nearby radius, open-now, category, price, and area
+filters. The map is the default search view and keeps compact, separate
+controls for open-now, category, and sub-area.
 Listings without saved service modes explicitly show that the
 information has not been updated; owners can set dine-in, takeaway, delivery,
 or online-only in the dashboard. The admin dashboard provides moderation,

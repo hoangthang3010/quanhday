@@ -417,12 +417,9 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             showOceanParkFocus={showOceanParkFocus}
             controls={
               <MapSearchControls
-                areas={areas}
                 categories={foodSubcategories}
                 filters={filters}
                 onChange={updateFilter}
-                onClearMyLocation={clearMyLocation}
-                onUseMyLocation={useMyLocation}
               />
             }
           />

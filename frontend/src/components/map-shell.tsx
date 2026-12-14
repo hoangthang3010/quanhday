@@ -50,7 +50,7 @@ export function MapShell({
         </div>
       )}
       {controls && (
-        <div className="pointer-events-none absolute left-3 right-3 top-[6.5rem] z-[1200]">
+        <div className="pointer-events-none absolute bottom-12 left-3 right-3 z-[1200]">
           <div className="pointer-events-auto">{controls}</div>
         </div>
       )}
