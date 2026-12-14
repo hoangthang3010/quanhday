@@ -110,7 +110,7 @@ jobs:
         run: |
           set -eu
           ssh -i "$HOME/.ssh/oci_deploy" -o IdentitiesOnly=yes "$OCI_USER@$OCI_HOST" \
-            "cd \"\$HOME/apps/quanhday/deploy\" && IMAGE_TAG='$IMAGE_TAG' sudo docker compose --env-file .env.production -f compose.prod.yml pull backend frontend && IMAGE_TAG='$IMAGE_TAG' sudo docker compose --env-file .env.production -f compose.prod.yml up -d && sudo docker image prune -f"
+            "cd \"\$HOME/apps/quanhday/deploy\" && IMAGE_TAG='$IMAGE_TAG' sudo docker compose --env-file .env.production -f compose.prod.yml pull backend frontend && if ! IMAGE_TAG='$IMAGE_TAG' sudo docker compose --env-file .env.production -f compose.prod.yml up -d; then sudo docker compose --env-file .env.production -f compose.prod.yml ps; sudo docker compose --env-file .env.production -f compose.prod.yml logs --no-color --tail=200 backend; exit 1; fi && sudo docker image prune -f"
 
       - name: Health check
         env:
