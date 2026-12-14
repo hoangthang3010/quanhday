@@ -10,7 +10,6 @@ import {
   Marker,
   Popup,
   TileLayer,
-  Tooltip,
   useMap,
   useMapEvents,
 } from "react-leaflet";
@@ -163,9 +162,6 @@ export function LeafletMap({
           position={[business.lat, business.lng]}
           title={`${getCategoryLabel(business)} · ${business.name}`}
         >
-          <Tooltip className="quanh-day-map-label" direction="top" offset={[0, -38]}>
-            {business.name}
-          </Tooltip>
           <Popup>
             <div className="min-w-40">
               <p className="text-xs font-semibold text-primary">
@@ -186,11 +182,11 @@ export function LeafletMap({
                   · đường thẳng
                 </p>
               )}
-              {(business.service_modes ?? []).length > 0 && (
-                <p className="mt-1 text-xs text-gray-600">
-                  {(business.service_modes ?? []).map((mode) => serviceModeLabels[mode]).join(" · ")}
-                </p>
-              )}
+              <p className="mt-1 text-xs text-gray-600">
+                {(business.service_modes ?? []).length > 0
+                  ? (business.service_modes ?? []).map((mode) => serviceModeLabels[mode]).join(" · ")
+                  : "Hình thức phục vụ chưa cập nhật"}
+              </p>
               <p className="mt-1 text-xs text-gray-600">{formatPriceLevel(business.price_level)}</p>
               {business.address && <p className="mt-1 text-xs text-gray-600">{business.address}</p>}
             </div>

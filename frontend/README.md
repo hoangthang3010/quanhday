@@ -30,13 +30,15 @@ these variables. Avoid testing write operations against production data.
 The owner dashboard supports business details, contact links, opening hours,
 service modes, image URLs, menu items, and location selection by map click,
 address search, or pasted `lat, lng`. Search supports nearby radius filtering
-and shows approximate straight-line distances in list cards. The map uses
-category pins with hover labels, an Ocean Park focus control, and green pins
-for businesses that are currently open. The admin dashboard provides
-moderation, user access controls, missing-location workflows, and category/area
-management. Browser sessions keep the short-lived access token and rotating
-refresh token in `sessionStorage`; production deployments should serve the app
-over HTTPS.
+and shows approximate straight-line distances in list cards. The map loads all
+matching located businesses across API pages, uses category pins with names in
+the native marker title and click popup, and shows green pins for currently
+open businesses. Listings without saved service modes explicitly show that the
+information has not been updated; owners can set dine-in, takeaway, delivery,
+or online-only in the dashboard. The admin dashboard provides moderation, user
+access controls, missing-location workflows, and category/area management.
+Browser sessions keep the short-lived access token and rotating refresh token
+in `sessionStorage`; production deployments should serve the app over HTTPS.
 
 ## Continuous integration
 

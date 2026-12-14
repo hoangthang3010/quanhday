@@ -137,7 +137,7 @@ export function Select({
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-[80] mt-2 w-full min-w-56 overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-xl shadow-black/10">
+        <div className="absolute left-0 top-full z-[1000] mt-2 w-full min-w-56 overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-xl shadow-black/10">
           <label className="relative block">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input

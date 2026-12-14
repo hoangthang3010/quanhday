@@ -49,6 +49,7 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
   const [categories, setCategories] = useState<Category[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const [results, setResults] = useState<BusinessPage | null>(null);
+  const [mapBusinesses, setMapBusinesses] = useState<BusinessPage["items"]>([]);
   const [view, setView] = useState<"list" | "map">("list");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -93,6 +94,45 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
       controller.abort();
     };
   }, [filters]);
+
+  useEffect(() => {
+    if (view !== "map") return;
+
+    const controller = new AbortController();
+    const loadMapBusinesses = async () => {
+      try {
+        const pageSize = 100;
+        const firstPage = await getBusinesses(
+          { ...filters, page: 1, page_size: pageSize },
+          { signal: controller.signal },
+        );
+        const pageCount = Math.ceil(firstPage.total / pageSize);
+        const remainingPages = await Promise.all(
+          Array.from({ length: pageCount - 1 }, (_, index) =>
+            getBusinesses(
+              { ...filters, page: index + 2, page_size: pageSize },
+              { signal: controller.signal },
+            ),
+          ),
+        );
+
+        if (!controller.signal.aborted) {
+          setMapBusinesses([
+            ...firstPage.items,
+            ...remainingPages.flatMap((page) => page.items),
+          ]);
+        }
+      } catch (cause: unknown) {
+        if (cause instanceof DOMException && cause.name === "AbortError") return;
+        if (!controller.signal.aborted) {
+          setError(cause instanceof Error ? cause.message : "Không tải được toàn bộ điểm trên bản đồ.");
+        }
+      }
+    };
+
+    void loadMapBusinesses();
+    return () => controller.abort();
+  }, [filters, view]);
 
   const foodCategory = categories.find((category) => category.slug === "an-uong");
   const foodSubcategories = useMemo(
@@ -369,7 +409,7 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
       <div className="mt-5">
         {view === "map" ? (
           <MapShell
-            businesses={results?.items ?? []}
+            businesses={mapBusinesses}
             center={filters.lat !== undefined && filters.lng !== undefined ? [filters.lat, filters.lng] : undefined}
             onBoundsChange={handleMapBounds}
             radiusM={filters.lat !== undefined ? filters.radius_m : undefined}

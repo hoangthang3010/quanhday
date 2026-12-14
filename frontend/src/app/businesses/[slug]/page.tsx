@@ -134,15 +134,19 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                 </Badge>
               )}
               {business.description && <p className="mt-5 leading-7 text-muted-foreground">{business.description}</p>}
-              {(business.service_modes ?? []).length > 0 && (
-                <div className="mt-4 flex flex-wrap gap-2" aria-label="Hình thức phục vụ">
-                  {(business.service_modes ?? []).map((mode) => (
+              <div className="mt-4 flex flex-wrap gap-2" aria-label="Hình thức phục vụ">
+                {(business.service_modes ?? []).length > 0 ? (
+                  (business.service_modes ?? []).map((mode) => (
                     <Badge className="bg-secondary text-secondary-foreground" key={mode}>
                       {serviceModeLabels[mode]}
                     </Badge>
-                  ))}
-                </div>
-              )}
+                  ))
+                ) : (
+                  <Badge className="bg-muted text-muted-foreground">
+                    Hình thức phục vụ chưa cập nhật
+                  </Badge>
+                )}
+              </div>
 
               <div className="mt-5 space-y-3 border-t border-border pt-5 text-sm">
                 {business.phone && (

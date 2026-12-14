@@ -59,6 +59,9 @@ export function BusinessCard({
             {(business.service_modes ?? []).map((mode) => (
               <Badge className="bg-secondary text-secondary-foreground" key={mode}>{serviceModeLabels[mode]}</Badge>
             ))}
+            {(business.service_modes ?? []).length === 0 && (
+              <Badge className="bg-muted text-muted-foreground">Hình thức phục vụ chưa cập nhật</Badge>
+            )}
           </div>
           {(business.sub_area || business.address) && (
             <p className="mt-3 flex items-start gap-1.5 text-sm text-muted-foreground">
