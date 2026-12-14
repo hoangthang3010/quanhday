@@ -364,7 +364,7 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
               : ""}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <label className="sr-only" htmlFor="sort-order">Sắp xếp</label>
           <Select
             className="h-10"
@@ -415,6 +415,7 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             onBoundsChange={handleMapBounds}
             radiusM={filters.lat !== undefined ? filters.radius_m : undefined}
             showOceanParkFocus={showOceanParkFocus}
+            bleedOnMobile
             controls={
               <MapSearchControls
                 categories={foodSubcategories}

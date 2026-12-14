@@ -36,7 +36,8 @@ the native marker title and click popup, and shows green pins for currently
 open businesses. Hover labels show the business name, and the map can zoom to
 level 22. Search supports nearby radius, open-now, category, price, and area
 filters. The map is the default search view and keeps compact, separate
-controls for open-now, category, and sub-area.
+controls for open-now, category, and sub-area. On mobile, the search map extends
+edge-to-edge; page zoom is disabled while map zoom remains available.
 Listings without saved service modes explicitly show that the
 information has not been updated; owners can set dine-in, takeaway, delivery,
 or online-only in the dashboard. The admin dashboard provides moderation,

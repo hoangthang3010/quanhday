@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { Toaster } from "sonner";
@@ -21,6 +21,13 @@ export const metadata: Metadata = {
     title: "Quanh Đây — Khám phá địa điểm quanh bạn",
     description: "Tìm quán ngon và địa điểm địa phương tại Ocean Park, Gia Lâm.",
   },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default async function RootLayout({
