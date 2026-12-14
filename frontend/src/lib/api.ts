@@ -137,6 +137,14 @@ export function searchAddresses(query: string, options: { signal?: AbortSignal }
   );
 }
 
+export function suggestAddresses(query: string, options: { signal?: AbortSignal } = {}) {
+  const params = new URLSearchParams({ q: query });
+  return callApi<{ results: AddressResult[]; attribution: string }>(
+    `/geocoding/suggest?${params.toString()}`,
+    { signal: options.signal },
+  );
+}
+
 export function getBusinesses(
   filters: BusinessFilters = {},
   options: { signal?: AbortSignal; revalidate?: number } = {},

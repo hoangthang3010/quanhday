@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth-provider";
@@ -47,6 +48,7 @@ export function AdminDashboard() {
   const [areas, setAreas] = useState<Area[]>([]);
   const [loading, setLoading] = useState(true);
   const [savingLocation, setSavingLocation] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [userSearch, setUserSearch] = useState("");
   const [categoryName, setCategoryName] = useState("");
   const [categorySlug, setCategorySlug] = useState("");
@@ -144,10 +146,37 @@ export function AdminDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status }),
       });
-      toast.success(status === "approved" ? "Đã duyệt cơ sở." : "Đã cập nhật trạng thái.");
+      toast.success(
+        status === "approved"
+          ? business.status === "hidden"
+            ? "Đã hiển thị lại cơ sở."
+            : "Đã duyệt cơ sở."
+          : "Đã ẩn cơ sở.",
+      );
       await loadBusinesses();
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Không thể cập nhật trạng thái.");
+    }
+  };
+
+  const deleteBusiness = async (business: ManagedBusiness) => {
+    if (
+      !window.confirm(
+        `Xóa “${business.name}”? Cơ sở sẽ bị ẩn khỏi website và không thể khôi phục từ trang quản trị.`,
+      )
+    ) {
+      return;
+    }
+
+    setDeletingId(business.id);
+    try {
+      await api(`/admin/businesses/${business.id}`, { method: "DELETE" });
+      toast.success("Đã xóa cơ sở.");
+      await loadBusinesses();
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể xóa cơ sở.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -291,9 +320,17 @@ export function AdminDashboard() {
             <div className="grid gap-5 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.2fr)]">
               <div className="max-h-[720px] space-y-2 overflow-y-auto pr-1">
                 {businesses.map((business) => (
-                  <Card className={selectedId === business.id ? "border-primary" : ""} key={business.id}>
+                  <Card
+                    className={
+                      selectedId === business.id
+                        ? "border-primary bg-primary/5 shadow-md ring-1 ring-primary/20"
+                        : ""
+                    }
+                    key={business.id}
+                  >
                     <CardContent className="p-4">
                       <Button
+                        aria-pressed={selectedId === business.id}
                         className="h-auto w-full justify-start whitespace-normal p-3 text-left"
                         onClick={() => chooseBusiness(business)}
                         type="button"
@@ -311,9 +348,34 @@ export function AdminDashboard() {
                           Chọn quán để ghim vị trí hoặc tìm địa chỉ
                         </span>
                       </Button>
-                      <div className="mt-3 flex gap-2">
-                        <Button onClick={() => void updateStatus(business, "approved")} size="sm">Duyệt</Button>
-                        <Button onClick={() => void updateStatus(business, "hidden")} size="sm" variant="outline">Ẩn</Button>
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        {business.status !== "approved" && (
+                          <Button
+                            onClick={() => void updateStatus(business, "approved")}
+                            size="sm"
+                          >
+                            {business.status === "hidden" ? "Hiện lại" : "Duyệt"}
+                          </Button>
+                        )}
+                        {business.status !== "hidden" && (
+                          <Button
+                            onClick={() => void updateStatus(business, "hidden")}
+                            size="sm"
+                            variant="outline"
+                          >
+                            Ẩn
+                          </Button>
+                        )}
+                        <Button
+                          className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                          disabled={deletingId === business.id}
+                          onClick={() => void deleteBusiness(business)}
+                          size="sm"
+                          variant="ghost"
+                        >
+                          <Trash2 className="size-4" />
+                          {deletingId === business.id ? "Đang xóa..." : "Xóa"}
+                        </Button>
                       </div>
                     </CardContent>
                   </Card>
@@ -341,8 +403,24 @@ export function AdminDashboard() {
                       <Button disabled={savingLocation} onClick={() => void saveLocation()}>
                         {savingLocation ? "Đang lưu..." : "Lưu tọa độ"}
                       </Button>
-                      <Button onClick={() => void updateStatus(selected, "approved")} variant="outline">
-                        Duyệt cơ sở
+                      {selected.status !== "approved" && (
+                        <Button onClick={() => void updateStatus(selected, "approved")} variant="outline">
+                          {selected.status === "hidden" ? "Hiện lại cơ sở" : "Duyệt cơ sở"}
+                        </Button>
+                      )}
+                      {selected.status !== "hidden" && (
+                        <Button onClick={() => void updateStatus(selected, "hidden")} variant="outline">
+                          Ẩn cơ sở
+                        </Button>
+                      )}
+                      <Button
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        disabled={deletingId === selected.id}
+                        onClick={() => void deleteBusiness(selected)}
+                        variant="ghost"
+                      >
+                        <Trash2 className="size-4" />
+                        {deletingId === selected.id ? "Đang xóa..." : "Xóa cơ sở"}
                       </Button>
                     </div>
                   </CardContent>

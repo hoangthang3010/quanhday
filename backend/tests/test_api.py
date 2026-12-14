@@ -1,7 +1,11 @@
+from types import SimpleNamespace
+
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
+from app.core.security import get_admin_user
+from app.db.session import get_session
 from app.main import app
 from app.routers import management
 from app.schemas.management import BusinessCreateIn
@@ -18,6 +22,8 @@ def test_health_and_openapi_are_available():
     assert "/api/v1/businesses/{slug}/suggestions" in schema["paths"]
     assert "/api/v1/business-suggestions" in schema["paths"]
     assert "/api/v1/admin/suggestions" in schema["paths"]
+    assert "delete" in schema["paths"]["/api/v1/admin/businesses/{business_id}"]
+    assert "/api/v1/geocoding/suggest" in schema["paths"]
 
 
 def test_radius_search_requires_latitude_and_longitude_together():
@@ -56,6 +62,88 @@ def test_geocoding_search_is_available_without_authentication(monkeypatch):
     assert response.json()["results"] == [
         {"display_name": "Ocean Park", "lat": 20.9955, "lng": 105.9455}
     ]
+
+
+def test_photon_suggestions_are_public_and_convert_coordinates(monkeypatch):
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "features": [
+                    {
+                        "geometry": {"coordinates": [105.9455, 20.9955]},
+                        "properties": {
+                            "name": "Vinhomes Ocean Park",
+                            "city": "Gia Lâm",
+                            "state": "Hà Nội",
+                            "country": "Việt Nam",
+                        },
+                    }
+                ]
+            }
+
+    class FakeAsyncClient:
+        def __init__(self, **_kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        async def get(self, *_args, **_kwargs):
+            return FakeResponse()
+
+    monkeypatch.setattr(management.httpx, "AsyncClient", FakeAsyncClient)
+    monkeypatch.setattr(management, "_photon_cache", {})
+    monkeypatch.setattr(management, "_last_photon_request", 0.0)
+
+    response = client.get("/api/v1/geocoding/suggest", params={"q": "Vinhomes Ocean Park"})
+
+    assert response.status_code == 200
+    assert response.json()["results"] == [
+        {
+            "display_name": "Vinhomes Ocean Park, Gia Lâm, Hà Nội, Việt Nam",
+            "lat": 20.9955,
+            "lng": 105.9455,
+        }
+    ]
+
+
+def test_admin_delete_soft_deletes_business(monkeypatch):
+    business = SimpleNamespace(deleted_at=None, status="approved")
+
+    class FakeSession:
+        committed = False
+
+        async def scalar(self, _statement):
+            return business
+
+        async def commit(self):
+            self.committed = True
+
+    session = FakeSession()
+
+    async def admin_override():
+        return SimpleNamespace(role="admin", is_active=True)
+
+    async def session_override():
+        return session
+
+    monkeypatch.setitem(app.dependency_overrides, get_admin_user, admin_override)
+    monkeypatch.setitem(app.dependency_overrides, get_session, session_override)
+
+    response = client.delete(
+        "/api/v1/admin/businesses/00000000-0000-0000-0000-000000000001"
+    )
+
+    assert response.status_code == 204
+    assert business.deleted_at is not None
+    assert business.status == "hidden"
+    assert session.committed
 
 
 def test_business_schema_keeps_absent_coordinates_null():

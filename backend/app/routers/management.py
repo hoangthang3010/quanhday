@@ -72,6 +72,10 @@ _geocode_cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 _geocode_lock = asyncio.Lock()
 _last_nominatim_request = 0.0
 _GEOCODE_CACHE_SECONDS = 24 * 60 * 60
+_photon_cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
+_photon_lock = asyncio.Lock()
+_last_photon_request = 0.0
+_PHOTON_CACHE_SECONDS = 60 * 60
 
 
 def _slugify(value: str) -> str:
@@ -490,6 +494,24 @@ async def set_business_status(
     return output
 
 
+@admin_router.delete(
+    "/businesses/{business_id}", status_code=status.HTTP_204_NO_CONTENT
+)
+async def delete_admin_business(
+    business_id: uuid.UUID,
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    business = await session.scalar(
+        select(Business).where(Business.id == business_id, Business.deleted_at.is_(None))
+    )
+    if business is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
+    business.deleted_at = datetime.now(timezone.utc)
+    business.status = "hidden"
+    await session.commit()
+
+
 @admin_router.patch(
     "/businesses/{business_id}/location", response_model=LocationUpdateOut
 )
@@ -696,4 +718,99 @@ async def search_address(
             if "display_name" in item and "lat" in item and "lon" in item
         ]
         _geocode_cache[cache_key] = (monotonic_time.monotonic() + _GEOCODE_CACHE_SECONDS, results)
+        return {"results": results, "attribution": "© OpenStreetMap contributors"}
+
+
+@geocoding_router.get("/suggest")
+async def suggest_addresses(
+    q: str = Query(min_length=3, max_length=240),
+):
+    global _last_photon_request
+    normalized_query = " ".join(q.split())
+    cache_key = normalized_query.casefold()
+    cached = _photon_cache.get(cache_key)
+    now = monotonic_time.monotonic()
+    for expired_key in [key for key, value in _photon_cache.items() if value[0] <= now]:
+        _photon_cache.pop(expired_key, None)
+    if cached is not None and cached[0] > now:
+        return {"results": cached[1], "attribution": "© OpenStreetMap contributors"}
+
+    async with _photon_lock:
+        now = monotonic_time.monotonic()
+        cached = _photon_cache.get(cache_key)
+        if cached is not None and cached[0] > now:
+            return {"results": cached[1], "attribution": "© OpenStreetMap contributors"}
+        delay = 1.0 - (now - _last_photon_request)
+        if delay > 0:
+            await asyncio.sleep(delay)
+        try:
+            async with httpx.AsyncClient(
+                timeout=8.0,
+                headers={"User-Agent": settings.nominatim_user_agent},
+            ) as client:
+                response = await client.get(
+                    "https://photon.komoot.io/api/",
+                    params={
+                        "q": normalized_query,
+                        "lat": 20.9955,
+                        "lon": 105.9455,
+                        "limit": 5,
+                    },
+                )
+                response.raise_for_status()
+                data = response.json()
+        except (httpx.HTTPError, ValueError) as error:
+            raise HTTPException(
+                status_code=502, detail="Không thể tải gợi ý địa chỉ từ Photon lúc này."
+            ) from error
+        finally:
+            _last_photon_request = monotonic_time.monotonic()
+        if not isinstance(data, dict) or not isinstance(data.get("features"), list):
+            raise HTTPException(status_code=502, detail="Photon trả về dữ liệu không hợp lệ.")
+
+        results = []
+        for feature in data["features"]:
+            if not isinstance(feature, dict):
+                continue
+            geometry = feature.get("geometry")
+            properties = feature.get("properties")
+            coordinates = geometry.get("coordinates") if isinstance(geometry, dict) else None
+            if (
+                not isinstance(coordinates, list)
+                or len(coordinates) < 2
+                or not isinstance(properties, dict)
+            ):
+                continue
+            try:
+                lng, lat = float(coordinates[0]), float(coordinates[1])
+            except (TypeError, ValueError):
+                continue
+            if not (-180 <= lng <= 180 and -90 <= lat <= 90):
+                continue
+            parts = []
+            for field in (
+                "name",
+                "housenumber",
+                "street",
+                "district",
+                "city",
+                "locality",
+                "county",
+                "state",
+                "postcode",
+                "country",
+            ):
+                value = properties.get(field)
+                if isinstance(value, str) and value.strip() and value.strip() not in parts:
+                    parts.append(value.strip())
+            display_name = ", ".join(parts)
+            if display_name:
+                results.append(
+                    {"display_name": display_name, "lat": lat, "lng": lng}
+                )
+
+        _photon_cache[cache_key] = (
+            monotonic_time.monotonic() + _PHOTON_CACHE_SECONDS,
+            results,
+        )
         return {"results": results, "attribution": "© OpenStreetMap contributors"}

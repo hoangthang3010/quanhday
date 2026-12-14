@@ -1,11 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState } from "react";
-import { LocateFixed, MapPin, Search } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { LocateFixed, LoaderCircle, MapPin, Search } from "lucide-react";
 import { toast } from "sonner";
 
-import { searchAddresses } from "@/lib/api";
+import { searchAddresses, suggestAddresses } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,16 +31,78 @@ export function LocationEditor({
 }) {
   const [query, setQuery] = useState(address ?? "");
   const [results, setResults] = useState<AddressResult[]>([]);
+  const [suggestions, setSuggestions] = useState<AddressResult[]>([]);
+  const [isTypingAddress, setIsTypingAddress] = useState(false);
+  const [suggestionError, setSuggestionError] = useState<string | null>(null);
+  const [suggestionLoading, setSuggestionLoading] = useState(false);
+  const [suggestionLoaded, setSuggestionLoaded] = useState(false);
   const [pastedCoordinates, setPastedCoordinates] = useState("");
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
   const [focusKey, setFocusKey] = useState(0);
+  const addressInputId = useId();
+  const suggestionsId = useId();
+  const suggestionRequestRef = useRef<AbortController | null>(null);
+  const selectedAddressRef = useRef<string | null>(null);
+  const lastSuggestionRequestAt = useRef(0);
+
+  useEffect(() => {
+    const normalizedQuery = query.trim();
+    suggestionRequestRef.current?.abort();
+
+    if (
+      !isTypingAddress ||
+      normalizedQuery.length < 3 ||
+      normalizedQuery === selectedAddressRef.current
+    ) {
+      return;
+    }
+
+    const controller = new AbortController();
+    suggestionRequestRef.current = controller;
+    let throttleTimer: number | undefined;
+    const debounceTimer = window.setTimeout(() => {
+      const delay = Math.max(0, 1000 - (Date.now() - lastSuggestionRequestAt.current));
+      throttleTimer = window.setTimeout(() => {
+        lastSuggestionRequestAt.current = Date.now();
+        setSuggestionLoading(true);
+        void suggestAddresses(normalizedQuery, { signal: controller.signal })
+          .then((response) => {
+            if (!controller.signal.aborted) setSuggestions(response.results);
+          })
+          .catch((error: unknown) => {
+            if (controller.signal.aborted) return;
+            setSuggestions([]);
+            setSuggestionError(
+              error instanceof Error ? error.message : "Không tải được gợi ý địa chỉ.",
+            );
+          })
+          .finally(() => {
+            if (controller.signal.aborted) return;
+            setSuggestionLoaded(true);
+            setSuggestionLoading(false);
+          });
+      }, delay);
+    }, 350);
+
+    return () => {
+      window.clearTimeout(debounceTimer);
+      if (throttleTimer !== undefined) window.clearTimeout(throttleTimer);
+      controller.abort();
+    };
+  }, [isTypingAddress, query]);
 
   const search = async () => {
     if (query.trim().length < 3) {
       toast.error("Nhập ít nhất 3 ký tự để tìm địa chỉ.");
       return;
     }
+    suggestionRequestRef.current?.abort();
+    setSuggestions([]);
+    setIsTypingAddress(false);
+    setSuggestionLoading(false);
+    setSuggestionError(null);
+    setSuggestionLoaded(false);
     setSearching(true);
     try {
       const response = await searchAddresses(query.trim());
@@ -109,27 +171,88 @@ export function LocationEditor({
           Chạm vào bản đồ để đặt ghim, kéo ghim để chỉnh vị trí, hoặc tìm địa chỉ để chọn kết quả.
         </p>
       </div>
-      <label className="block space-y-1.5 text-sm font-medium">
-        Địa chỉ
-        <Input
-          aria-label="Địa chỉ hoặc tìm địa điểm"
-          autoComplete="street-address"
-          maxLength={2000}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setResults([]);
-            onAddressChange?.(event.target.value);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              void search();
-            }
-          }}
-          placeholder="Nhập địa chỉ, sau đó chọn Tìm địa chỉ"
-          value={query}
-        />
-      </label>
+      <div className="space-y-1.5">
+        <label className="block text-sm font-medium" htmlFor={addressInputId}>
+          Địa chỉ
+        </label>
+        <div className="relative">
+          <Input
+            aria-autocomplete="list"
+            aria-expanded={suggestions.length > 0}
+            aria-label="Địa chỉ hoặc tìm địa điểm"
+            aria-controls={suggestions.length > 0 ? suggestionsId : undefined}
+            autoComplete="street-address"
+            className={suggestionLoading ? "pr-10" : undefined}
+            id={addressInputId}
+            maxLength={2000}
+            onChange={(event) => {
+              selectedAddressRef.current = null;
+              setIsTypingAddress(true);
+              setQuery(event.target.value);
+              setResults([]);
+              setSuggestions([]);
+              setSuggestionError(null);
+              setSuggestionLoaded(false);
+              setSuggestionLoading(false);
+              onAddressChange?.(event.target.value);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                void search();
+              }
+            }}
+            placeholder="Nhập địa chỉ để xem gợi ý"
+            value={query}
+          />
+          {suggestionLoading && (
+            <LoaderCircle className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+          )}
+          {suggestions.length > 0 && (
+            <ul
+              aria-label="Gợi ý địa chỉ"
+              className="absolute left-0 right-0 top-full z-[2100] mt-1 max-h-56 space-y-1 overflow-y-auto rounded-xl border border-border bg-card p-2 shadow-xl"
+              id={suggestionsId}
+              role="listbox"
+            >
+              {suggestions.map((suggestion) => (
+                <li key={`${suggestion.lat},${suggestion.lng}`}>
+                  <Button
+                    aria-selected={false}
+                    className="h-auto w-full justify-start whitespace-normal px-3 py-2 text-left font-normal leading-relaxed"
+                    onClick={() => {
+                      selectedAddressRef.current = suggestion.display_name;
+                      setIsTypingAddress(false);
+                      onChange(suggestion.lat, suggestion.lng);
+                      focusMap();
+                      onAddressChange?.(suggestion.display_name);
+                      setQuery(suggestion.display_name);
+                      setSuggestions([]);
+                      setSuggestionError(null);
+                      setSuggestionLoaded(false);
+                    }}
+                    role="option"
+                    type="button"
+                    variant="ghost"
+                  >
+                    {suggestion.display_name}
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+      {suggestionError && (
+        <p className="text-sm text-destructive" role="status">
+          {suggestionError} Bạn vẫn có thể bấm “Tìm địa chỉ” để thử Nominatim.
+        </p>
+      )}
+      {suggestionLoaded && suggestions.length === 0 && !suggestionError && (
+        <p className="text-sm text-muted-foreground" role="status">
+          Chưa có gợi ý phù hợp. Hãy thử “Tìm địa chỉ” để tìm chính xác hơn.
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         <Button disabled={searching} onClick={() => void search()} type="button" variant="outline">
           <Search className="size-4" />
@@ -155,11 +278,16 @@ export function LocationEditor({
               <Button
                 className="h-auto w-full justify-start whitespace-normal px-3 py-2 text-left font-normal leading-relaxed"
                 onClick={() => {
+                  selectedAddressRef.current = result.display_name;
+                  setIsTypingAddress(false);
                   onChange(result.lat, result.lng);
                   focusMap();
                   onAddressChange?.(result.display_name);
                   setQuery(result.display_name);
                   setResults([]);
+                  setSuggestions([]);
+                  setSuggestionError(null);
+                  setSuggestionLoaded(false);
                 }}
                 type="button"
                 variant="ghost"
