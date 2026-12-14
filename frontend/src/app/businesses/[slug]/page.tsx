@@ -12,7 +12,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getBusiness, getBusinessMenu, isNotFound } from "@/lib/api";
-import { externalUrl, formatPrice, formatPriceLevel, getCategoryLabel, googleMapsSearchUrl, serviceModeLabels } from "@/lib/utils";
+import {
+  externalUrl,
+  formatPrice,
+  formatPriceLevel,
+  getCategoryLabel,
+  getOpeningStatus,
+  googleMapsSearchUrl,
+  openingStatusBadgeClasses,
+  openingStatusLabels,
+  serviceModeLabels,
+} from "@/lib/utils";
 import type { Business, MenuItem } from "@/lib/types";
 
 export const revalidate = 300;
@@ -67,6 +77,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const { business, menu } = await loadBusiness(slug);
   const mapSearchUrl = googleMapsSearchUrl(business);
+  const openingStatus = getOpeningStatus(business.opening_status, business.is_open_now);
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
@@ -128,9 +139,9 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                 </div>
                 {!business.has_location && <Badge className="bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100">Chưa có tọa độ</Badge>}
               </div>
-              {typeof business.is_open_now === "boolean" && (
-                <Badge className={`mt-4 ${business.is_open_now ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : "bg-muted text-muted-foreground"}`}>
-                  {business.is_open_now ? "Đang mở cửa" : "Đã đóng cửa"}
+              {openingStatus !== "unknown" && (
+                <Badge className={`mt-4 ${openingStatusBadgeClasses[openingStatus]}`}>
+                  {openingStatusLabels[openingStatus]}
                 </Badge>
               )}
               {business.description && <p className="mt-5 leading-7 text-muted-foreground">{business.description}</p>}
@@ -143,7 +154,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                   ))
                 ) : (
                   <Badge className="bg-muted text-muted-foreground">
-                    Hình thức phục vụ chưa cập nhật
+                    Hình thức phục vụ: chưa cập nhật
                   </Badge>
                 )}
               </div>

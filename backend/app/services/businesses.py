@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.models import Area, Business, BusinessHour, BusinessImage, Category, MenuItem
-from app.schemas.public import BusinessOut, HoursOut, ImageOut
+from app.schemas.public import BusinessOut, HoursOut, ImageOut, OpeningStatus
 
 
 def _escape_like(value: str) -> str:
@@ -48,6 +48,18 @@ def _open_now_condition(now: datetime):
     ).exists()
 
 
+def _opens_later_today_condition(now: datetime):
+    return select(BusinessHour.id).where(
+        BusinessHour.business_id == Business.id,
+        BusinessHour.weekday == now.weekday(),
+        BusinessHour.opens_at > now.time().replace(tzinfo=None),
+    ).exists()
+
+
+def _has_no_hours_condition():
+    return ~select(BusinessHour.id).where(BusinessHour.business_id == Business.id).exists()
+
+
 def _is_open_now(hours: list[BusinessHour], now: datetime) -> Optional[bool]:
     if not hours:
         return None
@@ -69,6 +81,22 @@ def _is_open_now(hours: list[BusinessHour], now: datetime) -> Optional[bool]:
         ):
             return True
     return False
+
+
+def _opening_status(hours: list[BusinessHour], now: datetime) -> OpeningStatus:
+    is_open_now = _is_open_now(hours, now)
+    if is_open_now is None:
+        return "unknown"
+    if is_open_now:
+        return "open"
+
+    current_time = now.time().replace(tzinfo=None)
+    if any(
+        interval.weekday == now.weekday() and interval.opens_at > current_time
+        for interval in hours
+    ):
+        return "not_yet_open"
+    return "closed"
 
 
 async def list_businesses(
@@ -123,6 +151,13 @@ async def list_businesses(
             menu_conditions.append(MenuItem.price <= max_price)
         base_conditions.append(select(MenuItem.id).where(*menu_conditions).exists())
     now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
+    base_conditions.append(
+        or_(
+            _open_now_condition(now),
+            _opens_later_today_condition(now),
+            _has_no_hours_condition(),
+        )
+    )
     if open_now:
         base_conditions.append(_open_now_condition(now))
 
@@ -206,6 +241,7 @@ async def list_businesses(
                 price_level=business.price_level,
                 service_modes=business.service_modes or [],
                 is_open_now=_is_open_now(business.hours, now),
+                opening_status=_opening_status(business.hours, now),
                 lat=float(lat_value) if lat_value is not None else None,
                 lng=float(lng_value) if lng_value is not None else None,
                 has_location=business.has_location,
@@ -247,6 +283,7 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
         return None
 
     business, category_slug, category_name, area_slug, lat, lng = row
+    now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
     return BusinessOut(
         id=business.id,
         slug=business.slug,
@@ -263,9 +300,8 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
         website=business.website,
         price_level=business.price_level,
         service_modes=business.service_modes or [],
-        is_open_now=_is_open_now(
-            business.hours, datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
-        ),
+        is_open_now=_is_open_now(business.hours, now),
+        opening_status=_opening_status(business.hours, now),
         lat=float(lat) if lat is not None else None,
         lng=float(lng) if lng is not None else None,
         has_location=business.has_location,

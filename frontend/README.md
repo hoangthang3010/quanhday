@@ -33,12 +33,14 @@ address search, or pasted `lat, lng`. Search supports nearby radius filtering
 and shows approximate straight-line distances in list cards. The map loads all
 matching located businesses across API pages, uses category pins with names in
 the native marker title and click popup, and shows green pins for currently
-open businesses. Listings without saved service modes explicitly show that the
+open businesses. Hover labels show the business name, and the map can zoom to
+level 22. Listings without saved service modes explicitly show that the
 information has not been updated; owners can set dine-in, takeaway, delivery,
-or online-only in the dashboard. The admin dashboard provides moderation, user
-access controls, missing-location workflows, and category/area management.
-Browser sessions keep the short-lived access token and rotating refresh token
-in `sessionStorage`; production deployments should serve the app over HTTPS.
+or online-only in the dashboard. The admin dashboard provides moderation,
+user access controls, missing-location workflows, and category/area
+management. Browser sessions keep the short-lived access token and rotating
+refresh token in `sessionStorage`; production deployments should serve the app
+over HTTPS.
 
 ## Continuous integration
 

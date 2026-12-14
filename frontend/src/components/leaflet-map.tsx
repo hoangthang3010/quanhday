@@ -20,6 +20,9 @@ import {
   formatDistance,
   formatPriceLevel,
   getCategoryLabel,
+  getOpeningStatus,
+  openingStatusBadgeClasses,
+  openingStatusLabels,
   serviceModeLabels,
 } from "@/lib/utils";
 
@@ -45,14 +48,25 @@ const CATEGORY_MARKER_STYLES: Record<string, string> = {
 };
 type MapBounds = { west: number; south: number; east: number; north: number };
 
+function OpeningStatusTag({ business }: { business: Business }) {
+  const status = getOpeningStatus(business.opening_status, business.is_open_now);
+  if (status === "unknown") return null;
+
+  return (
+    <span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${openingStatusBadgeClasses[status]}`}>
+      {openingStatusLabels[status]}
+    </span>
+  );
+}
+
 function businessMarkerIcon(business: Business) {
   const icon = CATEGORY_ICONS[business.category_slug] ?? "📍";
   const categoryStyle = CATEGORY_MARKER_STYLES[business.category_slug] ?? "default";
-  const stateClass = typeof business.is_open_now !== "boolean" ? "unknown" : business.is_open_now ? "open" : "closed";
+  const stateClass = getOpeningStatus(business.opening_status, business.is_open_now);
 
   return L.divIcon({
     className: "quanh-day-map-icon",
-    html: `<span class="quanh-day-map-marker ${categoryStyle} ${stateClass}"><span class="quanh-day-map-marker-icon" aria-hidden="true">${icon}</span><span class="quanh-day-map-status ${stateClass}"></span></span>`,
+    html: `<span class="quanh-day-map-marker ${categoryStyle} ${stateClass}"><span class="quanh-day-map-marker-icon" aria-hidden="true">${icon}</span><span class="quanh-day-map-status ${stateClass}"></span><span class="quanh-day-map-name">${escapeHtml(business.name)}</span></span>`,
     iconSize: [36, 42],
     iconAnchor: [18, 42],
   });
@@ -136,6 +150,7 @@ export function LeafletMap({
     <MapContainer
       center={center}
       className="h-full min-h-[420px] w-full rounded-2xl"
+      maxZoom={22}
       scrollWheelZoom
       zoom={16}
     >
@@ -150,6 +165,8 @@ export function LeafletMap({
       )}
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        maxNativeZoom={19}
+        maxZoom={22}
         url="https://tile.openstreetmap.de/{z}/{x}/{y}.png"
       />
       <BoundsReporter onChange={reportBounds} />
@@ -170,9 +187,7 @@ export function LeafletMap({
               <Link className="font-semibold text-orange-700" href={`/businesses/${business.slug}`}>
                 {business.name}
               </Link>
-              <p className={`mt-1 text-xs font-medium ${typeof business.is_open_now !== "boolean" ? "text-gray-500" : business.is_open_now ? "text-emerald-700" : "text-rose-700"}`}>
-                {typeof business.is_open_now !== "boolean" ? "Chưa rõ giờ mở cửa" : business.is_open_now ? "Đang mở cửa" : "Đã đóng cửa"}
-              </p>
+              <p className="mt-2"><OpeningStatusTag business={business} /></p>
               {radiusM !== undefined && (
                 <p className="mt-1 text-xs text-gray-600">
                   Cách bạn khoảng{" "}
@@ -185,7 +200,7 @@ export function LeafletMap({
               <p className="mt-1 text-xs text-gray-600">
                 {(business.service_modes ?? []).length > 0
                   ? (business.service_modes ?? []).map((mode) => serviceModeLabels[mode]).join(" · ")
-                  : "Hình thức phục vụ chưa cập nhật"}
+                  : "Hình thức phục vụ: chưa cập nhật"}
               </p>
               <p className="mt-1 text-xs text-gray-600">{formatPriceLevel(business.price_level)}</p>
               {business.address && <p className="mt-1 text-xs text-gray-600">{business.address}</p>}
@@ -195,6 +210,17 @@ export function LeafletMap({
       ))}
     </MapContainer>
   );
+}
+
+function escapeHtml(value: string) {
+  const entities: Record<string, string> = {
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  };
+  return value.replace(/[&<>"']/g, (character) => entities[character]);
 }
 
 function hasCoordinates(business: Business): business is Business & { lat: number; lng: number } {

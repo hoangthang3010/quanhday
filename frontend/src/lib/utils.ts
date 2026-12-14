@@ -1,6 +1,8 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+import type { OpeningStatus } from "./types";
+
 export function cn(...values: ClassValue[]) {
   return twMerge(clsx(values));
 }
@@ -75,6 +77,30 @@ export const serviceModeLabels = {
   delivery: "Có giao hàng",
   online_only: "Chỉ bán online",
 } as const;
+
+export const openingStatusLabels: Record<OpeningStatus, string> = {
+  open: "Đang mở cửa",
+  not_yet_open: "Chưa mở cửa",
+  closed: "Đã đóng cửa",
+  unknown: "Chưa rõ giờ mở cửa",
+};
+
+export const openingStatusBadgeClasses: Record<OpeningStatus, string> = {
+  open: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+  not_yet_open: "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200",
+  closed: "bg-muted text-muted-foreground",
+  unknown: "bg-muted text-muted-foreground",
+};
+
+export function getOpeningStatus(
+  status?: OpeningStatus,
+  isOpenNow?: boolean | null,
+): OpeningStatus {
+  if (status) return status;
+  if (isOpenNow === true) return "open";
+  if (isOpenNow === false) return "closed";
+  return "unknown";
+}
 
 const categoryLabels: Record<string, string> = {
   "quan-an": "Quán ăn",

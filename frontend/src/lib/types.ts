@@ -35,6 +35,7 @@ export type MenuItem = {
 };
 
 export type ServiceMode = "dine_in" | "takeaway" | "delivery" | "online_only";
+export type OpeningStatus = "open" | "not_yet_open" | "closed" | "unknown";
 
 export type Business = {
   id: string;
@@ -53,6 +54,7 @@ export type Business = {
   price_level: number | null;
   service_modes?: ServiceMode[];
   is_open_now?: boolean | null;
+  opening_status?: OpeningStatus;
   lat: number | null;
   lng: number | null;
   has_location: boolean;

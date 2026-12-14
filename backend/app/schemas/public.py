@@ -5,6 +5,7 @@ from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field
 
 ServiceMode = Literal["dine_in", "takeaway", "delivery", "online_only"]
+OpeningStatus = Literal["open", "not_yet_open", "closed", "unknown"]
 
 
 class CategoryOut(BaseModel):
@@ -70,6 +71,7 @@ class BusinessOut(BaseModel):
     price_level: Optional[int]
     service_modes: list[ServiceMode] = Field(default_factory=list)
     is_open_now: Optional[bool] = None
+    opening_status: OpeningStatus = "unknown"
     lat: Optional[float]
     lng: Optional[float]
     has_location: bool

@@ -9,6 +9,9 @@ import {
   formatDistance,
   formatPriceLevel,
   getCategoryLabel,
+  getOpeningStatus,
+  openingStatusBadgeClasses,
+  openingStatusLabels,
   serviceModeLabels,
 } from "@/lib/utils";
 import type { Business } from "@/lib/types";
@@ -20,6 +23,7 @@ export function BusinessCard({
   business: Business;
   distanceFrom?: { lat: number; lng: number };
 }) {
+  const openingStatus = getOpeningStatus(business.opening_status, business.is_open_now);
   const distance =
     distanceFrom &&
     business.has_location &&
@@ -51,16 +55,16 @@ export function BusinessCard({
             {!business.has_location && <Badge className="bg-muted text-muted-foreground">Chưa có tọa độ</Badge>}
           </div>
           <div className="mt-2 flex flex-wrap gap-1.5">
-            {typeof business.is_open_now === "boolean" && (
-              <Badge className={business.is_open_now ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200" : "bg-muted text-muted-foreground"}>
-                {business.is_open_now ? "Đang mở cửa" : "Đã đóng cửa"}
+            {openingStatus !== "unknown" && (
+              <Badge className={openingStatusBadgeClasses[openingStatus]}>
+                {openingStatusLabels[openingStatus]}
               </Badge>
             )}
             {(business.service_modes ?? []).map((mode) => (
               <Badge className="bg-secondary text-secondary-foreground" key={mode}>{serviceModeLabels[mode]}</Badge>
             ))}
             {(business.service_modes ?? []).length === 0 && (
-              <Badge className="bg-muted text-muted-foreground">Hình thức phục vụ chưa cập nhật</Badge>
+              <Badge className="bg-muted text-muted-foreground">Hình thức phục vụ: chưa cập nhật</Badge>
             )}
           </div>
           {(business.sub_area || business.address) && (

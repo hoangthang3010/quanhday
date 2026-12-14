@@ -40,6 +40,10 @@ edit categories and areas.
 Public business responses include `service_modes` and `is_open_now`; the latter
 is derived from the configured hours in the `Asia/Ho_Chi_Minh` time zone and is
 `null` when hours are unavailable.
+The business list omits businesses known to be closed now, but includes those
+that have not opened yet today and those without configured hours. Responses
+also include `opening_status` (`open`, `not_yet_open`, `closed`, or `unknown`);
+detail endpoints can still describe a closed business.
 
 Address search is proxied through `/api/v1/geocoding/search`. It caches results
 in process for 24 hours and serializes uncached Nominatim calls to at most one
