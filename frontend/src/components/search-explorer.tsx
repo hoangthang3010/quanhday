@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { BusinessCard } from "@/components/business-card";
 import { EmptyState } from "@/components/empty-state";
 import { MapShell } from "@/components/map-shell";
+import { MapSearchControls } from "@/components/map-search-controls";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -414,6 +415,16 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             onBoundsChange={handleMapBounds}
             radiusM={filters.lat !== undefined ? filters.radius_m : undefined}
             showOceanParkFocus={showOceanParkFocus}
+            controls={
+              <MapSearchControls
+                areas={areas}
+                categories={foodSubcategories}
+                filters={filters}
+                onChange={updateFilter}
+                onClearMyLocation={clearMyLocation}
+                onUseMyLocation={useMyLocation}
+              />
+            }
           />
         ) : loading ? (
           <div className="grid gap-3 md:grid-cols-2">
