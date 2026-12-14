@@ -18,6 +18,21 @@ class CredentialsIn(BaseModel):
         return email
 
 
+class AdminCredentialsIn(BaseModel):
+    identifier: str = Field(min_length=3, max_length=320)
+    password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("identifier")
+    @classmethod
+    def normalize_identifier(cls, value: str) -> str:
+        identifier = value.strip().lower()
+        if "@" in identifier and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", identifier):
+            raise ValueError("Tài khoản quản trị không hợp lệ.")
+        if "@" not in identifier and not re.fullmatch(r"[a-z0-9._-]+", identifier):
+            raise ValueError("Tài khoản quản trị không hợp lệ.")
+        return identifier
+
+
 class RefreshIn(BaseModel):
     refresh_token: str = Field(min_length=1, max_length=4096)
 

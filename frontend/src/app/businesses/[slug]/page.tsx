@@ -175,9 +175,36 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                 {business.zalo && <a className="flex items-center gap-3 hover:text-primary" href={getZaloUrl(business.zalo)} rel="noreferrer" target="_blank"><span className="grid size-9 place-items-center rounded-xl bg-secondary font-bold text-primary">Z</span> Zalo</a>}
                 {business.facebook && <a className="flex items-center gap-3 hover:text-primary" href={externalUrl(business.facebook)} rel="noreferrer" target="_blank"><span className="grid size-9 place-items-center rounded-xl bg-secondary font-bold text-primary">f</span> Facebook</a>}
                 {business.website && <a className="flex items-center gap-3 hover:text-primary" href={externalUrl(business.website)} rel="noreferrer" target="_blank"><span className="grid size-9 place-items-center rounded-xl bg-secondary text-primary"><ExternalLink className="size-4" /></span> Website</a>}
+                {(business.links ?? []).length > 0 && (
+                  <div className="space-y-2 border-t border-border pt-4">
+                    <p className="font-semibold">Mạng xã hội & bài review</p>
+                    {(business.links ?? []).map((link) => (
+                      <a
+                        className="flex items-center gap-3 hover:text-primary"
+                        href={externalUrl(link.url)}
+                        key={link.id}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        <span className="grid size-9 place-items-center rounded-xl bg-secondary text-primary">
+                          <ExternalLink className="size-4" />
+                        </span>
+                        <span>
+                          {link.label}
+                          <span className="ml-2 text-xs text-muted-foreground">
+                            {link.kind === "review" ? "Bài review" : "Mạng xã hội"}
+                          </span>
+                        </span>
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <div className="mt-auto flex flex-wrap gap-2 pt-6">
+                <Button asChild size="sm" variant="outline">
+                  <Link href={`/businesses/${business.slug}/suggest`}>Góp ý chỉnh sửa</Link>
+                </Button>
                 {business.has_location && business.lat !== null && business.lng !== null && (
                   <DirectionsButton lat={business.lat} lng={business.lng} />
                 )}

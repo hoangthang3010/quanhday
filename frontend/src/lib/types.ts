@@ -36,6 +36,17 @@ export type MenuItem = {
 
 export type ServiceMode = "dine_in" | "takeaway" | "delivery" | "online_only";
 export type OpeningStatus = "open" | "not_yet_open" | "closed" | "unknown";
+export type BusinessLinkKind = "social" | "review";
+
+export type BusinessLink = {
+  id: string;
+  kind: BusinessLinkKind;
+  label: string;
+  url: string;
+  sort_order: number;
+};
+
+export type BusinessLinkInput = Omit<BusinessLink, "id">;
 
 export type Business = {
   id: string;
@@ -53,6 +64,7 @@ export type Business = {
   website: string | null;
   price_level: number | null;
   service_modes?: ServiceMode[];
+  links: BusinessLink[];
   is_open_now?: boolean | null;
   opening_status?: OpeningStatus;
   lat: number | null;
@@ -141,6 +153,7 @@ export type BusinessInput = {
   zalo?: string | null;
   facebook?: string | null;
   website?: string | null;
+  links?: BusinessLinkInput[];
   price_level?: number | null;
   service_modes?: ServiceMode[];
   lat?: number | null;
@@ -148,6 +161,39 @@ export type BusinessInput = {
   hours?: BusinessHour[];
   images?: { image_url: string; alt_text?: string | null; sort_order?: number }[];
   menu?: MenuItemInput[];
+};
+
+export type BusinessProposalInput = {
+  name?: string;
+  category_id?: string;
+  area_id?: string;
+  description?: string | null;
+  address?: string | null;
+  sub_area?: string | null;
+  phone?: string | null;
+  price_level?: number | null;
+  service_modes?: ServiceMode[];
+  lat?: number | null;
+  lng?: number | null;
+  links?: BusinessLinkInput[];
+  submitter_name?: string;
+  submitter_contact?: string;
+  note?: string;
+};
+
+export type BusinessSuggestion = {
+  id: string;
+  kind: "new_business" | "edit_business";
+  business_id: string | null;
+  business_name: string | null;
+  payload: Record<string, unknown>;
+  submitter_name: string | null;
+  submitter_contact: string | null;
+  note: string | null;
+  status: "pending" | "approved" | "rejected";
+  review_note: string | null;
+  created_at: string;
+  reviewed_at: string | null;
 };
 
 export type AddressResult = {

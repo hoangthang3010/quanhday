@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+
+import { BusinessProposalForm } from "@/components/business-proposal-form";
+import { SiteFooter } from "@/components/site-footer";
+import { SiteHeader } from "@/components/site-header";
+import { getBusiness, isNotFound } from "@/lib/api";
+import type { Business } from "@/lib/types";
+
+export const metadata: Metadata = {
+  title: "Góp ý chỉnh sửa thông tin",
+  description: "Gửi thông tin cập nhật về địa điểm để admin xem xét.",
+};
+
+export default async function SuggestBusinessEditPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  let business: Business;
+  try {
+    business = await getBusiness(slug);
+  } catch (error) {
+    if (isNotFound(error)) notFound();
+    throw error;
+  }
+
+  return (
+    <>
+      <SiteHeader />
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+        <Link
+          className="text-sm font-medium text-muted-foreground hover:text-foreground"
+          href={`/businesses/${business.slug}`}
+        >
+          ← Quay lại {business.name}
+        </Link>
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight">Góp ý chỉnh sửa</h1>
+        <p className="mb-6 mt-2 text-sm text-muted-foreground">
+          Đề xuất cập nhật cho {business.name}. Thông tin chỉ thay đổi sau khi admin duyệt.
+        </p>
+        <BusinessProposalForm business={business} />
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

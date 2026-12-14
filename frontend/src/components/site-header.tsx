@@ -25,6 +25,9 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <Button asChild size="sm" variant="outline">
+            <Link href="/suggestions/new">Thêm quán</Link>
+          </Button>
           <AuthNav />
           <Button asChild className="hidden sm:inline-flex">
             <Link href="/search">Tìm quán gần bạn</Link>

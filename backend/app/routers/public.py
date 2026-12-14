@@ -1,16 +1,112 @@
 import uuid
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.session import get_session
-from app.models import Area, Business, Category
-from app.schemas.public import AreaOut, BusinessOut, BusinessPage, CategoryOut, MenuItemOut
+from app.models import Area, Business, BusinessSuggestion, Category
+from app.schemas.public import (
+    AreaOut,
+    BusinessEditProposalIn,
+    BusinessOut,
+    BusinessPage,
+    BusinessProposalCreateIn,
+    BusinessSuggestionCreatedOut,
+    CategoryOut,
+    MenuItemOut,
+)
 from app.services.businesses import get_business, get_menu, list_businesses
 
 router = APIRouter()
+
+
+async def _validate_proposal_taxonomy(
+    session: AsyncSession, category_id: uuid.UUID, area_id: uuid.UUID
+) -> None:
+    category = await session.scalar(
+        select(Category.id).where(
+            Category.id == category_id,
+            Category.is_active.is_(True),
+            Category.coming_soon.is_(False),
+        )
+    )
+    area = await session.scalar(select(Area.id).where(Area.id == area_id))
+    if category is None:
+        raise HTTPException(status_code=422, detail="Danh mục không tồn tại hoặc chưa mở.")
+    if area is None:
+        raise HTTPException(status_code=422, detail="Khu vực không tồn tại.")
+
+
+@router.post(
+    "/business-suggestions",
+    response_model=BusinessSuggestionCreatedOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def suggest_business(
+    payload: BusinessProposalCreateIn,
+    session: AsyncSession = Depends(get_session),
+):
+    await _validate_proposal_taxonomy(session, payload.category_id, payload.area_id)
+    data = payload.model_dump(
+        mode="json",
+        exclude={"submitter_name", "submitter_contact", "note"},
+    )
+    suggestion = BusinessSuggestion(
+        kind="new_business",
+        payload=data,
+        submitter_name=payload.submitter_name,
+        submitter_contact=payload.submitter_contact,
+        note=payload.note,
+    )
+    session.add(suggestion)
+    await session.commit()
+    await session.refresh(suggestion)
+    return {"id": suggestion.id, "status": suggestion.status}
+
+
+@router.post(
+    "/businesses/{slug}/suggestions",
+    response_model=BusinessSuggestionCreatedOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def suggest_business_edit(
+    slug: str,
+    payload: BusinessEditProposalIn,
+    session: AsyncSession = Depends(get_session),
+):
+    business = await session.scalar(
+        select(Business).where(
+            Business.slug == slug,
+            Business.status == "approved",
+            Business.deleted_at.is_(None),
+        )
+    )
+    if business is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
+    changes = payload.model_dump(
+        mode="json",
+        exclude_unset=True,
+        exclude={"submitter_name", "submitter_contact", "note"},
+    )
+    category_id = changes.get("category_id", business.category_id)
+    area_id = changes.get("area_id", business.area_id)
+    if category_id is None or area_id is None:
+        raise HTTPException(status_code=422, detail="Danh mục và khu vực không được để trống.")
+    await _validate_proposal_taxonomy(session, uuid.UUID(str(category_id)), uuid.UUID(str(area_id)))
+    suggestion = BusinessSuggestion(
+        kind="edit_business",
+        business_id=business.id,
+        payload=changes,
+        submitter_name=payload.submitter_name,
+        submitter_contact=payload.submitter_contact,
+        note=payload.note,
+    )
+    session.add(suggestion)
+    await session.commit()
+    await session.refresh(suggestion)
+    return {"id": suggestion.id, "status": suggestion.status}
 
 
 @router.get("/categories", response_model=list[CategoryOut])

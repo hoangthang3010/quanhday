@@ -4,7 +4,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from app.schemas.public import HoursOut, ImageOut, ServiceMode
+from app.schemas.public import BusinessLinkIn, BusinessLinkOut, HoursOut, ImageOut, ServiceMode
 
 
 def _validate_service_modes(modes: list[ServiceMode]) -> list[ServiceMode]:
@@ -48,6 +48,7 @@ class BusinessCreateIn(BaseModel):
     website: Optional[str] = Field(default=None, max_length=500)
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
     service_modes: list[ServiceMode] = Field(default_factory=list)
+    links: list[BusinessLinkIn] = Field(default_factory=list, max_length=30)
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
     hours: list[HoursIn] = Field(default_factory=list)
@@ -83,6 +84,7 @@ class BusinessUpdateIn(BaseModel):
     website: Optional[str] = Field(default=None, max_length=500)
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
     service_modes: list[ServiceMode] = Field(default_factory=list)
+    links: Optional[list[BusinessLinkIn]] = Field(default=None, max_length=30)
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
     hours: Optional[list[HoursIn]] = None
@@ -123,6 +125,7 @@ class BusinessManageOut(BaseModel):
     website: Optional[str]
     price_level: Optional[int]
     service_modes: list[ServiceMode] = Field(default_factory=list)
+    links: list[BusinessLinkOut] = Field(default_factory=list)
     status: str
     lat: Optional[float]
     lng: Optional[float]
@@ -158,6 +161,26 @@ class LocationUpdateIn(BaseModel):
 class LocationUpdateOut(BaseModel):
     business: BusinessManageOut
     warnings: list[str] = Field(default_factory=list)
+
+
+class BusinessSuggestionReviewIn(BaseModel):
+    status: Literal["approved", "rejected"]
+    review_note: Optional[str] = Field(default=None, max_length=3000)
+
+
+class BusinessSuggestionOut(BaseModel):
+    id: uuid.UUID
+    kind: Literal["new_business", "edit_business"]
+    business_id: Optional[uuid.UUID]
+    business_name: Optional[str]
+    payload: dict[str, object]
+    submitter_name: Optional[str]
+    submitter_contact: Optional[str]
+    note: Optional[str]
+    status: Literal["pending", "approved", "rejected"]
+    review_note: Optional[str]
+    created_at: datetime
+    reviewed_at: Optional[datetime]
 
 
 class UserAdminOut(BaseModel):

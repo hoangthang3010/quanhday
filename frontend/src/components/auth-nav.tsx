@@ -8,13 +8,7 @@ import { Button } from "@/components/ui/button";
 export function AuthNav() {
   const { user, isLoading, logout } = useAuth();
   if (isLoading) return null;
-  if (!user) {
-    return (
-      <Button asChild size="sm" variant="outline">
-        <Link href="/login">Đăng nhập</Link>
-      </Button>
-    );
-  }
+  if (!user) return null;
   const destination = user.role === "admin" ? "/admin" : "/dashboard";
   return (
     <div className="flex items-center gap-2">

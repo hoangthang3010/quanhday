@@ -6,6 +6,7 @@ from app.core.security import hash_password, verify_password
 from app.core.security import get_current_user
 from app.main import app
 from app.models import User
+from app.schemas.auth import AdminCredentialsIn
 
 client = TestClient(app)
 
@@ -15,6 +16,20 @@ def test_argon2_password_hash_verifies_only_the_original_password():
     assert password_hash.startswith("$argon2")
     assert verify_password("localhub-test-password", password_hash)
     assert not verify_password("another-password", password_hash)
+
+
+def test_admin_login_accepts_email_or_username_identifier():
+    assert (
+        AdminCredentialsIn(identifier="Admin", password="long-enough-password").identifier
+        == "admin"
+    )
+    assert (
+        AdminCredentialsIn(
+            identifier="Admin@example.com",
+            password="long-enough-password",
+        ).identifier
+        == "admin@example.com"
+    )
 
 
 def test_auth_routes_validate_credentials_and_protect_management_routes():
@@ -33,6 +48,7 @@ def test_auth_routes_validate_credentials_and_protect_management_routes():
 def test_openapi_exposes_auth_owner_and_admin_routes():
     paths = client.get("/openapi.json").json()["paths"]
     assert "/api/v1/auth/register" in paths
+    assert "/api/v1/auth/admin/login" in paths
     assert "/api/v1/auth/refresh" in paths
     assert "/api/v1/auth/me" in paths
     assert "/api/v1/owner/businesses" in paths

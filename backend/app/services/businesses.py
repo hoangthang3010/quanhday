@@ -195,7 +195,7 @@ async def list_businesses(
     )
     statement = (
         select(*columns)
-        .options(selectinload(Business.hours))
+        .options(selectinload(Business.hours), selectinload(Business.links))
         .join(Category, Category.id == Business.category_id)
         .join(Area, Area.id == Business.area_id)
         .where(*filters)
@@ -240,6 +240,7 @@ async def list_businesses(
                 website=business.website,
                 price_level=business.price_level,
                 service_modes=business.service_modes or [],
+                links=business.links,
                 is_open_now=_is_open_now(business.hours, now),
                 opening_status=_opening_status(business.hours, now),
                 lat=float(lat_value) if lat_value is not None else None,
@@ -269,7 +270,11 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
                 func.ST_Y(location_geometry).label("lat"),
                 func.ST_X(location_geometry).label("lng"),
             )
-            .options(selectinload(Business.hours), selectinload(Business.images))
+            .options(
+                selectinload(Business.hours),
+                selectinload(Business.images),
+                selectinload(Business.links),
+            )
             .join(Category, Category.id == Business.category_id)
             .join(Area, Area.id == Business.area_id)
             .where(
@@ -300,6 +305,7 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
         website=business.website,
         price_level=business.price_level,
         service_modes=business.service_modes or [],
+        links=business.links,
         is_open_now=_is_open_now(business.hours, now),
         opening_status=_opening_status(business.hours, now),
         lat=float(lat) if lat is not None else None,

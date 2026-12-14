@@ -13,6 +13,7 @@ import { toast } from "sonner";
 
 import {
   ApiError,
+  adminLogin as adminLoginRequest,
   callApi,
   getCurrentUser,
   login as loginRequest,
@@ -25,6 +26,7 @@ type AuthContextValue = {
   user: AuthUser | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
+  adminLogin: (email: string, password: string) => Promise<void>;
   register: (email: string, password: string) => Promise<void>;
   logout: () => void;
   api: <T>(path: string, options?: RequestInit) => Promise<T>;
@@ -120,6 +122,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applyTokens],
   );
 
+  const adminLogin = useCallback(
+    async (email: string, password: string) =>
+      applyTokens(await adminLoginRequest(email, password)),
+    [applyTokens],
+  );
+
   const register = useCallback(
     async (email: string, password: string) =>
       applyTokens(await registerRequest(email, password)),
@@ -154,6 +162,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     isLoading,
     login,
+    adminLogin,
     register,
     logout: clearSession,
     api,

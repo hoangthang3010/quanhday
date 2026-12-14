@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth-provider";
+import { AdminSuggestions } from "@/components/admin-suggestions";
 import { LocationEditor } from "@/components/location-editor";
 import { SiteHeader } from "@/components/site-header";
 import { Badge } from "@/components/ui/badge";
@@ -24,7 +25,7 @@ type AdminUser = {
 };
 
 type AdminCategory = Category & { is_active: boolean };
-type Tab = "businesses" | "users" | "taxonomy";
+type Tab = "businesses" | "suggestions" | "users" | "taxonomy";
 type BusinessFilter = "missing" | "pending" | "all";
 
 export function AdminDashboard() {
@@ -85,7 +86,7 @@ export function AdminDashboard() {
   useEffect(() => {
     if (isLoading) return;
     if (!user) {
-      router.replace("/login");
+      router.replace("/admin/login");
       return;
     }
     if (user.role !== "admin") {
@@ -254,6 +255,7 @@ export function AdminDashboard() {
           <div className="flex flex-wrap gap-2">
             {([
               ["businesses", "Cơ sở"],
+              ["suggestions", "Đề xuất"],
               ["users", "Người dùng"],
               ["taxonomy", "Danh mục & khu vực"],
             ] as const).map(([key, label]) => (
@@ -263,6 +265,8 @@ export function AdminDashboard() {
             ))}
           </div>
         </div>
+
+        {tab === "suggestions" && <AdminSuggestions />}
 
         {tab === "businesses" && (
           <section className="mt-7">

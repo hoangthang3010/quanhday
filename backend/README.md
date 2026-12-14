@@ -30,12 +30,23 @@ python -m app.scripts.create_admin
 ```
 
 The command prompts for the initial admin credentials. Sign in through
-`POST /api/v1/auth/login`; owner tools are under `/api/v1/owner`, and
-administration is under `/api/v1/admin`. Owners can edit their own businesses,
-hours, images, menu, and service modes (`dine_in`, `takeaway`, `delivery`, or
-`online_only`). Changes to approved listings return them to `pending`.
-Admins can review listings, update locations, manage user access, and create or
-edit categories and areas.
+`POST /api/v1/auth/login` for owner accounts; admin sign-in is isolated at
+`POST /api/v1/auth/admin/login` and only issues tokens to active admin accounts.
+It accepts the admin email or a unique admin email local-part. Owner tools are
+under `/api/v1/owner`, and administration is under `/api/v1/admin`. Owners can
+edit their own businesses, hours, images, menu, service modes (`dine_in`,
+`takeaway`, `delivery`, or `online_only`), and external links. Changes to
+approved listings return them to `pending`.
+
+The public can submit new listings through `POST /api/v1/business-suggestions`
+and edits through `POST /api/v1/businesses/{slug}/suggestions`. These requests
+only create pending suggestions; admins list and decide them through
+`GET /api/v1/admin/suggestions` and `PATCH /api/v1/admin/suggestions/{id}`.
+Approval creates a new public listing or applies the proposed changes.
+Businesses may have multiple external links, each categorized as `social` or
+`review`; only HTTP(S) URLs are accepted.
+Admins can also review listings, update locations, manage user access, and
+create or edit categories and areas.
 
 Public business responses include `service_modes` and `is_open_now`; the latter
 is derived from the configured hours in the `Asia/Ho_Chi_Minh` time zone and is

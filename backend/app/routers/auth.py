@@ -16,7 +16,7 @@ from app.core.security import (
 )
 from app.db.session import get_session
 from app.models import RefreshToken, User
-from app.schemas.auth import CredentialsIn, RefreshIn, TokenPairOut, UserOut
+from app.schemas.auth import AdminCredentialsIn, CredentialsIn, RefreshIn, TokenPairOut, UserOut
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -37,8 +37,37 @@ async def register(payload: CredentialsIn, session: AsyncSession = Depends(get_s
 @router.post("/login", response_model=TokenPairOut)
 async def login(payload: CredentialsIn, session: AsyncSession = Depends(get_session)):
     user = await session.scalar(select(User).where(User.email == payload.email))
-    if user is None or not user.is_active or not verify_password(payload.password, user.password_hash):
+    if (
+        user is None
+        or user.role != "owner"
+        or not user.is_active
+        or not verify_password(payload.password, user.password_hash)
+    ):
         raise HTTPException(status_code=401, detail="Email hoặc mật khẩu không chính xác.")
+    return await create_token_pair(session, user)
+
+
+@router.post("/admin/login", response_model=TokenPairOut)
+async def admin_login(
+    payload: AdminCredentialsIn, session: AsyncSession = Depends(get_session)
+):
+    if "@" in payload.identifier:
+        user = await session.scalar(
+            select(User).where(User.email == payload.identifier, User.role == "admin")
+        )
+    else:
+        admins = await session.scalars(select(User).where(User.role == "admin"))
+        matches = [
+            admin for admin in admins
+            if admin.email.partition("@")[0] == payload.identifier
+        ]
+        user = matches[0] if len(matches) == 1 else None
+    if (
+        user is None
+        or not user.is_active
+        or not verify_password(payload.password, user.password_hash)
+    ):
+        raise HTTPException(status_code=401, detail="Email hoặc mật khẩu quản trị không chính xác.")
     return await create_token_pair(session, user)
 
 

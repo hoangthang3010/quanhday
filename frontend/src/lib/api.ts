@@ -5,6 +5,7 @@ import type {
   Business,
   BusinessFilters,
   BusinessPage,
+  BusinessProposalInput,
   Category,
   ManagedBusinessPage,
   MenuItem,
@@ -75,6 +76,14 @@ export function login(email: string, password: string) {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
+  });
+}
+
+export function adminLogin(identifier: string, password: string) {
+  return callApi<TokenPair>("/auth/admin/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ identifier, password }),
   });
 }
 
@@ -165,6 +174,28 @@ export function getBusiness(slug: string, revalidate = 300) {
 
 export function getBusinessMenu(id: string, revalidate = 300) {
   return request<MenuItem[]>(`/businesses/${encodeURIComponent(id)}/menu`, { revalidate });
+}
+
+export function submitBusinessSuggestion(payload: BusinessProposalInput) {
+  return callApi<{ id: string; status: "pending" }>("/business-suggestions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function submitBusinessEditSuggestion(
+  slug: string,
+  payload: BusinessProposalInput,
+) {
+  return callApi<{ id: string; status: "pending" }>(
+    `/businesses/${encodeURIComponent(slug)}/suggestions`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
 }
 
 export function getApiOrigin() {

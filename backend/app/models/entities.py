@@ -138,6 +138,9 @@ class Business(TimestampMixin, Base):
     menu_items: Mapped[list["MenuItem"]] = relationship(
         back_populates="business", cascade="all, delete-orphan"
     )
+    links: Mapped[list["BusinessLink"]] = relationship(
+        back_populates="business", cascade="all, delete-orphan"
+    )
     hours: Mapped[list["BusinessHour"]] = relationship(
         back_populates="business", cascade="all, delete-orphan"
     )
@@ -155,6 +158,61 @@ class Business(TimestampMixin, Base):
         Index("ix_businesses_owner_id", "owner_id"),
         Index("ix_businesses_has_location", "has_location"),
         Index("ix_businesses_location_gist", "location", postgresql_using="gist"),
+    )
+
+
+class BusinessLink(TimestampMixin, Base):
+    __tablename__ = "business_links"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    business_id: Mapped[uuid.UUID] = mapped_column(
+        Uuid, ForeignKey("businesses.id", ondelete="CASCADE"), nullable=False
+    )
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    label: Mapped[str] = mapped_column(String(120), nullable=False)
+    url: Mapped[str] = mapped_column(String(1000), nullable=False)
+    sort_order: Mapped[int] = mapped_column(Integer, nullable=False, server_default="0")
+
+    business: Mapped[Business] = relationship(back_populates="links")
+
+    __table_args__ = (
+        CheckConstraint("kind IN ('social', 'review')", name="ck_business_links_kind"),
+        Index("ix_business_links_business_order", "business_id", "sort_order"),
+    )
+
+
+class BusinessSuggestion(TimestampMixin, Base):
+    __tablename__ = "business_suggestions"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    business_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        Uuid, ForeignKey("businesses.id", ondelete="SET NULL")
+    )
+    payload: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False)
+    submitter_name: Mapped[Optional[str]] = mapped_column(String(160))
+    submitter_contact: Mapped[Optional[str]] = mapped_column(String(320))
+    note: Mapped[Optional[str]] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="pending")
+    reviewed_by: Mapped[Optional[uuid.UUID]] = mapped_column(
+        Uuid, ForeignKey("users.id", ondelete="SET NULL")
+    )
+    review_note: Mapped[Optional[str]] = mapped_column(Text)
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+    business: Mapped[Optional[Business]] = relationship()
+    reviewer: Mapped[Optional[User]] = relationship()
+
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('new_business', 'edit_business')", name="ck_business_suggestions_kind"
+        ),
+        CheckConstraint(
+            "status IN ('pending', 'approved', 'rejected')",
+            name="ck_business_suggestions_status",
+        ),
+        Index("ix_business_suggestions_status_created", "status", "created_at"),
+        Index("ix_business_suggestions_business_id", "business_id"),
     )
 
 

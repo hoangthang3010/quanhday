@@ -18,6 +18,7 @@ import { getAreas, getCategories } from "@/lib/api";
 import type {
   Area,
   BusinessInput,
+  BusinessLinkInput,
   Category,
   ManagedBusiness,
   ManagedBusinessPage,
@@ -40,6 +41,7 @@ const blankBusiness: BusinessInput = {
   website: "",
   price_level: null,
   service_modes: [],
+  links: [],
   lat: null,
   lng: null,
   hours: [],
@@ -141,6 +143,12 @@ export function OwnerDashboard() {
       website: business.website,
       price_level: business.price_level,
       service_modes: business.service_modes ?? [],
+      links: (business.links ?? []).map(({ kind, label, url, sort_order }) => ({
+        kind,
+        label,
+        url,
+        sort_order,
+      })),
       lat: business.lat,
       lng: business.lng,
       hours: business.hours,
@@ -186,6 +194,10 @@ export function OwnerDashboard() {
     event.preventDefault();
     if (!form.category_id || !form.area_id) {
       toast.error("Hãy chọn danh mục và khu vực.");
+      return;
+    }
+    if (form.links?.some((link) => !link.label.trim() || !link.url.trim())) {
+      toast.error("Mỗi liên kết cần có cả tên hiển thị và URL.");
       return;
     }
     setSaving(true);
@@ -361,6 +373,97 @@ export function OwnerDashboard() {
                     />
                   </label>
                 </div>
+                <section className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-semibold">Mạng xã hội & bài review</h3>
+                      <p className="text-sm text-muted-foreground">Thêm nhiều liên kết nếu cần.</p>
+                    </div>
+                    <Button
+                      onClick={() =>
+                        setForm((current) => ({
+                          ...current,
+                          links: [
+                            ...(current.links ?? []),
+                            {
+                              kind: "social",
+                              label: "",
+                              url: "",
+                              sort_order: current.links?.length ?? 0,
+                            },
+                          ],
+                        }))
+                      }
+                      type="button"
+                      variant="outline"
+                    >
+                      Thêm liên kết
+                    </Button>
+                  </div>
+                  {(form.links ?? []).map((link, index) => (
+                    <div className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[140px_1fr_1.5fr_auto]" key={index}>
+                      <Select
+                        aria-label="Loại liên kết"
+                        onValueChange={(kind) =>
+                          setForm((current) => ({
+                            ...current,
+                            links: (current.links ?? []).map((item, itemIndex) =>
+                              itemIndex === index
+                                ? { ...item, kind: kind as BusinessLinkInput["kind"] }
+                                : item,
+                            ),
+                          }))
+                        }
+                        options={[
+                          { value: "social", label: "Mạng xã hội" },
+                          { value: "review", label: "Bài review" },
+                        ]}
+                        value={link.kind}
+                      />
+                      <Input
+                        aria-label="Tên liên kết"
+                        maxLength={120}
+                        onChange={(event) =>
+                          setForm((current) => ({
+                            ...current,
+                            links: (current.links ?? []).map((item, itemIndex) =>
+                              itemIndex === index ? { ...item, label: event.target.value } : item,
+                            ),
+                          }))
+                        }
+                        placeholder="Tên hiển thị"
+                        value={link.label}
+                      />
+                      <Input
+                        aria-label="URL liên kết"
+                        maxLength={1000}
+                        onChange={(event) =>
+                          setForm((current) => ({
+                            ...current,
+                            links: (current.links ?? []).map((item, itemIndex) =>
+                              itemIndex === index ? { ...item, url: event.target.value } : item,
+                            ),
+                          }))
+                        }
+                        placeholder="https://..."
+                        type="url"
+                        value={link.url}
+                      />
+                      <Button
+                        onClick={() =>
+                          setForm((current) => ({
+                            ...current,
+                            links: (current.links ?? []).filter((_, itemIndex) => itemIndex !== index),
+                          }))
+                        }
+                        type="button"
+                        variant="ghost"
+                      >
+                        Xóa
+                      </Button>
+                    </div>
+                  ))}
+                </section>
                 <fieldset className="space-y-2">
                   <legend className="text-sm font-semibold">Hình thức phục vụ</legend>
                   <div className="flex flex-wrap gap-2">

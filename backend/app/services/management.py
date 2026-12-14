@@ -6,7 +6,7 @@ from sqlalchemy import cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.models import Area, Business, BusinessHour, BusinessImage, Category
+from app.models import Area, Business, BusinessHour, BusinessImage, BusinessLink, Category
 from app.schemas.management import BusinessManageOut
 
 
@@ -30,7 +30,11 @@ def managed_business_statement():
         )
         .join(Category, Category.id == Business.category_id)
         .join(Area, Area.id == Business.area_id)
-        .options(selectinload(Business.hours), selectinload(Business.images))
+        .options(
+            selectinload(Business.hours),
+            selectinload(Business.images),
+            selectinload(Business.links),
+        )
         .where(Business.deleted_at.is_(None))
     )
 
@@ -56,6 +60,7 @@ def serialize_managed_business(row: Any) -> BusinessManageOut:
         website=business.website,
         price_level=business.price_level,
         service_modes=business.service_modes or [],
+        links=business.links,
         status=business.status,
         lat=float(lat) if lat is not None else None,
         lng=float(lng) if lng is not None else None,
@@ -86,6 +91,7 @@ async def get_business_for_owner(
         .options(
             selectinload(Business.hours),
             selectinload(Business.images),
+            selectinload(Business.links),
             selectinload(Business.menu_items),
         )
         .where(
@@ -152,4 +158,16 @@ def replace_images(business: Business, images: list[Any]) -> None:
             sort_order=item.sort_order,
         )
         for item in images
+    ]
+
+
+def replace_links(business: Business, links: list[Any]) -> None:
+    business.links = [
+        BusinessLink(
+            kind=item.kind,
+            label=item.label.strip(),
+            url=item.url,
+            sort_order=item.sort_order,
+        )
+        for item in links
     ]

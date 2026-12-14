@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.core.security import get_admin_user, get_current_user, get_owner_user
 from app.core.config import settings
@@ -18,6 +19,8 @@ from app.db.session import get_session
 from app.models import (
     Area,
     Business,
+    BusinessLink,
+    BusinessSuggestion,
     Category,
     MenuItem,
     RefreshToken,
@@ -30,6 +33,8 @@ from app.schemas.management import (
     BusinessManageOut,
     BusinessManagePage,
     BusinessStatusIn,
+    BusinessSuggestionOut,
+    BusinessSuggestionReviewIn,
     BusinessUpdateIn,
     CategoryAdminOut,
     CategoryCreateIn,
@@ -40,7 +45,13 @@ from app.schemas.management import (
     UserAdminOut,
     UserAdminUpdateIn,
 )
-from app.schemas.public import AreaOut, MenuItemOut
+from app.schemas.public import (
+    AreaOut,
+    BusinessEditProposalIn,
+    BusinessProposalCreateIn,
+    BusinessSuggestionCreatedOut,
+    MenuItemOut,
+)
 from app.services.management import (
     get_business_for_owner,
     get_managed_business,
@@ -48,6 +59,7 @@ from app.services.management import (
     location_point,
     replace_hours,
     replace_images,
+    replace_links,
 )
 from app.services.seed_import import is_outside_ocean_park
 
@@ -114,6 +126,35 @@ async def _commit_or_conflict(session: AsyncSession, message: str) -> None:
         raise HTTPException(status_code=409, detail=message) from None
 
 
+def _suggestion_output(suggestion: BusinessSuggestion) -> dict[str, Any]:
+    return {
+        "id": suggestion.id,
+        "kind": suggestion.kind,
+        "business_id": suggestion.business_id,
+        "business_name": suggestion.business.name if suggestion.business else None,
+        "payload": suggestion.payload,
+        "submitter_name": suggestion.submitter_name,
+        "submitter_contact": suggestion.submitter_contact,
+        "note": suggestion.note,
+        "status": suggestion.status,
+        "review_note": suggestion.review_note,
+        "created_at": suggestion.created_at,
+        "reviewed_at": suggestion.reviewed_at,
+    }
+
+
+def _links_from_payload(items: list[dict[str, Any]]) -> list[BusinessLink]:
+    return [
+        BusinessLink(
+            kind=item["kind"],
+            label=item["label"].strip(),
+            url=item["url"],
+            sort_order=item.get("sort_order", 0),
+        )
+        for item in items
+    ]
+
+
 @owner_router.get("/businesses", response_model=BusinessManagePage)
 async def owner_businesses(
     page: int = Query(1, ge=1),
@@ -156,6 +197,7 @@ async def create_business(
     )
     replace_hours(business, payload.hours)
     replace_images(business, payload.images)
+    replace_links(business, payload.links)
     business.menu_items = [
         MenuItem(
             name=item.name.strip(),
@@ -222,6 +264,8 @@ async def update_business(
         replace_hours(business, payload.hours or [])
     if "images" in changes and changes["images"] is not None:
         replace_images(business, payload.images or [])
+    if "links" in changes and changes["links"] is not None:
+        replace_links(business, payload.links or [])
     if business.status == "approved":
         business.status = "pending"
     await _commit_or_conflict(session, "Không thể cập nhật cơ sở.")
@@ -313,6 +357,117 @@ async def admin_businesses(
         page=page,
         page_size=page_size,
     )
+
+
+@admin_router.get("/suggestions", response_model=list[BusinessSuggestionOut])
+async def admin_suggestions(
+    status_filter: str = Query(
+        "pending",
+        alias="status",
+        pattern="^(pending|approved|rejected)$",
+    ),
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    suggestions = await session.scalars(
+        select(BusinessSuggestion)
+        .options(selectinload(BusinessSuggestion.business))
+        .where(BusinessSuggestion.status == status_filter)
+        .order_by(BusinessSuggestion.created_at.asc())
+        .limit(200)
+    )
+    return [_suggestion_output(item) for item in suggestions]
+
+
+@admin_router.patch(
+    "/suggestions/{suggestion_id}", response_model=BusinessSuggestionOut
+)
+async def review_suggestion(
+    suggestion_id: uuid.UUID,
+    payload: BusinessSuggestionReviewIn,
+    admin: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    suggestion = await session.scalar(
+        select(BusinessSuggestion)
+        .options(
+            selectinload(BusinessSuggestion.business).selectinload(Business.links)
+        )
+        .where(BusinessSuggestion.id == suggestion_id)
+        .with_for_update()
+    )
+    if suggestion is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy đề xuất.")
+    if suggestion.status != "pending":
+        raise HTTPException(status_code=409, detail="Đề xuất này đã được xử lý.")
+
+    now = datetime.now(timezone.utc)
+    if payload.status == "approved":
+        data = suggestion.payload
+        if suggestion.kind == "new_business":
+            category_id = uuid.UUID(str(data["category_id"]))
+            area_id = uuid.UUID(str(data["area_id"]))
+            await _ensure_category_and_area(session, category_id, area_id)
+            business = Business(
+                id=uuid.uuid4(),
+                owner_id=None,
+                category_id=category_id,
+                area_id=area_id,
+                slug=f"{_slugify(str(data['name']))}-{uuid.uuid4().hex[:8]}",
+                name=str(data["name"]).strip(),
+                description=data.get("description"),
+                address=data.get("address"),
+                sub_area_text=data.get("sub_area"),
+                phone=data.get("phone"),
+                price_level=data.get("price_level"),
+                service_modes=data.get("service_modes") or [],
+                status="approved",
+                location=location_point(data.get("lat"), data.get("lng")),
+            )
+            business.links = _links_from_payload(data.get("links") or [])
+            session.add(business)
+            suggestion.business = business
+            suggestion.business_id = business.id
+        else:
+            business = suggestion.business
+            if business is None or business.deleted_at is not None:
+                raise HTTPException(status_code=404, detail="Cơ sở trong đề xuất không còn tồn tại.")
+            if "category_id" in data or "area_id" in data:
+                category_id = uuid.UUID(str(data.get("category_id", business.category_id)))
+                area_id = uuid.UUID(str(data.get("area_id", business.area_id)))
+                await _ensure_category_and_area(session, category_id, area_id)
+            field_map = {
+                "name": "name",
+                "category_id": "category_id",
+                "area_id": "area_id",
+                "description": "description",
+                "address": "address",
+                "sub_area": "sub_area_text",
+                "phone": "phone",
+                "price_level": "price_level",
+                "service_modes": "service_modes",
+            }
+            for field, column in field_map.items():
+                if field in data:
+                    value = data[field]
+                    if field in {"category_id", "area_id"}:
+                        value = uuid.UUID(str(value))
+                    elif field == "name":
+                        value = value.strip()
+                    setattr(business, column, value)
+            if "lat" in data and "lng" in data:
+                business.location = location_point(data["lat"], data["lng"])
+            if "links" in data:
+                business.links = _links_from_payload(data["links"])
+        suggestion.status = "approved"
+    else:
+        suggestion.status = "rejected"
+
+    suggestion.reviewed_by = admin.id
+    suggestion.reviewed_at = now
+    suggestion.review_note = payload.review_note
+    await _commit_or_conflict(session, "Không thể duyệt đề xuất với dữ liệu hiện tại.")
+    return _suggestion_output(suggestion)
 
 
 @admin_router.patch("/businesses/{business_id}/status", response_model=BusinessManageOut)

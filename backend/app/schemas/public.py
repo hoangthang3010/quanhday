@@ -1,11 +1,143 @@
 import uuid
 from datetime import time
 from typing import Literal, Optional
+from urllib.parse import urlparse
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 ServiceMode = Literal["dine_in", "takeaway", "delivery", "online_only"]
 OpeningStatus = Literal["open", "not_yet_open", "closed", "unknown"]
+BusinessLinkKind = Literal["social", "review"]
+
+
+class BusinessLinkIn(BaseModel):
+    kind: BusinessLinkKind
+    label: str = Field(min_length=1, max_length=120)
+    url: str = Field(min_length=1, max_length=1000)
+    sort_order: int = Field(default=0, ge=0)
+
+    @field_validator("label")
+    @classmethod
+    def normalize_label(cls, value: str) -> str:
+        label = value.strip()
+        if not label:
+            raise ValueError("Tên liên kết không được để trống.")
+        return label
+
+    @field_validator("url")
+    @classmethod
+    def validate_url(cls, value: str) -> str:
+        value = value.strip()
+        parsed = urlparse(value)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            raise ValueError("Liên kết phải là URL http hoặc https hợp lệ.")
+        return value
+
+
+class BusinessLinkOut(BusinessLinkIn):
+    id: uuid.UUID
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ProposalMeta(BaseModel):
+    submitter_name: Optional[str] = Field(default=None, max_length=160)
+    submitter_contact: Optional[str] = Field(default=None, max_length=320)
+    note: Optional[str] = Field(default=None, max_length=3000)
+
+
+class BusinessProposalCreateIn(ProposalMeta):
+    name: str = Field(min_length=1, max_length=200)
+    category_id: uuid.UUID
+    area_id: uuid.UUID
+    description: Optional[str] = Field(default=None, max_length=10000)
+    address: Optional[str] = Field(default=None, max_length=2000)
+    sub_area: Optional[str] = Field(default=None, max_length=300)
+    phone: Optional[str] = Field(default=None, max_length=40)
+    price_level: Optional[int] = Field(default=None, ge=1, le=4)
+    service_modes: list[ServiceMode] = Field(default_factory=list)
+    lat: Optional[float] = Field(default=None, ge=-90, le=90)
+    lng: Optional[float] = Field(default=None, ge=-180, le=180)
+    links: list[BusinessLinkIn] = Field(default_factory=list, max_length=30)
+
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: str) -> str:
+        name = value.strip()
+        if not name:
+            raise ValueError("Tên quán không được để trống.")
+        return name
+
+    @field_validator("service_modes")
+    @classmethod
+    def validate_service_modes(cls, modes: list[ServiceMode]) -> list[ServiceMode]:
+        if len(set(modes)) != len(modes):
+            raise ValueError("Không được chọn trùng hình thức phục vụ.")
+        if "online_only" in modes and len(modes) > 1:
+            raise ValueError("“Chỉ bán online” không thể chọn cùng hình thức khác.")
+        return modes
+
+    @model_validator(mode="after")
+    def validate_coordinates(self):
+        if (self.lat is None) != (self.lng is None):
+            raise ValueError("lat và lng phải được truyền cùng nhau.")
+        if self.lat == 0 and self.lng == 0:
+            raise ValueError("Tọa độ 0,0 không hợp lệ.")
+        return self
+
+
+class BusinessEditProposalIn(ProposalMeta):
+    name: Optional[str] = Field(default=None, min_length=1, max_length=200)
+    category_id: Optional[uuid.UUID] = None
+    area_id: Optional[uuid.UUID] = None
+    description: Optional[str] = Field(default=None, max_length=10000)
+    address: Optional[str] = Field(default=None, max_length=2000)
+    sub_area: Optional[str] = Field(default=None, max_length=300)
+    phone: Optional[str] = Field(default=None, max_length=40)
+    price_level: Optional[int] = Field(default=None, ge=1, le=4)
+    service_modes: Optional[list[ServiceMode]] = None
+    lat: Optional[float] = Field(default=None, ge=-90, le=90)
+    lng: Optional[float] = Field(default=None, ge=-180, le=180)
+    links: Optional[list[BusinessLinkIn]] = Field(default=None, max_length=30)
+
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        name = value.strip()
+        if not name:
+            raise ValueError("Tên quán không được để trống.")
+        return name
+
+    @field_validator("service_modes")
+    @classmethod
+    def validate_service_modes(
+        cls, modes: Optional[list[ServiceMode]]
+    ) -> Optional[list[ServiceMode]]:
+        if modes is not None and len(set(modes)) != len(modes):
+            raise ValueError("Không được chọn trùng hình thức phục vụ.")
+        if modes is not None and "online_only" in modes and len(modes) > 1:
+            raise ValueError("“Chỉ bán online” không thể chọn cùng hình thức khác.")
+        return modes
+
+    @model_validator(mode="after")
+    def validate_changes(self):
+        if not (self.model_fields_set - {"submitter_name", "submitter_contact", "note"}):
+            raise ValueError("Cần cung cấp ít nhất một thông tin đề xuất chỉnh sửa.")
+        for field in ("name", "category_id", "area_id"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError("Tên quán, danh mục và khu vực không được để trống.")
+        if ("lat" in self.model_fields_set) != ("lng" in self.model_fields_set):
+            raise ValueError("lat và lng phải được truyền cùng nhau.")
+        if self.lat == 0 and self.lng == 0:
+            raise ValueError("Tọa độ 0,0 không hợp lệ.")
+        return self
+
+
+class BusinessSuggestionCreatedOut(BaseModel):
+    id: uuid.UUID
+    status: Literal["pending"]
 
 
 class CategoryOut(BaseModel):
@@ -70,6 +202,7 @@ class BusinessOut(BaseModel):
     website: Optional[str]
     price_level: Optional[int]
     service_modes: list[ServiceMode] = Field(default_factory=list)
+    links: list[BusinessLinkOut] = Field(default_factory=list)
     is_open_now: Optional[bool] = None
     opening_status: OpeningStatus = "unknown"
     lat: Optional[float]

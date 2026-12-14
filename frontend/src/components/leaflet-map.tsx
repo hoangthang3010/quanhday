@@ -2,11 +2,13 @@
 
 import L from "leaflet";
 import Link from "next/link";
-import { useCallback, useEffect } from "react";
-import { LocateFixed, Minus, Plus } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { Crosshair, LocateFixed, Minus, Plus } from "lucide-react";
+import { toast } from "sonner";
 import {
   AttributionControl,
   Circle,
+  CircleMarker,
   MapContainer,
   Marker,
   Popup,
@@ -110,27 +112,58 @@ function MapRecenter({ center }: { center: [number, number] }) {
   return null;
 }
 
-function MapActions({ showOceanParkFocus }: { showOceanParkFocus: boolean }) {
+function MapActions({
+  showOceanParkFocus,
+  radiusM,
+}: {
+  showOceanParkFocus: boolean;
+  radiusM?: number;
+}) {
   const map = useMap();
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [locating, setLocating] = useState(false);
+
+  const locateUser = () => {
+    if (!navigator.geolocation) {
+      toast.error("Trình duyệt này chưa hỗ trợ định vị.");
+      return;
+    }
+
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        const location: [number, number] = [coords.latitude, coords.longitude];
+        setUserLocation(location);
+        map.setView(location, Math.max(map.getZoom(), 17), { animate: true });
+        toast.success("Đã cập nhật vị trí của bạn trên bản đồ.");
+        setLocating(false);
+      },
+      () => {
+        toast.error("Không lấy được vị trí. Hãy cấp quyền định vị hoặc thử lại.");
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    );
+  };
 
   return (
     <>
       <div className="leaflet-bottom leaflet-right pointer-events-none z-[1000] p-2">
         <div className="pointer-events-auto flex flex-col items-center gap-1.5">
-          {showOceanParkFocus && (
-            <button
-              aria-label="Đưa bản đồ về khu vực Ocean Park"
-              className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-background/95 shadow-md transition-colors hover:bg-secondary"
-              onClick={(event) => {
-                event.stopPropagation();
-                map.fitBounds(OCEAN_PARK_BOUNDS, { padding: [32, 32], maxZoom: 16.5, animate: true });
-              }}
-              title="Focus Ocean Park"
-              type="button"
-            >
-              <LocateFixed className="size-4 text-primary" />
-            </button>
-          )}
+          <button
+            aria-label="Hiển thị vị trí hiện tại của bạn"
+            aria-busy={locating}
+            className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-background/95 shadow-md transition-colors hover:bg-secondary disabled:opacity-60"
+            disabled={locating}
+            onClick={(event) => {
+              event.stopPropagation();
+              locateUser();
+            }}
+            title="Vị trí hiện tại"
+            type="button"
+          >
+            <LocateFixed className={`size-4 text-primary ${locating ? "animate-pulse" : ""}`} />
+          </button>
           <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-background/95 shadow-md">
             <button
               aria-label="Zoom in"
@@ -158,6 +191,46 @@ function MapActions({ showOceanParkFocus }: { showOceanParkFocus: boolean }) {
           </div>
         </div>
       </div>
+      <div className="pointer-events-none absolute bottom-1 left-1/2 z-[1200] -translate-x-1/2">
+        <div className="pointer-events-auto inline-flex max-w-[calc(100vw-5rem)] items-center gap-1.5 whitespace-nowrap rounded-full border border-border/70 bg-background/95 px-3 py-1.5 text-xs font-medium shadow-sm">
+          <span className="text-primary">Ocean Park</span>
+          {radiusM !== undefined && (
+            <span className="text-muted-foreground">
+              · {radiusM >= 1000 ? `${radiusM / 1000} km` : `${radiusM} m`}
+            </span>
+          )}
+          {showOceanParkFocus && (
+            <button
+              aria-label="Đưa bản đồ về khu vực Ocean Park"
+              className="inline-flex size-5 items-center justify-center rounded-full text-primary transition-colors hover:bg-secondary"
+              onClick={(event) => {
+                event.stopPropagation();
+                map.fitBounds(OCEAN_PARK_BOUNDS, {
+                  padding: [32, 32],
+                  maxZoom: 16.5,
+                  animate: true,
+                });
+              }}
+              title="Focus Ocean Park"
+              type="button"
+            >
+              <Crosshair className="size-3.5" />
+            </button>
+          )}
+        </div>
+      </div>
+      {userLocation && (
+        <CircleMarker
+          center={userLocation}
+          radius={8}
+          pathOptions={{
+            color: "#ffffff",
+            fillColor: "#2563eb",
+            fillOpacity: 1,
+            weight: 3,
+          }}
+        />
+      )}
       <AttributionControl prefix={false} position="bottomleft" />
     </>
   );
@@ -206,7 +279,7 @@ export function LeafletMap({
         url="https://tile.openstreetmap.de/{z}/{x}/{y}.png"
       />
       <BoundsReporter onChange={reportBounds} />
-      <MapActions showOceanParkFocus={showOceanParkFocus} />
+      <MapActions radiusM={radiusM} showOceanParkFocus={showOceanParkFocus} />
       {businesses.filter(hasCoordinates).map((business) => (
         <Marker
           alt={`${getCategoryLabel(business)}: ${business.name}`}
