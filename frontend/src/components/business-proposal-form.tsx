@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Link2, Send, Store, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -20,12 +21,17 @@ import type {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Select } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { LocationEditor } from "@/components/location-editor";
 
 type FormValues = {
   name: string;
   categoryId: string;
   areaId: string;
   address: string;
+  lat: number | null;
+  lng: number | null;
   subArea: string;
   phone: string;
   description: string;
@@ -40,6 +46,8 @@ const emptyValues: FormValues = {
   categoryId: "",
   areaId: "",
   address: "",
+  lat: null,
+  lng: null,
   subArea: "",
   phone: "",
   description: "",
@@ -58,6 +66,8 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
       categoryId: "",
       areaId: "",
       address: business.address ?? "",
+      lat: business.lat,
+      lng: business.lng,
       subArea: business.sub_area ?? "",
       phone: business.phone ?? "",
       description: business.description ?? "",
@@ -123,6 +133,10 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!values.categoryId || !values.areaId) {
+      toast.error("Hãy chọn danh mục và khu vực.");
+      return;
+    }
     if (values.links.some((link) => Boolean(link.label.trim()) !== Boolean(link.url.trim()))) {
       toast.error("Mỗi liên kết cần có cả tên hiển thị và URL.");
       return;
@@ -134,6 +148,8 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         category_id: values.categoryId,
         area_id: values.areaId,
         address: values.address.trim() || null,
+        lat: values.lat,
+        lng: values.lng,
         sub_area: values.subArea.trim() || null,
         phone: values.phone.trim() || null,
         description: values.description.trim() || null,
@@ -157,84 +173,113 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
   return (
     <form className="space-y-5" onSubmit={submit}>
       <Card>
-        <CardContent className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
-          <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
-            Tên quán <span className="text-destructive">*</span>
-            <Input
-              maxLength={200}
-              onChange={(event) => setField("name", event.target.value)}
-              required
-              value={values.name}
-            />
-          </label>
-          <label className="space-y-1.5 text-sm font-medium">
-            Danh mục <span className="text-destructive">*</span>
-            <select
-              className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
-              onChange={(event) => setField("categoryId", event.target.value)}
-              required
-              value={values.categoryId}
-            >
-              <option value="">Chọn danh mục</option>
-              {categories.map((category) => (
-                <option key={category.id} value={category.id}>{category.name}</option>
-              ))}
-            </select>
-          </label>
-          <label className="space-y-1.5 text-sm font-medium">
-            Khu vực <span className="text-destructive">*</span>
-            <select
-              className="h-11 w-full rounded-xl border border-input bg-background px-3 text-sm"
-              onChange={(event) => setField("areaId", event.target.value)}
-              required
-              value={values.areaId}
-            >
-              <option value="">Chọn khu vực</option>
-              {areas.map((area) => <option key={area.id} value={area.id}>{area.name}</option>)}
-            </select>
-          </label>
-          <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
-            Địa chỉ
-            <Input
-              maxLength={2000}
-              onChange={(event) => setField("address", event.target.value)}
-              value={values.address}
-            />
-          </label>
-          <label className="space-y-1.5 text-sm font-medium">
-            Phân khu / tòa
-            <Input
-              maxLength={300}
-              onChange={(event) => setField("subArea", event.target.value)}
-              value={values.subArea}
-            />
-          </label>
-          <label className="space-y-1.5 text-sm font-medium">
-            Số điện thoại
-            <Input
-              maxLength={40}
-              onChange={(event) => setField("phone", event.target.value)}
-              value={values.phone}
-            />
-          </label>
-          <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
-            Mô tả
-            <textarea
-              className="min-h-24 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
-              maxLength={10000}
-              onChange={(event) => setField("description", event.target.value)}
-              value={values.description}
-            />
-          </label>
+        <CardContent className="space-y-5 p-5 sm:p-6">
+          <div className="flex items-start gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+              <Store className="size-5" />
+            </span>
+            <div>
+              <h2 className="text-lg font-bold">Thông tin quán</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Cung cấp thông tin cơ bản để mọi người dễ tìm thấy quán.
+              </p>
+            </div>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
+              Tên quán <span className="text-destructive">*</span>
+              <Input
+                maxLength={200}
+                onChange={(event) => setField("name", event.target.value)}
+                required
+                value={values.name}
+              />
+            </label>
+            <label className="space-y-1.5 text-sm font-medium">
+              Danh mục <span className="text-destructive">*</span>
+              <Select
+                onValueChange={(value) => setField("categoryId", value)}
+                options={[
+                  { value: "", label: "Chọn danh mục" },
+                  ...categories.map((category) => ({ value: category.id, label: category.name })),
+                ]}
+                required
+                value={values.categoryId}
+              />
+            </label>
+            <label className="space-y-1.5 text-sm font-medium">
+              Khu vực <span className="text-destructive">*</span>
+              <Select
+                onValueChange={(value) => setField("areaId", value)}
+                options={[
+                  { value: "", label: "Chọn khu vực" },
+                  ...areas.map((area) => ({ value: area.id, label: area.name })),
+                ]}
+                required
+                value={values.areaId}
+              />
+            </label>
+            <label className="space-y-1.5 text-sm font-medium">
+              Phân khu / tòa
+              <Input
+                maxLength={300}
+                onChange={(event) => setField("subArea", event.target.value)}
+                value={values.subArea}
+              />
+            </label>
+            <label className="space-y-1.5 text-sm font-medium">
+              Số điện thoại
+              <Input
+                maxLength={40}
+                onChange={(event) => setField("phone", event.target.value)}
+                type="tel"
+                value={values.phone}
+              />
+            </label>
+            <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
+              Mô tả
+              <Textarea
+                maxLength={10000}
+                onChange={(event) => setField("description", event.target.value)}
+                value={values.description}
+              />
+            </label>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="space-y-4 p-5 sm:p-6">
+          <div>
+            <h2 className="text-lg font-bold">Địa chỉ & vị trí</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Có thể bỏ qua nếu chưa rõ vị trí; bạn cũng có thể ghim sau khi tìm được quán.
+            </p>
+          </div>
+          <LocationEditor
+            address={values.address}
+            lat={values.lat}
+            lng={values.lng}
+            onAddressChange={(address) => setField("address", address)}
+            onChange={(lat, lng) => {
+              setField("lat", lat);
+              setField("lng", lng);
+            }}
+          />
         </CardContent>
       </Card>
 
       <Card>
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-bold">Liên kết mạng xã hội & bài review</h2>
-              <p className="text-sm text-muted-foreground">Có thể thêm nhiều liên kết.</p>
+            <div className="flex items-start gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                <Link2 className="size-5" />
+              </span>
+              <div>
+                <h2 className="text-lg font-bold">Mạng xã hội & bài review</h2>
+                <p className="text-sm text-muted-foreground">Có thể thêm nhiều liên kết.</p>
+              </div>
             </div>
             <Button
               onClick={() =>
@@ -251,15 +296,18 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
           </div>
           {values.links.map((link, index) => (
             <div className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[140px_1fr_1.5fr_auto]" key={`${index}-${link.kind}`}>
-              <select
+              <Select
                 aria-label="Loại liên kết"
-                className="h-10 rounded-xl border border-input bg-background px-2 text-sm"
-                onChange={(event) => updateLink(index, { kind: event.target.value as BusinessLinkInput["kind"] })}
+                className="h-10"
+                onValueChange={(value) =>
+                  updateLink(index, { kind: value === "review" ? "review" : "social" })
+                }
+                options={[
+                  { value: "social", label: "Mạng xã hội" },
+                  { value: "review", label: "Bài review" },
+                ]}
                 value={link.kind}
-              >
-                <option value="social">Mạng xã hội</option>
-                <option value="review">Bài review</option>
-              </select>
+              />
               <Input
                 aria-label="Tên liên kết"
                 maxLength={120}
@@ -289,6 +337,17 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
 
       <Card>
         <CardContent className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
+          <div className="flex items-start gap-3 sm:col-span-2">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+              <UserRound className="size-5" />
+            </span>
+            <div>
+              <h2 className="text-lg font-bold">Thông tin người gửi</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Không bắt buộc. Admin có thể liên hệ nếu cần xác minh thông tin.
+              </p>
+            </div>
+          </div>
           <label className="space-y-1.5 text-sm font-medium">
             Tên của bạn (không bắt buộc)
             <Input maxLength={160} onChange={(event) => setField("submitterName", event.target.value)} value={values.submitterName} />
@@ -299,8 +358,8 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
           </label>
           <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
             Ghi chú cho admin
-            <textarea
-              className="min-h-20 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm"
+            <Textarea
+              className="min-h-20"
               maxLength={3000}
               onChange={(event) => setField("note", event.target.value)}
               value={values.note}
@@ -311,6 +370,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
 
       <div className="flex flex-wrap items-center gap-3">
         <Button disabled={loading || submitting || !categories.length || !areas.length} type="submit">
+          <Send className="size-4" />
           {submitting ? "Đang gửi..." : "Gửi admin phê duyệt"}
         </Button>
         <p className="text-xs text-muted-foreground">

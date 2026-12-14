@@ -56,12 +56,13 @@ that have not opened yet today and those without configured hours. Responses
 also include `opening_status` (`open`, `not_yet_open`, `closed`, or `unknown`);
 detail endpoints can still describe a closed business.
 
-Address search is proxied through `/api/v1/geocoding/search`. It caches results
-in process for 24 hours and serializes uncached Nominatim calls to at most one
-per second. Keep the API at one worker per deployment unless the rate limiter
-and cache are moved to shared storage. Set `NOMINATIM_USER_AGENT` to identify
-the deployed service and provide a contact email or website, and retain
-OpenStreetMap attribution in the UI.
+Address search is publicly available through `/api/v1/geocoding/search` for
+proposal forms and location editors. It caches results in process for 24 hours
+and serializes uncached Nominatim calls to at most one per second. Keep the API
+at one worker per deployment unless the rate limiter and cache are moved to
+shared storage. Set `NOMINATIM_USER_AGENT` to identify the deployed service and
+provide a contact email or website, and retain OpenStreetMap attribution in the
+UI.
 
 ## Seed import
 

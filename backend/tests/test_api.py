@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app.main import app
+from app.routers import management
 from app.schemas.management import BusinessCreateIn
 from app.schemas.public import BusinessOut
 
@@ -22,6 +23,39 @@ def test_health_and_openapi_are_available():
 def test_radius_search_requires_latitude_and_longitude_together():
     response = client.get("/api/v1/businesses", params={"lat": 20.99})
     assert response.status_code == 422
+
+
+def test_geocoding_search_is_available_without_authentication(monkeypatch):
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return [{"display_name": "Ocean Park", "lat": "20.9955", "lon": "105.9455"}]
+
+    class FakeAsyncClient:
+        def __init__(self, **_kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *_args):
+            return None
+
+        async def get(self, *_args, **_kwargs):
+            return FakeResponse()
+
+    monkeypatch.setattr(management.httpx, "AsyncClient", FakeAsyncClient)
+    monkeypatch.setattr(management, "_geocode_cache", {})
+    monkeypatch.setattr(management, "_last_nominatim_request", 0.0)
+
+    response = client.get("/api/v1/geocoding/search", params={"q": "Ocean Park"})
+
+    assert response.status_code == 200
+    assert response.json()["results"] == [
+        {"display_name": "Ocean Park", "lat": 20.9955, "lng": 105.9455}
+    ]
 
 
 def test_business_schema_keeps_absent_coordinates_null():

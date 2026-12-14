@@ -129,11 +129,11 @@ export function getOwnerMenu(token: string, businessId: string) {
   });
 }
 
-export function searchAddresses(token: string, query: string) {
+export function searchAddresses(query: string, options: { signal?: AbortSignal } = {}) {
   const params = new URLSearchParams({ q: query });
   return callApi<{ results: AddressResult[]; attribution: string }>(
     `/geocoding/search?${params.toString()}`,
-    { headers: { Authorization: `Bearer ${token}` } },
+    { signal: options.signal },
   );
 }
 

@@ -1,14 +1,14 @@
 "use client";
 
 import L from "leaflet";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 
 const pin = L.divIcon({
   className: "quanh-day-map-icon",
-  html: '<span class="quanh-day-map-pin" aria-hidden="true">●</span>',
-  iconSize: [30, 30],
-  iconAnchor: [15, 15],
+  html: '<span class="quanh-day-map-pin" aria-hidden="true"></span>',
+  iconSize: [32, 40],
+  iconAnchor: [16, 40],
 });
 
 function MapClick({ onChange }: { onChange: (lat: number, lng: number) => void }) {
@@ -20,34 +20,56 @@ function MapClick({ onChange }: { onChange: (lat: number, lng: number) => void }
   return null;
 }
 
-function Recenter({ center }: { center: [number, number] }) {
+function Recenter({ center, focusKey }: { center: [number, number]; focusKey: number }) {
   const map = useMap();
+  const latestCenter = useRef(center);
+
   useEffect(() => {
-    map.setView(center, map.getZoom(), { animate: false });
-  }, [center, map]);
+    latestCenter.current = center;
+  }, [center]);
+  useEffect(() => {
+    map.setView(latestCenter.current, map.getZoom(), { animate: false });
+  }, [focusKey, map]);
   return null;
 }
 
 export function LocationPickerMap({
   lat,
   lng,
+  focusKey,
   onChange,
 }: {
   lat: number | null;
   lng: number | null;
+  focusKey: number;
   onChange: (lat: number, lng: number) => void;
 }) {
   const center: [number, number] =
-    lat !== null && lng !== null ? [lat, lng] : [20.9944, 105.9482];
+    lat !== null && lng !== null ? [lat, lng] : [20.9955, 105.9455];
+  const markerRef = useRef<L.Marker>(null);
+
   return (
     <MapContainer center={center} className="h-72 w-full rounded-xl" scrollWheelZoom zoom={16}>
-      <Recenter center={center} />
+      <Recenter center={center} focusKey={focusKey} />
       <MapClick onChange={onChange} />
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://tile.openstreetmap.de/{z}/{x}/{y}.png"
       />
-      {lat !== null && lng !== null && <Marker icon={pin} position={[lat, lng]} />}
+      {lat !== null && lng !== null && (
+        <Marker
+          draggable
+          eventHandlers={{
+            dragend() {
+              const position = markerRef.current?.getLatLng();
+              if (position) onChange(position.lat, position.lng);
+            },
+          }}
+          icon={pin}
+          position={[lat, lng]}
+          ref={markerRef}
+        />
+      )}
     </MapContainer>
   );
 }

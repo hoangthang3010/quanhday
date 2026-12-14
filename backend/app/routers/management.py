@@ -648,7 +648,6 @@ async def update_area(
 @geocoding_router.get("/search")
 async def search_address(
     q: str = Query(min_length=3, max_length=240),
-    _: User = Depends(get_current_user),
 ):
     global _last_nominatim_request
     normalized_query = " ".join(q.split())
