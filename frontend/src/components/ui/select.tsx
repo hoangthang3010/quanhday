@@ -21,6 +21,7 @@ type SelectProps = {
   disabled?: boolean;
   className?: string;
   containerClassName?: string;
+  keepOpenOnMapInteraction?: boolean;
 };
 
 function normalizeSearch(value: string) {
@@ -41,6 +42,7 @@ export function Select({
   disabled = false,
   className,
   containerClassName,
+  keepOpenOnMapInteraction = false,
 }: SelectProps) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -61,13 +63,17 @@ export function Select({
     if (!open) return;
     searchRef.current?.focus();
     const handlePointerDown = (event: PointerEvent) => {
-      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) {
-        setOpen(false);
-      }
+      if (!(event.target instanceof Node) || rootRef.current?.contains(event.target)) return;
+      if (
+        keepOpenOnMapInteraction &&
+        event.target instanceof Element &&
+        event.target.closest(".leaflet-container")
+      ) return;
+      setOpen(false);
     };
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [open]);
+  }, [keepOpenOnMapInteraction, open]);
 
   const openMenu = () => {
     if (disabled) return;

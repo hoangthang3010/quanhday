@@ -10,6 +10,7 @@ import {
   Marker,
   Popup,
   TileLayer,
+  ZoomControl,
   useMap,
   useMapEvents,
 } from "react-leaflet";
@@ -117,15 +118,15 @@ function MapActions({ showOceanParkFocus }: { showOceanParkFocus: boolean }) {
     <div className="leaflet-top leaflet-right pointer-events-none z-[1000] p-3">
       <button
         aria-label="Đưa bản đồ về khu vực Ocean Park"
-        className="pointer-events-auto inline-flex h-10 items-center gap-2 rounded-xl border border-border bg-background/95 px-3 text-sm font-semibold shadow-md transition-colors hover:bg-secondary"
+        className="pointer-events-auto inline-flex size-9 items-center justify-center rounded-xl border border-border bg-background/95 shadow-md transition-colors hover:bg-secondary"
         onClick={(event) => {
           event.stopPropagation();
           map.fitBounds(OCEAN_PARK_BOUNDS, { padding: [32, 32], maxZoom: 16.5, animate: true });
         }}
+        title="Focus Ocean Park"
         type="button"
       >
         <LocateFixed className="size-4 text-primary" />
-        Focus Ocean Park
       </button>
     </div>
   );
@@ -152,9 +153,11 @@ export function LeafletMap({
       className="h-full min-h-[420px] w-full rounded-2xl"
       maxZoom={22}
       scrollWheelZoom
+      zoomControl={false}
       zoom={16}
     >
       <MapRecenter center={center} />
+      <ZoomControl position="bottomleft" />
       {radiusM !== undefined && radiusM > 0 && (
         <Circle
           center={center}

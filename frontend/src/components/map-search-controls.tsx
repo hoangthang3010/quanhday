@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import type { BusinessFilters, Category } from "@/lib/types";
@@ -19,28 +18,34 @@ export function MapSearchControls({
   onChange,
 }: Props) {
   return (
-    <div aria-label="Bộ lọc bản đồ" className="flex flex-wrap items-center justify-end gap-1.5" role="group">
-      <Button
-        aria-pressed={filters.open_now ?? false}
-        aria-label="Chỉ hiện quán đang mở"
-        className={`${fieldClassName} px-2.5`}
-        onClick={() => onChange("open_now", filters.open_now ? undefined : true)}
-        type="button"
-        variant={filters.open_now ? "secondary" : "outline"}
+    <div aria-label="Bộ lọc bản đồ" className="flex flex-wrap items-center justify-center gap-1" role="group">
+      <label
+        className={`${fieldClassName} flex cursor-pointer items-center gap-1.5 px-2`}
+        title="Chỉ hiện quán đang mở"
       >
-        {filters.open_now ? "Đang mở" : "Mở cửa"}
-      </Button>
+        <input
+          aria-label="Chỉ hiện quán đang mở"
+          checked={filters.open_now ?? false}
+          className="size-3.5 accent-primary"
+          onChange={(event) => onChange("open_now", event.target.checked ? true : undefined)}
+          type="checkbox"
+        />
+        <span className="whitespace-nowrap text-xs font-medium">
+          {filters.open_now ? "Đang mở" : "Mở cửa"}
+        </span>
+      </label>
 
       <div
         aria-label="Danh mục trên bản đồ"
-        className={`${fieldClassName} flex items-center gap-1 px-1.5`}
+        className={`${fieldClassName} flex items-center gap-0.5 px-1`}
         role="group"
       >
         <span className="text-[11px] font-medium text-muted-foreground">Loại</span>
         <Select
           aria-label="Danh mục trên bản đồ"
-          className="h-8 w-[5.5rem] border-0 bg-transparent px-1 text-xs shadow-none"
-          containerClassName="w-[5.5rem]"
+          className="h-7 w-16 border-0 bg-transparent px-1 text-xs shadow-none"
+          containerClassName="w-16"
+          keepOpenOnMapInteraction
           onValueChange={(value) => onChange("category", value || undefined)}
           options={[
             { value: "", label: "Tất cả" },
@@ -52,9 +57,9 @@ export function MapSearchControls({
 
       <Input
         aria-label="Tòa nhà hoặc phân khu trên bản đồ"
-        className={`${fieldClassName} w-28 px-2.5 text-xs`}
+        className={`${fieldClassName} w-20 px-2 text-xs`}
         onChange={(event) => onChange("sub_area", event.target.value || undefined)}
-        placeholder="Tòa / khu"
+        placeholder="Tòa/khu"
         value={filters.sub_area ?? ""}
       />
     </div>
