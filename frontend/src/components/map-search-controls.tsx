@@ -16,6 +16,8 @@ type Props = {
   onClearMyLocation: () => void;
 };
 
+const fieldClassName = "h-10 rounded-xl border border-border bg-background/95 shadow-md";
+
 export function MapSearchControls({
   filters,
   categories,
@@ -25,30 +27,39 @@ export function MapSearchControls({
   onClearMyLocation,
 }: Props) {
   return (
-    <div className="w-80 max-w-[calc(100vw-2rem)] space-y-3 rounded-2xl border border-border bg-background/95 p-3 shadow-xl backdrop-blur">
-      <div className="flex gap-2">
-        <Button className="min-w-0 flex-1" onClick={onUseMyLocation} type="button" variant="secondary">
-          <LocateFixed className="size-4" />
-          {filters.lat !== undefined ? "Cập nhật vị trí" : "Gần tôi"}
-        </Button>
-        {filters.lat !== undefined && (
-          <Button
-            aria-label="Bỏ vị trí gần tôi"
-            onClick={onClearMyLocation}
-            size="icon"
-            type="button"
-            variant="ghost"
-          >
-            <X className="size-4" />
-          </Button>
-        )}
-      </div>
+    <div aria-label="Bộ lọc bản đồ" className="flex flex-wrap items-center gap-2" role="group">
+      <Button
+        className={`${fieldClassName} px-3`}
+        onClick={onUseMyLocation}
+        type="button"
+        variant={filters.lat !== undefined ? "secondary" : "outline"}
+      >
+        <LocateFixed className="size-4" />
+        {filters.lat !== undefined ? "Gần bạn" : "Gần tôi"}
+      </Button>
 
-      <label className="block space-y-1.5 text-xs font-medium text-muted-foreground">
-        Bán kính tìm kiếm
+      {filters.lat !== undefined && (
+        <Button
+          aria-label="Bỏ vị trí gần tôi"
+          className={`${fieldClassName} px-2`}
+          onClick={onClearMyLocation}
+          type="button"
+          variant="outline"
+        >
+          <X className="size-4" />
+        </Button>
+      )}
+
+      <div
+        aria-label="Bán kính tìm kiếm trên bản đồ"
+        className={`${fieldClassName} flex items-center gap-1 px-2`}
+        role="group"
+      >
+        <span className="whitespace-nowrap text-xs font-medium text-muted-foreground">Bán kính</span>
         <Select
           aria-label="Bán kính tìm kiếm trên bản đồ"
-          className="h-10"
+          className="h-9 w-[4.5rem] border-0 bg-transparent px-1 text-xs shadow-none"
+          containerClassName="w-[4.5rem]"
           disabled={filters.lat === undefined}
           onValueChange={(value) => onChange("radius_m", Number(value))}
           options={[
@@ -58,23 +69,28 @@ export function MapSearchControls({
           ]}
           value={String(filters.radius_m ?? 500)}
         />
-      </label>
+      </div>
 
-      <label className="flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 text-sm">
-        <input
-          checked={filters.open_now ?? false}
-          className="size-4 accent-primary"
-          onChange={(event) => onChange("open_now", event.target.checked ? true : undefined)}
-          type="checkbox"
-        />
+      <Button
+        aria-pressed={filters.open_now ?? false}
+        className={`${fieldClassName} px-3`}
+        onClick={() => onChange("open_now", filters.open_now ? undefined : true)}
+        type="button"
+        variant={filters.open_now ? "secondary" : "outline"}
+      >
         Đang mở cửa
-      </label>
+      </Button>
 
-      <label className="block space-y-1.5 text-xs font-medium text-muted-foreground">
-        Danh mục
+      <div
+        aria-label="Danh mục trên bản đồ"
+        className={`${fieldClassName} flex items-center gap-1 px-2`}
+        role="group"
+      >
+        <span className="text-xs font-medium text-muted-foreground">Nhóm</span>
         <Select
           aria-label="Danh mục trên bản đồ"
-          className="h-10"
+          className="h-9 w-[8rem] border-0 bg-transparent px-1 text-xs shadow-none"
+          containerClassName="w-[8rem]"
           onValueChange={(value) => onChange("category", value || undefined)}
           options={[
             { value: "", label: "Tất cả ăn uống" },
@@ -82,13 +98,18 @@ export function MapSearchControls({
           ]}
           value={filters.category ?? ""}
         />
-      </label>
+      </div>
 
-      <label className="block space-y-1.5 text-xs font-medium text-muted-foreground">
-        Khu vực
+      <div
+        aria-label="Khu vực trên bản đồ"
+        className={`${fieldClassName} flex items-center gap-1 px-2`}
+        role="group"
+      >
+        <span className="text-xs font-medium text-muted-foreground">Khu vực</span>
         <Select
           aria-label="Khu vực trên bản đồ"
-          className="h-10"
+          className="h-9 w-[6.5rem] border-0 bg-transparent px-1 text-xs shadow-none"
+          containerClassName="w-[6.5rem]"
           onValueChange={(value) => onChange("area", value || undefined)}
           options={[
             { value: "", label: "Ocean Park" },
@@ -96,33 +117,35 @@ export function MapSearchControls({
           ]}
           value={filters.area ?? ""}
         />
-      </label>
+      </div>
 
       <Input
         aria-label="Tòa nhà hoặc phân khu trên bản đồ"
+        className={`${fieldClassName} w-36 px-3 text-xs`}
         onChange={(event) => onChange("sub_area", event.target.value || undefined)}
         placeholder="Tòa / phân khu"
         value={filters.sub_area ?? ""}
       />
 
-      <div className="flex gap-2">
-        <Input
-          aria-label="Giá thấp nhất trên bản đồ"
-          min={0}
-          onChange={(event) => onChange("min_price", event.target.value ? Number(event.target.value) : undefined)}
-          placeholder="Giá từ"
-          type="number"
-          value={filters.min_price ?? ""}
-        />
-        <Input
-          aria-label="Giá cao nhất trên bản đồ"
-          min={0}
-          onChange={(event) => onChange("max_price", event.target.value ? Number(event.target.value) : undefined)}
-          placeholder="Giá đến"
-          type="number"
-          value={filters.max_price ?? ""}
-        />
-      </div>
+      <Input
+        aria-label="Giá thấp nhất trên bản đồ"
+        className={`${fieldClassName} w-24 px-3 text-xs`}
+        min={0}
+        onChange={(event) => onChange("min_price", event.target.value ? Number(event.target.value) : undefined)}
+        placeholder="Giá từ"
+        type="number"
+        value={filters.min_price ?? ""}
+      />
+
+      <Input
+        aria-label="Giá cao nhất trên bản đồ"
+        className={`${fieldClassName} w-24 px-3 text-xs`}
+        min={0}
+        onChange={(event) => onChange("max_price", event.target.value ? Number(event.target.value) : undefined)}
+        placeholder="Giá đến"
+        type="number"
+        value={filters.max_price ?? ""}
+      />
     </div>
   );
 }
