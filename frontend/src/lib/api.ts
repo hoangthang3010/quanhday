@@ -9,6 +9,7 @@ import type {
   Category,
   ManagedBusinessPage,
   MenuItem,
+  MenuOcrResult,
   TokenPair,
 } from "./types";
 
@@ -204,6 +205,15 @@ export function submitBusinessEditSuggestion(
       body: JSON.stringify(payload),
     },
   );
+}
+
+export function recognizeMenuImage(image: File) {
+  const formData = new FormData();
+  formData.append("image", image);
+  return callApi<MenuOcrResult>("/menu-ocr", {
+    method: "POST",
+    body: formData,
+  });
 }
 
 export function getApiOrigin() {

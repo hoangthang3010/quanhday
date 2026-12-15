@@ -48,6 +48,15 @@ Businesses may have multiple external links, each categorized as `social` or
 Admins can also review listings, update locations, manage user access, and
 create or edit categories and areas.
 
+New business suggestions can include menu items and per-item categories. The
+public `POST /api/v1/menu-ocr` endpoint accepts JPEG, PNG, or WebP images up to
+8 MB, runs Vietnamese/English Tesseract OCR, and returns a draft of detected
+business details and menu items. Images are processed in memory and are not
+stored. Review OCR output before submitting it with the business suggestion.
+The API container installs Tesseract and its Vietnamese/English language data.
+For local development outside Docker, install the Tesseract binary and both
+language packs as well; the Python dependency is only its wrapper.
+
 Public business responses include `service_modes` and `is_open_now`; the latter
 is derived from the configured hours in the `Asia/Ho_Chi_Minh` time zone and is
 `null` when hours are unavailable.

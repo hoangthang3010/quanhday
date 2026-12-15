@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Link2, Send, Store, UserRound } from "lucide-react";
+import { Link2, Plus, ScanText, Send, Store, Trash2, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
 import {
   getAreas,
   getCategories,
+  recognizeMenuImage,
   submitBusinessEditSuggestion,
   submitBusinessSuggestion,
 } from "@/lib/api";
@@ -17,6 +18,7 @@ import type {
   BusinessLinkInput,
   BusinessProposalInput,
   Category,
+  MenuItemProposalInput,
 } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -36,6 +38,7 @@ type FormValues = {
   phone: string;
   description: string;
   links: BusinessLinkInput[];
+  menu: MenuItemProposalInput[];
   submitterName: string;
   submitterContact: string;
   note: string;
@@ -52,6 +55,7 @@ const emptyValues: FormValues = {
   phone: "",
   description: "",
   links: [],
+  menu: [],
   submitterName: "",
   submitterContact: "",
   note: "",
@@ -77,6 +81,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         url,
         sort_order,
       })),
+      menu: [],
       submitterName: "",
       submitterContact: "",
       note: "",
@@ -86,6 +91,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
   const [areas, setAreas] = useState<Area[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [recognizing, setRecognizing] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -131,6 +137,55 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
     }));
   };
 
+  const recognizeMenu = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const image = event.target.files?.[0];
+    event.target.value = "";
+    if (!image) return;
+    if (image.size > 8 * 1024 * 1024) {
+      toast.error("Ảnh menu không được vượt quá 8 MB.");
+      return;
+    }
+
+    setRecognizing(true);
+    try {
+      const result = await recognizeMenuImage(image);
+      setValues((current) => {
+        const existingNames = new Set(current.menu.map((item) => item.name.trim().toLocaleLowerCase()));
+        const extractedMenu = result.menu.filter((item) => {
+          const key = item.name.trim().toLocaleLowerCase();
+          if (!key || existingNames.has(key)) return false;
+          existingNames.add(key);
+          return true;
+        });
+        return {
+          ...current,
+          name: current.name.trim() ? current.name : result.name ?? current.name,
+          address: current.address.trim() ? current.address : result.address ?? current.address,
+          phone: current.phone.trim() ? current.phone : result.phone ?? current.phone,
+          menu: [...current.menu, ...extractedMenu],
+        };
+      });
+      toast.success(
+        result.menu.length
+          ? `Đã nhận diện ${result.menu.length} món. Hãy kiểm tra lại thông tin trước khi gửi.`
+          : "Đã nhận diện thông tin trong ảnh. Hãy kiểm tra lại trước khi gửi.",
+      );
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không đọc được ảnh menu.");
+    } finally {
+      setRecognizing(false);
+    }
+  };
+
+  const updateMenuItem = (index: number, patch: Partial<MenuItemProposalInput>) => {
+    setValues((current) => ({
+      ...current,
+      menu: current.menu.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, ...patch } : item,
+      ),
+    }));
+  };
+
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!values.categoryId || !values.areaId) {
@@ -154,6 +209,18 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         phone: values.phone.trim() || null,
         description: values.description.trim() || null,
         links: values.links.filter((link) => link.label.trim() && link.url.trim()),
+        ...(!business && values.menu.some((item) => item.name.trim())
+          ? {
+              menu: values.menu
+                .filter((item) => item.name.trim())
+                .map((item) => ({
+                  ...item,
+                  name: item.name.trim(),
+                  category_name: item.category_name?.trim() || null,
+                  description: item.description?.trim() || null,
+                })),
+            }
+          : {}),
         submitter_name: values.submitterName.trim() || undefined,
         submitter_contact: values.submitterContact.trim() || undefined,
         note: values.note.trim() || undefined,
@@ -172,6 +239,39 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
 
   return (
     <form className="space-y-5" onSubmit={submit}>
+      {!business && (
+        <Card>
+          <CardContent className="space-y-3 p-5 sm:p-6">
+            <div className="flex items-start gap-3">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                <ScanText className="size-5" />
+              </span>
+              <div>
+                <h2 className="text-lg font-bold">Nhận diện từ ảnh menu</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Tải ảnh menu lên để điền thử tên quán, địa chỉ, số điện thoại và món ăn. Bạn có thể
+                  chỉnh sửa mọi thông tin trước khi gửi.
+                </p>
+              </div>
+            </div>
+            <Input
+              accept="image/jpeg,image/png,image/webp"
+              disabled={recognizing}
+              onChange={recognizeMenu}
+              type="file"
+            />
+            <p className="text-xs text-muted-foreground">
+              Ảnh chỉ được xử lý để nhận diện, không lưu lại. Hỗ trợ JPEG, PNG, WebP tối đa 8 MB
+              và 12 megapixel.
+            </p>
+            {recognizing && (
+              <p aria-live="polite" className="text-sm font-medium text-primary">
+                Đang đọc ảnh menu...
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
       <Card>
         <CardContent className="space-y-5 p-5 sm:p-6">
           <div className="flex items-start gap-3">
@@ -247,6 +347,84 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
           </div>
         </CardContent>
       </Card>
+
+      {!business && (
+        <Card>
+          <CardContent className="space-y-4 p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-bold">Menu & danh mục món</h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Kiểm tra món và giá OCR nhận diện được; thông tin này sẽ chờ admin duyệt cùng đề xuất.
+                </p>
+              </div>
+              <Button
+                onClick={() =>
+                  setField("menu", [...values.menu, { name: "", category_name: null, price: null }])
+                }
+                type="button"
+                variant="outline"
+              >
+                <Plus className="size-4" />
+                Thêm món
+              </Button>
+            </div>
+            {values.menu.length ? (
+              <div className="space-y-2">
+                {values.menu.map((item, index) => (
+                  <div
+                    className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[1.4fr_0.7fr_1fr_auto]"
+                    key={`${index}-${item.name}`}
+                  >
+                    <Input
+                      aria-label={`Tên món ${index + 1}`}
+                      maxLength={200}
+                      onChange={(event) => updateMenuItem(index, { name: event.target.value })}
+                      placeholder="Tên món"
+                      value={item.name}
+                    />
+                    <Input
+                      aria-label={`Giá món ${index + 1}`}
+                      min={0}
+                      onChange={(event) =>
+                        updateMenuItem(index, {
+                          price: event.target.value ? Number(event.target.value) : null,
+                        })
+                      }
+                      placeholder="Giá (đ)"
+                      type="number"
+                      value={item.price ?? ""}
+                    />
+                    <Input
+                      aria-label={`Danh mục món ${index + 1}`}
+                      maxLength={120}
+                      onChange={(event) =>
+                        updateMenuItem(index, { category_name: event.target.value || null })
+                      }
+                      placeholder="Danh mục (ví dụ: Đồ uống)"
+                      value={item.category_name ?? ""}
+                    />
+                    <Button
+                      aria-label={`Xóa món ${index + 1}`}
+                      onClick={() =>
+                        setField("menu", values.menu.filter((_, itemIndex) => itemIndex !== index))
+                      }
+                      type="button"
+                      variant="ghost"
+                    >
+                      <Trash2 className="size-4" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">
+                Chưa có món nào. Tải ảnh menu hoặc thêm món thủ công.
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardContent className="space-y-4 p-5 sm:p-6">
@@ -369,7 +547,10 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
       </Card>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Button disabled={loading || submitting || !categories.length || !areas.length} type="submit">
+        <Button
+          disabled={loading || submitting || recognizing || !categories.length || !areas.length}
+          type="submit"
+        >
           <Send className="size-4" />
           {submitting ? "Đang gửi..." : "Gửi admin phê duyệt"}
         </Button>

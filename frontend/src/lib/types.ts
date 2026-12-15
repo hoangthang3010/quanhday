@@ -29,6 +29,7 @@ export type BusinessHour = {
 export type MenuItem = {
   id: string;
   name: string;
+  category_name: string | null;
   description: string | null;
   price: number | null;
   image_url: string | null;
@@ -136,6 +137,7 @@ export type ManagedBusinessPage = {
 
 export type MenuItemInput = {
   name: string;
+  category_name?: string | null;
   description?: string | null;
   price?: number | null;
   image_url?: string | null;
@@ -163,6 +165,20 @@ export type BusinessInput = {
   menu?: MenuItemInput[];
 };
 
+export type MenuItemProposalInput = {
+  name: string;
+  category_name?: string | null;
+  description?: string | null;
+  price?: number | null;
+};
+
+export type MenuOcrResult = {
+  name: string | null;
+  address: string | null;
+  phone: string | null;
+  menu: MenuItemProposalInput[];
+};
+
 export type BusinessProposalInput = {
   name?: string;
   category_id?: string;
@@ -176,6 +192,7 @@ export type BusinessProposalInput = {
   lat?: number | null;
   lng?: number | null;
   links?: BusinessLinkInput[];
+  menu?: MenuItemProposalInput[];
   submitter_name?: string;
   submitter_contact?: string;
   note?: string;

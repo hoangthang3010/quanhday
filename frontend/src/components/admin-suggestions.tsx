@@ -21,6 +21,7 @@ const fieldLabels: Record<string, string> = {
   phone: "Số điện thoại",
   price_level: "Mức giá",
   service_modes: "Hình thức phục vụ",
+  menu: "Menu món ăn",
   lat: "Vĩ độ",
   lng: "Kinh độ",
 };
@@ -30,6 +31,10 @@ function textValue(value: unknown) {
   if (Array.isArray(value)) return value.join(", ");
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 export function AdminSuggestions() {
@@ -130,7 +135,7 @@ export function AdminSuggestions() {
             </div>
             <dl className="grid gap-x-5 gap-y-3 rounded-xl bg-muted/40 p-4 sm:grid-cols-2">
               {Object.entries(item.payload).map(([key, value]) => (
-                <div className={key === "description" || key === "links" ? "sm:col-span-2" : ""} key={key}>
+                <div className={key === "description" || key === "links" || key === "menu" ? "sm:col-span-2" : ""} key={key}>
                   <dt className="text-xs font-semibold text-muted-foreground">
                     {fieldLabels[key] ?? key}
                   </dt>
@@ -150,6 +155,24 @@ export function AdminSuggestions() {
                           >
                             {String(raw.label)} · {String(raw.kind)} — {String(raw.url)}
                           </a>
+                        );
+                      })}
+                    </dd>
+                  ) : key === "menu" && Array.isArray(value) ? (
+                    <dd className="mt-1 space-y-1">
+                      {value.map((raw, index) => {
+                        if (!isRecord(raw)) {
+                          return <p className="text-sm" key={index}>{textValue(raw)}</p>;
+                        }
+                        const price = typeof raw.price === "number"
+                          ? `${new Intl.NumberFormat("vi-VN").format(raw.price)} đ`
+                          : "";
+                        return (
+                          <p className="text-sm" key={index}>
+                            <span className="font-semibold">{textValue(raw.name)}</span>
+                            {raw.category_name ? ` · ${textValue(raw.category_name)}` : ""}
+                            {price ? ` · ${price}` : ""}
+                          </p>
                         );
                       })}
                     </dd>

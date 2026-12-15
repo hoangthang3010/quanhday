@@ -56,12 +56,14 @@ function parseMenu(value: string): MenuItemInput[] {
     .filter(Boolean)
     .map((line, index) => {
       const [name = "", priceText = "", ...descriptionParts] = line.split("|").map((part) => part.trim());
+      const categoryName = descriptionParts.length > 1 ? descriptionParts.pop() : "";
       const price = priceText ? Number(priceText.replace(/[^\d]/g, "")) : null;
       if (!name || (priceText && !Number.isFinite(price))) {
-        throw new Error(`Dòng menu ${index + 1} chưa đúng. Dùng: Tên món | giá | mô tả`);
+        throw new Error(`Dòng menu ${index + 1} chưa đúng. Dùng: Tên món | giá | mô tả | danh mục`);
       }
       return {
         name,
+        category_name: categoryName || null,
         price,
         description: descriptionParts.join(" | ") || null,
         sort_order: index,
@@ -160,7 +162,7 @@ export function OwnerDashboard() {
       const menu = await api<MenuItemInput[]>(`/owner/businesses/${business.id}/menu`);
       setMenuText(
         menu
-          .map((item) => [item.name, item.price ?? "", item.description ?? ""].join(" | "))
+          .map((item) => [item.name, item.price ?? "", item.description ?? "", item.category_name ?? ""].join(" | "))
           .join("\n"),
       );
     } catch (error) {
@@ -541,11 +543,11 @@ export function OwnerDashboard() {
                 </section>
 
                 <label className="block space-y-1.5 text-sm font-medium">
-                  Menu (mỗi dòng: Tên món | giá | mô tả)
+                  Menu (mỗi dòng: Tên món | giá | mô tả | danh mục)
                   <Textarea
                     className="min-h-28 font-mono"
                     onChange={(event) => setMenuText(event.target.value)}
-                    placeholder={"Phở bò | 55000 | Tái nạm\nCà phê sữa | 35000"}
+                    placeholder={"Phở bò | 55000 | Tái nạm | Món chính\nCà phê sữa | 35000 | | Đồ uống"}
                     value={menuText}
                   />
                 </label>

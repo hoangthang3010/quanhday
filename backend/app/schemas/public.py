@@ -46,6 +46,29 @@ class ProposalMeta(BaseModel):
     note: Optional[str] = Field(default=None, max_length=3000)
 
 
+class MenuItemProposalIn(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    category_name: Optional[str] = Field(default=None, max_length=120)
+    description: Optional[str] = Field(default=None, max_length=1000)
+    price: Optional[int] = Field(default=None, ge=0)
+
+    @field_validator("name")
+    @classmethod
+    def normalize_menu_name(cls, value: str) -> str:
+        name = value.strip()
+        if not name:
+            raise ValueError("Tên món không được để trống.")
+        return name
+
+    @field_validator("category_name")
+    @classmethod
+    def normalize_menu_category(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return None
+        category_name = value.strip()
+        return category_name or None
+
+
 class BusinessProposalCreateIn(ProposalMeta):
     name: str = Field(min_length=1, max_length=200)
     category_id: uuid.UUID
@@ -59,6 +82,7 @@ class BusinessProposalCreateIn(ProposalMeta):
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
     links: list[BusinessLinkIn] = Field(default_factory=list, max_length=30)
+    menu: list[MenuItemProposalIn] = Field(default_factory=list, max_length=500)
 
     @field_validator("name")
     @classmethod
@@ -99,6 +123,7 @@ class BusinessEditProposalIn(ProposalMeta):
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
     links: Optional[list[BusinessLinkIn]] = Field(default=None, max_length=30)
+    menu: Optional[list[MenuItemProposalIn]] = Field(default=None, max_length=500)
 
     @field_validator("name")
     @classmethod
@@ -179,6 +204,7 @@ class ImageOut(BaseModel):
 class MenuItemOut(BaseModel):
     id: uuid.UUID
     name: str
+    category_name: Optional[str]
     description: Optional[str]
     price: Optional[int]
     image_url: Optional[str]

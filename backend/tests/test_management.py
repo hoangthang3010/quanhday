@@ -28,10 +28,12 @@ def test_business_creation_allows_missing_coordinates_without_zero_defaults():
         name="Quán mẫu",
         category_id=uuid.uuid4(),
         area_id=uuid.uuid4(),
+        menu=[{"name": "Phở bò", "category_name": "Món chính", "price": 55000}],
     )
     assert payload.lat is None
     assert payload.lng is None
     assert payload.hours == []
+    assert payload.menu[0].category_name == "Món chính"
 
 
 def test_public_business_proposals_allow_missing_coordinates_and_validate_links():
@@ -46,10 +48,12 @@ def test_public_business_proposals_allow_missing_coordinates_and_validate_links(
                 "url": "https://example.com/review",
             }
         ],
+        menu=[{"name": "Phở bò", "category_name": "Món chính", "price": 55000}],
     )
     assert payload.lat is None
     assert payload.lng is None
     assert payload.links[0].kind == "review"
+    assert payload.menu[0].price == 55000
 
     with pytest.raises(ValidationError, match="http hoặc https"):
         BusinessLinkIn(kind="social", label="Trang lạ", url="javascript:alert(1)")

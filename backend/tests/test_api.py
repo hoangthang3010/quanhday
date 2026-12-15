@@ -24,6 +24,7 @@ def test_health_and_openapi_are_available():
     assert "/api/v1/admin/suggestions" in schema["paths"]
     assert "delete" in schema["paths"]["/api/v1/admin/businesses/{business_id}"]
     assert "/api/v1/geocoding/suggest" in schema["paths"]
+    assert "/api/v1/menu-ocr" in schema["paths"]
 
 
 def test_radius_search_requires_latitude_and_longitude_together():

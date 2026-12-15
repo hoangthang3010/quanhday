@@ -205,6 +205,7 @@ async def create_business(
     business.menu_items = [
         MenuItem(
             name=item.name.strip(),
+            category_name=item.category_name.strip() if item.category_name else None,
             description=item.description,
             price=item.price,
             image_url=item.image_url,
@@ -327,6 +328,7 @@ async def update_owner_menu(
     business.menu_items.extend(
         MenuItem(
             name=item.name.strip(),
+            category_name=item.category_name.strip() if item.category_name else None,
             description=item.description,
             price=item.price,
             image_url=item.image_url,
@@ -395,7 +397,8 @@ async def review_suggestion(
     suggestion = await session.scalar(
         select(BusinessSuggestion)
         .options(
-            selectinload(BusinessSuggestion.business).selectinload(Business.links)
+            selectinload(BusinessSuggestion.business).selectinload(Business.links),
+            selectinload(BusinessSuggestion.business).selectinload(Business.menu_items),
         )
         .where(BusinessSuggestion.id == suggestion_id)
         .with_for_update()
@@ -429,6 +432,16 @@ async def review_suggestion(
                 location=location_point(data.get("lat"), data.get("lng")),
             )
             business.links = _links_from_payload(data.get("links") or [])
+            business.menu_items = [
+                MenuItem(
+                    name=item["name"].strip(),
+                    category_name=(item.get("category_name") or "").strip() or None,
+                    description=item.get("description"),
+                    price=item.get("price"),
+                    sort_order=index,
+                )
+                for index, item in enumerate(data.get("menu") or [])
+            ]
             session.add(business)
             suggestion.business = business
             suggestion.business_id = business.id
@@ -463,6 +476,19 @@ async def review_suggestion(
                 business.location = location_point(data["lat"], data["lng"])
             if "links" in data:
                 business.links = _links_from_payload(data["links"])
+            if "menu" in data:
+                for item in business.menu_items:
+                    item.is_active = False
+                business.menu_items.extend(
+                    MenuItem(
+                        name=item["name"].strip(),
+                        category_name=(item.get("category_name") or "").strip() or None,
+                        description=item.get("description"),
+                        price=item.get("price"),
+                        sort_order=index,
+                    )
+                    for index, item in enumerate(data["menu"] or [])
+                )
         suggestion.status = "approved"
     else:
         suggestion.status = "rejected"

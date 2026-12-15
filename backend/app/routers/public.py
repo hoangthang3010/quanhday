@@ -1,9 +1,12 @@
+import asyncio
 import uuid
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from pytesseract import TesseractError, TesseractNotFoundError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.concurrency import run_in_threadpool
 
 from app.db.session import get_session
 from app.models import Area, Business, BusinessSuggestion, Category
@@ -17,9 +20,37 @@ from app.schemas.public import (
     CategoryOut,
     MenuItemOut,
 )
+from app.services.menu_ocr import InvalidMenuImageError, extract_menu_from_image
 from app.services.businesses import get_business, get_menu, list_businesses
 
 router = APIRouter()
+MAX_MENU_IMAGE_BYTES = 8 * 1024 * 1024
+_menu_ocr_lock = asyncio.Lock()
+
+
+@router.post("/menu-ocr")
+async def menu_ocr(image: UploadFile = File(...)):
+    if image.content_type not in {"image/jpeg", "image/png", "image/webp"}:
+        raise HTTPException(status_code=415, detail="Chỉ hỗ trợ ảnh JPEG, PNG hoặc WebP.")
+    if image.size is not None and image.size > MAX_MENU_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Ảnh menu không được vượt quá 8 MB.")
+    content = await image.read(MAX_MENU_IMAGE_BYTES + 1)
+    if len(content) > MAX_MENU_IMAGE_BYTES:
+        raise HTTPException(status_code=413, detail="Ảnh menu không được vượt quá 8 MB.")
+    if not content:
+        raise HTTPException(status_code=422, detail="Ảnh menu không có dữ liệu.")
+
+    if _menu_ocr_lock.locked():
+        raise HTTPException(status_code=503, detail="OCR đang bận. Vui lòng thử lại sau.")
+    try:
+        async with _menu_ocr_lock:
+            return await run_in_threadpool(extract_menu_from_image, content)
+    except InvalidMenuImageError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except TesseractNotFoundError as error:
+        raise HTTPException(status_code=503, detail="Dịch vụ OCR chưa được cài đặt.") from error
+    except TesseractError as error:
+        raise HTTPException(status_code=422, detail="Không thể đọc chữ trong ảnh menu.") from error
 
 
 async def _validate_proposal_taxonomy(

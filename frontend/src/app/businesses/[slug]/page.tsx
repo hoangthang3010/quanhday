@@ -78,6 +78,34 @@ export default async function BusinessDetailPage({ params }: PageProps) {
   const { business, menu } = await loadBusiness(slug);
   const mapSearchUrl = googleMapsSearchUrl(business);
   const openingStatus = getOpeningStatus(business.opening_status, business.is_open_now);
+  const menuGroups = menu.reduce<Record<string, MenuItem[]>>((groups, item) => {
+    const category = item.category_name?.trim() ?? "";
+    (groups[category] ??= []).push(item);
+    return groups;
+  }, {});
+  const hasMenuCategories = menu.some((item) => item.category_name?.trim());
+  const renderMenuItems = (items: MenuItem[]) =>
+    items.map((item) => (
+      <Card key={item.id}>
+        <CardContent className="flex items-start justify-between gap-3 p-4">
+          {item.image_url && (
+            <Image
+              alt={item.name}
+              className="size-16 shrink-0 rounded-xl object-cover"
+              height={64}
+              src={item.image_url}
+              unoptimized
+              width={64}
+            />
+          )}
+          <div>
+            <h3 className="font-bold">{item.name}</h3>
+            {item.description && <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>}
+          </div>
+          {item.price !== null && <span className="shrink-0 font-bold text-primary">{formatPrice(item.price)}</span>}
+        </CardContent>
+      </Card>
+    ));
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Restaurant",
@@ -270,29 +298,18 @@ export default async function BusinessDetailPage({ params }: PageProps) {
             <span className="text-sm text-muted-foreground">{menu.length} món</span>
           </div>
           {menu.length ? (
-            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {menu.map((item) => (
-                <Card key={item.id}>
-                  <CardContent className="flex items-start justify-between gap-3 p-4">
-                    {item.image_url && (
-                      <Image
-                        alt={item.name}
-                        className="size-16 shrink-0 rounded-xl object-cover"
-                        height={64}
-                        src={item.image_url}
-                        unoptimized
-                        width={64}
-                      />
-                    )}
-                    <div>
-                      <h3 className="font-bold">{item.name}</h3>
-                      {item.description && <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>}
-                    </div>
-                    {item.price !== null && <span className="shrink-0 font-bold text-primary">{formatPrice(item.price)}</span>}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+            hasMenuCategories ? (
+              <div className="mt-5 space-y-7">
+                {Object.entries(menuGroups).map(([category, items]) => (
+                  <section key={category || "uncategorized"}>
+                    {category && <h3 className="mb-3 text-lg font-bold">{category}</h3>}
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{renderMenuItems(items)}</div>
+                  </section>
+                ))}
+              </div>
+            ) : (
+              <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{renderMenuItems(menu)}</div>
+            )
           ) : (
             <div className="mt-5 rounded-2xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">
               Cơ sở chưa cập nhật menu hoặc bảng giá.

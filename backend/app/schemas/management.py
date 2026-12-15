@@ -29,6 +29,7 @@ class ImageIn(BaseModel):
 
 class MenuItemIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
+    category_name: Optional[str] = Field(default=None, max_length=120)
     description: Optional[str] = None
     price: Optional[int] = Field(default=None, ge=0)
     image_url: Optional[str] = Field(default=None, max_length=1000)

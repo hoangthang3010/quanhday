@@ -11,6 +11,9 @@ pydantic-settings==2.9.1
 argon2-cffi==23.1.0
 PyJWT==2.10.1
 httpx==0.28.1
+Pillow==11.2.1
+pytesseract==0.3.13
+python-multipart==0.0.20
 
 
 
