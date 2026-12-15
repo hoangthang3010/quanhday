@@ -1,8 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Link2, Plus, ScanText, Send, Store, Trash2, UserRound } from "lucide-react";
+import {
+  ImagePlus,
+  Link2,
+  LoaderCircle,
+  Plus,
+  ScanText,
+  Send,
+  Store,
+  Trash2,
+  Upload,
+  UserRound,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -61,8 +72,50 @@ const emptyValues: FormValues = {
   note: "",
 };
 
+function formatMenuPrice(value: number | null) {
+  return value === null ? "" : new Intl.NumberFormat("vi-VN").format(value);
+}
+
+function MenuPriceInput({
+  index,
+  value,
+  onChange,
+}: {
+  index: number;
+  value: number | null;
+  onChange: (value: number | null) => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(value?.toString() ?? "");
+
+  useEffect(() => {
+    if (!editing) setDraft(value?.toString() ?? "");
+  }, [editing, value]);
+
+  return (
+    <Input
+      aria-label={`Giá món ${index + 1}`}
+      inputMode="numeric"
+      onBlur={() => setEditing(false)}
+      onChange={(event) => {
+        const digits = event.target.value.replace(/\D/g, "");
+        setDraft(digits);
+        onChange(digits ? Number(digits) : null);
+      }}
+      onFocus={() => {
+        setDraft(value?.toString() ?? "");
+        setEditing(true);
+      }}
+      placeholder="Giá (đ)"
+      type="text"
+      value={editing ? draft : formatMenuPrice(value)}
+    />
+  );
+}
+
 export function BusinessProposalForm({ business }: { business?: Business }) {
   const router = useRouter();
+  const menuImageInputRef = useRef<HTMLInputElement>(null);
   const [values, setValues] = useState<FormValues>(() => {
     if (!business) return emptyValues;
     return {
@@ -92,6 +145,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [recognizing, setRecognizing] = useState(false);
+  const [selectedImageName, setSelectedImageName] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -141,6 +195,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
     const image = event.target.files?.[0];
     event.target.value = "";
     if (!image) return;
+    setSelectedImageName(image.name);
     if (image.size > 8 * 1024 * 1024) {
       toast.error("Ảnh menu không được vượt quá 8 MB.");
       return;
@@ -254,21 +309,51 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 </p>
               </div>
             </div>
-            <Input
-              accept="image/jpeg,image/png,image/webp"
-              disabled={recognizing}
-              onChange={recognizeMenu}
-              type="file"
-            />
+            <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-primary/30 bg-secondary/30 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-background text-primary shadow-sm">
+                  <ImagePlus className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold">
+                    {selectedImageName || "Chọn ảnh menu để nhận diện"}
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Ảnh rõ nét, chụp thẳng sẽ giúp nhận diện tốt hơn.
+                  </p>
+                </div>
+              </div>
+              <Button
+                className="shrink-0"
+                disabled={recognizing}
+                onClick={() => menuImageInputRef.current?.click()}
+                type="button"
+                variant="outline"
+              >
+                {recognizing ? (
+                  <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                ) : (
+                  <Upload aria-hidden="true" className="size-4" />
+                )}
+                {recognizing ? "Đang nhận diện..." : "Tải ảnh lên"}
+              </Button>
+              <Input
+                ref={menuImageInputRef}
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="Chọn ảnh menu để nhận diện"
+                className="sr-only"
+                disabled={recognizing}
+                onChange={recognizeMenu}
+                type="file"
+              />
+            </div>
             <p className="text-xs text-muted-foreground">
               Ảnh chỉ được xử lý để nhận diện, không lưu lại. Hỗ trợ JPEG, PNG, WebP tối đa 8 MB
               và 12 megapixel.
             </p>
-            {recognizing && (
-              <p aria-live="polite" className="text-sm font-medium text-primary">
-                Đang đọc ảnh menu...
-              </p>
-            )}
+            <p aria-live="polite" className="sr-only">
+              {recognizing ? "Đang đọc ảnh menu..." : ""}
+            </p>
           </CardContent>
         </Card>
       )}
@@ -383,17 +468,10 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                       placeholder="Tên món"
                       value={item.name}
                     />
-                    <Input
-                      aria-label={`Giá món ${index + 1}`}
-                      min={0}
-                      onChange={(event) =>
-                        updateMenuItem(index, {
-                          price: event.target.value ? Number(event.target.value) : null,
-                        })
-                      }
-                      placeholder="Giá (đ)"
-                      type="number"
-                      value={item.price ?? ""}
+                    <MenuPriceInput
+                      index={index}
+                      onChange={(price) => updateMenuItem(index, { price })}
+                      value={item.price}
                     />
                     <Input
                       aria-label={`Danh mục món ${index + 1}`}

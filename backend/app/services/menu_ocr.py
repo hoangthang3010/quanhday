@@ -6,7 +6,7 @@ from statistics import median
 from typing import Optional, TypedDict
 
 import pytesseract
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageFilter, ImageOps, UnidentifiedImageError
 from pytesseract import Output
 
 MAX_IMAGE_PIXELS = 12_000_000
@@ -413,6 +413,41 @@ def parse_menu_data(data: OcrData, image_width: int, image_height: int) -> dict[
     return details
 
 
+def _prepare_image(image: Image.Image) -> Image.Image:
+    prepared = ImageOps.autocontrast(ImageOps.grayscale(image), cutoff=1)
+    prepared = prepared.filter(ImageFilter.UnsharpMask(radius=1, percent=150, threshold=3))
+    if max(prepared.size) < 1800:
+        prepared = prepared.resize(
+            (prepared.width * 2, prepared.height * 2),
+            Image.Resampling.LANCZOS,
+        )
+    return prepared
+
+
+def _mean_confidence(data: OcrData) -> float:
+    confidences = [
+        float(confidence)
+        for text, confidence in zip(data["text"], data["conf"])
+        if text.strip() and float(confidence) >= 0
+    ]
+    return sum(confidences) / len(confidences) if confidences else 0
+
+
+def _ocr_score(data: OcrData, result: dict[str, object]) -> float:
+    menu = result["menu"]
+    item_count = len(menu) if isinstance(menu, list) else 0
+    return _mean_confidence(data) + min(item_count, 20) * 2
+
+
+def _recognize_menu(image: Image.Image, config: str) -> OcrData:
+    return pytesseract.image_to_data(
+        image,
+        lang="vie+eng",
+        config=config,
+        output_type=Output.DICT,
+    )
+
+
 def extract_menu_from_image(content: bytes) -> dict[str, object]:
     try:
         with Image.open(BytesIO(content)) as source:
@@ -426,10 +461,18 @@ def extract_menu_from_image(content: bytes) -> dict[str, object]:
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as error:
         raise InvalidMenuImageError("Tệp tải lên không phải ảnh hợp lệ.") from error
 
-    data = pytesseract.image_to_data(
-        image,
-        lang="vie+eng",
-        config="--psm 11",
-        output_type=Output.DICT,
+    prepared = _prepare_image(image)
+    primary_data = _recognize_menu(prepared, "--oem 1 --psm 6")
+    result = parse_menu_data(primary_data, prepared.width, prepared.height)
+    if _mean_confidence(primary_data) >= 80 and result["menu"]:
+        return result
+
+    alternate_data = _recognize_menu(prepared, "--oem 1 --psm 11")
+    if not _words_from_data(alternate_data):
+        return result
+    alternate_result = parse_menu_data(alternate_data, prepared.width, prepared.height)
+    return (
+        alternate_result
+        if _ocr_score(alternate_data, alternate_result) > _ocr_score(primary_data, result)
+        else result
     )
-    return parse_menu_data(data, image.width, image.height)

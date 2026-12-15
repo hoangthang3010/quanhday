@@ -17,7 +17,11 @@ from app.services.menu_ocr import (
 client = TestClient(app)
 
 
-def make_ocr_data(lines: list[tuple[str, int, int]]) -> dict[str, list]:
+def make_ocr_data(
+    lines: list[tuple[str, int, int]],
+    scale: int = 1,
+    confidence: str = "95",
+) -> dict[str, list]:
     words: dict[str, list] = {
         "text": [],
         "conf": [],
@@ -27,15 +31,17 @@ def make_ocr_data(lines: list[tuple[str, int, int]]) -> dict[str, list]:
         "height": [],
     }
     for text, left, top in lines:
+        left *= scale
+        top *= scale
         for token in text.split():
-            width = max(8, len(token) * 8)
+            width = max(8, len(token) * 8) * scale
             words["text"].append(token)
-            words["conf"].append("95")
+            words["conf"].append(confidence)
             words["left"].append(left)
             words["top"].append(top)
             words["width"].append(width)
-            words["height"].append(18)
-            left += width + 4
+            words["height"].append(18 * scale)
+            left += width + 4 * scale
     return words
 
 
@@ -124,12 +130,21 @@ def test_extract_menu_from_image_runs_vietnamese_ocr(monkeypatch):
             ("5. Bún chả Hà Nội", 422, 535),
             ("200K", 662, 535),
             ("Grilled Pork with Vermicelli", 444, 561),
-        ]
+        ],
+        scale=2,
     )
+    configs: list[str] = []
+
+    def recognize(image, **kwargs):
+        assert image.mode == "L"
+        assert image.size == (1536, 2176)
+        configs.append(kwargs["config"])
+        return data
+
     monkeypatch.setattr(
         menu_ocr.pytesseract,
         "image_to_data",
-        lambda _image, **_kwargs: data,
+        recognize,
     )
 
     result = extract_menu_from_image(image_buffer.getvalue())
@@ -142,6 +157,45 @@ def test_extract_menu_from_image_runs_vietnamese_ocr(monkeypatch):
         {"name": "Phở bò truyền thống", "category_name": "MÓN CHÍNH", "price": 220000},
         {"name": "Bò tái chanh", "category_name": "MÓN KHAI VỊ", "price": 180000},
         {"name": "Bún chả Hà Nội", "category_name": "MÓN CHÍNH", "price": 200000},
+    ]
+    assert configs == ["--oem 1 --psm 6"]
+
+
+def test_extract_menu_from_image_uses_alternate_segmentation_for_low_confidence(
+    monkeypatch,
+):
+    image_buffer = BytesIO()
+    Image.new("RGB", (768, 1088), "white").save(image_buffer, format="PNG")
+    low_confidence_lines = [
+        ("MÓN CHÍNH", 52, 390),
+        ("Pho bo truyen thong", 52, 440),
+        ("220K", 292, 440),
+    ]
+    high_confidence_lines = [
+        ("MÓN CHÍNH", 52, 390),
+        ("Phở bò truyền thống", 52, 440),
+        ("220K", 292, 440),
+    ]
+    candidates = iter(
+        [
+            make_ocr_data(low_confidence_lines, scale=2, confidence="40"),
+            make_ocr_data(high_confidence_lines, scale=2, confidence="95"),
+        ]
+    )
+    configs: list[str] = []
+    monkeypatch.setattr(
+        menu_ocr.pytesseract,
+        "image_to_data",
+        lambda _image, **kwargs: (
+            configs.append(kwargs["config"]) or next(candidates)
+        ),
+    )
+
+    result = extract_menu_from_image(image_buffer.getvalue())
+
+    assert configs == ["--oem 1 --psm 6", "--oem 1 --psm 11"]
+    assert result["menu"] == [
+        {"name": "Phở bò truyền thống", "category_name": "MÓN CHÍNH", "price": 220000}
     ]
 
 
