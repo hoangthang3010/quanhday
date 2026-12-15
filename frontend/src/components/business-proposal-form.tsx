@@ -88,10 +88,6 @@ function MenuPriceInput({
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value?.toString() ?? "");
 
-  useEffect(() => {
-    if (!editing) setDraft(value?.toString() ?? "");
-  }, [editing, value]);
-
   return (
     <Input
       aria-label={`Giá món ${index + 1}`}
