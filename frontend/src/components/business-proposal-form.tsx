@@ -467,7 +467,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                     <MenuPriceInput
                       index={index}
                       onChange={(price) => updateMenuItem(index, { price })}
-                      value={item.price}
+                      value={item.price ?? null}
                     />
                     <Input
                       aria-label={`Danh mục món ${index + 1}`}
