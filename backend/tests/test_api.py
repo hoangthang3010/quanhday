@@ -24,6 +24,7 @@ def test_health_and_openapi_are_available():
     assert "/api/v1/business-suggestions" in schema["paths"]
     assert "/api/v1/admin/suggestions" in schema["paths"]
     assert "/api/v1/admin/ocr-vocabulary" in schema["paths"]
+    assert "/api/v1/ocr-vocabulary" in schema["paths"]
     assert "delete" in schema["paths"]["/api/v1/admin/businesses/{business_id}"]
     assert "/api/v1/geocoding/suggest" in schema["paths"]
     assert "/api/v1/menu-ocr" in schema["paths"]
@@ -182,6 +183,19 @@ def test_admin_can_add_many_ocr_vocabulary_terms(monkeypatch):
         "Bún cá chấm",
         "Gội đầu dưỡng sinh",
     ]
+
+
+def test_public_ocr_vocabulary_is_available_for_menu_suggestions(monkeypatch):
+    class FakeSession:
+        async def scalars(self, _statement):
+            return ["Bún cá chấm", "Gỏi cuốn"]
+
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: FakeSession())
+
+    response = client.get("/api/v1/ocr-vocabulary")
+
+    assert response.status_code == 200
+    assert response.json() == ["Bún cá chấm", "Gỏi cuốn"]
 
 
 def test_business_schema_keeps_absent_coordinates_null():

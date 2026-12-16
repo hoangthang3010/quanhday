@@ -318,30 +318,28 @@ export function OwnerDashboard() {
                       value={form.name}
                     />
                   </label>
-                  <label className="space-y-1.5 text-sm font-medium">
-                    Danh mục *
+                  <div className="space-y-1.5 text-sm font-medium">
+                    <span className="block">Danh mục *</span>
                     <Select
+                      aria-label="Danh mục"
                       onValueChange={(category_id) => setForm((current) => ({ ...current, category_id }))}
-                      options={[
-                        { value: "", label: "Chọn danh mục" },
-                        ...categories.map((category) => ({ value: category.id, label: category.name })),
-                      ]}
+                      options={categories.map((category) => ({ value: category.id, label: category.name }))}
+                      placeholder="Chọn danh mục"
                       required
                       value={form.category_id}
                     />
-                  </label>
-                  <label className="space-y-1.5 text-sm font-medium">
-                    Khu vực *
+                  </div>
+                  <div className="space-y-1.5 text-sm font-medium">
+                    <span className="block">Khu vực *</span>
                     <Select
+                      aria-label="Khu vực"
                       onValueChange={(area_id) => setForm((current) => ({ ...current, area_id }))}
-                      options={[
-                        { value: "", label: "Chọn khu vực" },
-                        ...areas.map((area) => ({ value: area.id, label: area.name })),
-                      ]}
+                      options={areas.map((area) => ({ value: area.id, label: area.name }))}
+                      placeholder="Chọn khu vực"
                       required
                       value={form.area_id}
                     />
-                  </label>
+                  </div>
                   <label className="space-y-1.5 text-sm font-medium">
                     Phân khu / tòa
                     <Input onChange={(event) => setForm((current) => ({ ...current, sub_area: event.target.value }))} value={form.sub_area ?? ""} />
@@ -362,9 +360,10 @@ export function OwnerDashboard() {
                     Website
                     <Input onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))} type="url" value={form.website ?? ""} />
                   </label>
-                  <label className="space-y-1.5 text-sm font-medium">
-                    Mức giá
+                  <div className="space-y-1.5 text-sm font-medium">
+                    <span className="block">Mức giá</span>
                     <Select
+                      aria-label="Mức giá"
                       onValueChange={(value) =>
                         setForm((current) => ({ ...current, price_level: value ? Number(value) : null }))
                       }
@@ -377,7 +376,7 @@ export function OwnerDashboard() {
                       ]}
                       value={form.price_level?.toString() ?? ""}
                     />
-                  </label>
+                  </div>
                 </div>
                 <section className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -410,6 +409,7 @@ export function OwnerDashboard() {
                     <div className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[140px_1fr_1.5fr_auto]" key={index}>
                       <Select
                         aria-label="Loại liên kết"
+                        clearable={false}
                         onValueChange={(kind) =>
                           setForm((current) => ({
                             ...current,
@@ -510,31 +510,35 @@ export function OwnerDashboard() {
                   </div>
                 </fieldset>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="space-y-1.5 text-sm font-medium">
-                    Có nhận ship không?
-                    <Select
-                      onValueChange={(value) =>
-                        setForm((current) => ({
-                          ...current,
-                          delivery_available:
-                            value === "yes" ? true : value === "no" ? false : null,
-                          delivery_info: value === "yes" ? current.delivery_info : null,
-                        }))
-                      }
-                      options={[
-                        { value: "", label: "Chưa cập nhật" },
-                        { value: "yes", label: "Có ship" },
-                        { value: "no", label: "Không ship" },
-                      ]}
-                      value={
-                        form.delivery_available === true
-                          ? "yes"
-                          : form.delivery_available === false
-                            ? "no"
-                            : ""
-                      }
-                    />
-                  </label>
+                  <fieldset className="space-y-2">
+                    <legend className="text-sm font-semibold">Có nhận ship không?</legend>
+                    <div className="flex flex-wrap gap-2">
+                      {([
+                        [true, "Có"],
+                        [false, "Không"],
+                      ] as const).map(([available, label]) => (
+                        <label
+                          className="flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm"
+                          key={label}
+                        >
+                          <input
+                            checked={form.delivery_available === available}
+                            className="size-4 accent-primary"
+                            onChange={(event) =>
+                              setForm((current) => ({
+                                ...current,
+                                delivery_available: event.target.checked ? available : null,
+                                delivery_info:
+                                  available && event.target.checked ? current.delivery_info : null,
+                              }))
+                            }
+                            type="checkbox"
+                          />
+                          {label}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
                   {form.delivery_available === true && (
                     <label className="space-y-1.5 text-sm font-medium">
                       Thông tin giao hàng

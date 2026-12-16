@@ -353,6 +353,7 @@ export function AdminDashboard() {
                 aria-label="Lọc cơ sở"
                 className="h-11 w-auto min-w-44"
                 containerClassName="w-auto"
+                clearable={false}
                 onValueChange={(value) => setFilter(value as BusinessFilter)}
                 options={[
                   { value: "missing", label: "Chưa có tọa độ" },
@@ -510,6 +511,7 @@ export function AdminDashboard() {
                         aria-label={`Vai trò ${target.email}`}
                         className="h-10 w-auto min-w-28 px-3"
                         containerClassName="w-auto"
+                        clearable={false}
                         onValueChange={(value) => void updateUser(target, { role: value as AdminUser["role"] })}
                         options={[
                           { value: "owner", label: "Owner" },

@@ -18,8 +18,10 @@ type SelectProps = {
   onValueChange: (value: string) => void;
   id?: string;
   "aria-label"?: string;
+  placeholder?: string;
   required?: boolean;
   disabled?: boolean;
+  clearable?: boolean;
   className?: string;
   containerClassName?: string;
   keepOpenOnMapInteraction?: boolean;
@@ -41,8 +43,10 @@ export function Select({
   onValueChange,
   id,
   "aria-label": ariaLabel,
+  placeholder = "Chọn một mục",
   required = false,
   disabled = false,
+  clearable = true,
   className,
   containerClassName,
   keepOpenOnMapInteraction = false,
@@ -65,6 +69,7 @@ export function Select({
     normalizeSearch(option.label).includes(normalizedQuery),
   );
   const selectedOption = options.find((option) => option.value === value);
+  const showClear = clearable && value !== "" && selectedOption !== undefined;
   const activeOption = filteredOptions[activeIndex];
 
   const selectedIndex = (queryValue: string) => {
@@ -155,7 +160,8 @@ export function Select({
               )}
               id={`${listboxId}-option-${index}`}
               key={option.value}
-              onClick={(event) => {
+              onClickCapture={(event) => {
+                event.preventDefault();
                 event.stopPropagation();
                 chooseOption(option);
               }}
@@ -243,6 +249,7 @@ export function Select({
         className={cn(
           "flex h-12 w-full items-center justify-between gap-3 rounded-xl border border-input bg-background px-4 text-left text-sm font-medium text-foreground shadow-sm outline-none transition-[border-color,box-shadow] hover:border-primary/35 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/10 disabled:cursor-not-allowed disabled:opacity-50",
           open && "border-primary ring-4 ring-primary/10",
+          showClear && "pr-10",
           className,
         )}
         disabled={disabled}
@@ -259,13 +266,32 @@ export function Select({
         type="button"
       >
         <span className={cn("truncate", !selectedOption && "text-muted-foreground")}>
-          {selectedOption?.label ?? "Chọn một mục"}
+          {selectedOption?.label ?? placeholder}
         </span>
-        <ChevronDown
-          aria-hidden="true"
-          className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
-        />
+        {!showClear && (
+          <ChevronDown
+            aria-hidden="true"
+            className={cn("size-4 shrink-0 text-muted-foreground transition-transform", open && "rotate-180")}
+          />
+        )}
       </button>
+      {showClear && (
+        <button
+          aria-label={`Xóa lựa chọn ${ariaLabel ?? ""}`.trim()}
+          className="absolute right-3 top-1/2 z-10 grid size-6 -translate-y-1/2 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+          onClick={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen(false);
+            setQuery("");
+            onValueChange("");
+            triggerRef.current?.focus();
+          }}
+          type="button"
+        >
+          <X aria-hidden="true" className="size-4" />
+        </button>
+      )}
 
       {open &&
         (centered ? (

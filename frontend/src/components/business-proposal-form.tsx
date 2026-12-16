@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Camera,
@@ -20,6 +20,7 @@ import { toast } from "sonner";
 import {
   getAreas,
   getCategories,
+  getOcrVocabulary,
   recognizeMenuImage,
   submitBusinessEditSuggestion,
   submitBusinessSuggestion,
@@ -126,6 +127,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
   const menuImageInputRef = useRef<HTMLInputElement>(null);
   const menuCameraInputRef = useRef<HTMLInputElement>(null);
   const storefrontImageInputRef = useRef<HTMLInputElement>(null);
+  const vocabularyListId = useId();
   const [storefrontImages, setStorefrontImages] = useState<File[]>([]);
   const [values, setValues] = useState<FormValues>(() => {
     if (!business) return emptyValues;
@@ -157,6 +159,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
   });
   const [categories, setCategories] = useState<Category[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
+  const [ocrVocabulary, setOcrVocabulary] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [recognizing, setRecognizing] = useState(false);
@@ -164,11 +167,12 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getCategories(), getAreas()])
-      .then(([categoryRows, areaRows]) => {
+    Promise.all([getCategories(), getAreas(), getOcrVocabulary()])
+      .then(([categoryRows, areaRows, vocabularyTerms]) => {
         if (!active) return;
         setCategories(categoryRows.filter((category) => !category.coming_soon));
         setAreas(areaRows);
+        setOcrVocabulary(vocabularyTerms);
         setValues((current) => ({
           ...current,
           categoryId:
@@ -447,9 +451,10 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 value={values.name}
               />
             </label>
-            <label className="space-y-1.5 text-sm font-medium">
-              Mức giá
+            <div className="space-y-1.5 text-sm font-medium">
+              <span className="block">Mức giá</span>
               <Select
+                aria-label="Mức giá"
                 onValueChange={(value) =>
                   setField("priceLevel", value ? Number(value) : null)
                 }
@@ -462,31 +467,33 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 ]}
                 value={values.priceLevel?.toString() ?? ""}
               />
-            </label>
-            <label className="space-y-1.5 text-sm font-medium">
-              Danh mục <span className="text-destructive">*</span>
+            </div>
+            <div className="space-y-1.5 text-sm font-medium">
+              <span className="block">
+                Danh mục <span className="text-destructive">*</span>
+              </span>
               <Select
+                aria-label="Danh mục"
                 onValueChange={(value) => setField("categoryId", value)}
-                options={[
-                  { value: "", label: "Chọn danh mục" },
-                  ...categories.map((category) => ({ value: category.id, label: category.name })),
-                ]}
+                options={categories.map((category) => ({ value: category.id, label: category.name }))}
+                placeholder="Chọn danh mục"
                 required
                 value={values.categoryId}
               />
-            </label>
-            <label className="space-y-1.5 text-sm font-medium">
-              Khu vực <span className="text-destructive">*</span>
+            </div>
+            <div className="space-y-1.5 text-sm font-medium">
+              <span className="block">
+                Khu vực <span className="text-destructive">*</span>
+              </span>
               <Select
+                aria-label="Khu vực"
                 onValueChange={(value) => setField("areaId", value)}
-                options={[
-                  { value: "", label: "Chọn khu vực" },
-                  ...areas.map((area) => ({ value: area.id, label: area.name })),
-                ]}
+                options={areas.map((area) => ({ value: area.id, label: area.name }))}
+                placeholder="Chọn khu vực"
                 required
                 value={values.areaId}
               />
-            </label>
+            </div>
             <label className="space-y-1.5 text-sm font-medium">
               Phân khu / tòa
               <Input
@@ -548,30 +555,34 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 })}
               </div>
             </fieldset>
-            <label className="space-y-1.5 text-sm font-medium">
-              Có nhận ship không?
-              <Select
-                onValueChange={(value) =>
-                  setValues((current) => ({
-                    ...current,
-                    deliveryAvailable: value === "yes" ? true : value === "no" ? false : null,
-                    deliveryInfo: value === "yes" ? current.deliveryInfo : "",
-                  }))
-                }
-                options={[
-                  { value: "", label: "Chưa cập nhật" },
-                  { value: "yes", label: "Có ship" },
-                  { value: "no", label: "Không ship" },
-                ]}
-                value={
-                  values.deliveryAvailable === true
-                    ? "yes"
-                    : values.deliveryAvailable === false
-                      ? "no"
-                      : ""
-                }
-              />
-            </label>
+            <fieldset className="space-y-2">
+              <legend className="text-sm font-semibold">Có nhận ship không?</legend>
+              <div className="flex flex-wrap gap-2">
+                {([
+                  [true, "Có"],
+                  [false, "Không"],
+                ] as const).map(([available, label]) => (
+                  <label
+                    className="flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm"
+                    key={label}
+                  >
+                    <input
+                      checked={values.deliveryAvailable === available}
+                      className="size-4 accent-primary"
+                      onChange={(event) =>
+                        setValues((current) => ({
+                          ...current,
+                          deliveryAvailable: event.target.checked ? available : null,
+                          deliveryInfo: available && event.target.checked ? current.deliveryInfo : "",
+                        }))
+                      }
+                      type="checkbox"
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             {values.deliveryAvailable === true && (
               <label className="space-y-1.5 text-sm font-medium">
                 Thông tin giao hàng
@@ -664,6 +675,9 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 Thêm món
               </Button>
             </div>
+            <datalist id={vocabularyListId}>
+              {ocrVocabulary.map((term) => <option key={term} value={term} />)}
+            </datalist>
             {values.menu.length ? (
               <div className="space-y-2">
                 {values.menu.map((item, index) => (
@@ -673,6 +687,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                   >
                     <Input
                       aria-label={`Tên món ${index + 1}`}
+                      list={vocabularyListId}
                       maxLength={200}
                       onChange={(event) => updateMenuItem(index, { name: event.target.value })}
                       placeholder="Tên món"
@@ -685,6 +700,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                     />
                     <Input
                       aria-label={`Danh mục món ${index + 1}`}
+                      list={vocabularyListId}
                       maxLength={120}
                       onChange={(event) =>
                         updateMenuItem(index, { category_name: event.target.value || null })
@@ -764,6 +780,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
             <div className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[140px_1fr_1.5fr_auto]" key={`${index}-${link.kind}`}>
               <Select
                 aria-label="Loại liên kết"
+                clearable={false}
                 className="h-10"
                 onValueChange={(value) =>
                   updateLink(index, { kind: value === "review" ? "review" : "social" })

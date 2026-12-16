@@ -154,6 +154,15 @@ async def menu_ocr(
         raise HTTPException(status_code=422, detail="Không thể đọc chữ trong ảnh menu.") from error
 
 
+@router.get("/ocr-vocabulary", response_model=list[str])
+async def ocr_vocabulary(session: AsyncSession = Depends(get_session)):
+    return list(
+        await session.scalars(
+            select(OcrVocabularyTerm.term).order_by(OcrVocabularyTerm.normalized_term)
+        )
+    )
+
+
 @router.get("/media/{media_id}")
 async def business_media(media_id: uuid.UUID):
     media_path = get_business_media_path(media_id)

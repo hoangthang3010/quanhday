@@ -310,12 +310,13 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             <LocateFixed className="size-4" /> {filters.lat !== undefined ? "Đang tìm gần bạn" : "Gần tôi"}
           </Button>
           {filters.lat !== undefined && (
-            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
               Bán kính
               <Select
                 aria-label="Bán kính tìm kiếm"
                 className="h-10 w-auto min-w-28"
                 containerClassName="w-auto"
+                clearable={false}
                 onValueChange={(value) => updateFilter("radius_m", Number(value))}
                 options={[
                   { value: "500", label: "500 m" },
@@ -324,7 +325,7 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
                 ]}
                 value={String(filters.radius_m ?? 500)}
               />
-            </label>
+            </div>
           )}
           {filters.lat !== undefined && (
             <Button onClick={clearMyLocation} type="button" variant="ghost"><X className="size-4" /> Bỏ vị trí</Button>
@@ -369,6 +370,7 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
           <Select
             className="h-10"
             containerClassName="w-auto"
+            clearable={false}
             id="sort-order"
             onValueChange={(value) => updateFilter("sort", value as BusinessFilters["sort"])}
             options={[
