@@ -179,17 +179,30 @@ async def business_media(media_id: uuid.UUID):
 
 
 async def _validate_proposal_taxonomy(
-    session: AsyncSession, category_id: uuid.UUID, area_id: uuid.UUID
+    session: AsyncSession,
+    category_id: uuid.UUID,
+    area_id: uuid.UUID,
+    category_ids: Optional[list[uuid.UUID]] = None,
 ) -> None:
-    category = await session.scalar(
+    selected_ids = category_ids or [category_id]
+    if (
+        not selected_ids
+        or len(set(selected_ids)) != len(selected_ids)
+        or selected_ids[0] != category_id
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail="Hãy chọn danh mục chính đầu tiên và không chọn trùng danh mục.",
+        )
+    categories = await session.scalars(
         select(Category.id).where(
-            Category.id == category_id,
+            Category.id.in_(selected_ids),
             Category.is_active.is_(True),
             Category.coming_soon.is_(False),
         )
     )
     area = await session.scalar(select(Area.id).where(Area.id == area_id))
-    if category is None:
+    if len(set(categories)) != len(selected_ids):
         raise HTTPException(status_code=422, detail="Danh mục không tồn tại hoặc chưa mở.")
     if area is None:
         raise HTTPException(status_code=422, detail="Khu vực không tồn tại.")
@@ -205,7 +218,9 @@ async def suggest_business(
     session: AsyncSession = Depends(get_session),
 ):
     payload, image_uploads = await _proposal_request_data(request, BusinessProposalCreateIn)
-    await _validate_proposal_taxonomy(session, payload.category_id, payload.area_id)
+    await _validate_proposal_taxonomy(
+        session, payload.category_id, payload.area_id, payload.category_ids
+    )
     stored_images = await _store_proposal_images_async(image_uploads)
     excluded_fields = {"submitter_name", "submitter_contact", "note"}
     if "price_level" not in payload.model_fields_set:
@@ -264,11 +279,23 @@ async def suggest_business_edit(
         exclude_unset=True,
         exclude={"submitter_name", "submitter_contact", "note"},
     )
-    category_id = changes.get("category_id", business.category_id)
+    category_ids = changes.get("category_ids")
+    category_id = changes.get(
+        "category_id",
+        category_ids[0] if category_ids else business.category_id,
+    )
     area_id = changes.get("area_id", business.area_id)
     if category_id is None or area_id is None:
         raise HTTPException(status_code=422, detail="Danh mục và khu vực không được để trống.")
-    await _validate_proposal_taxonomy(session, uuid.UUID(str(category_id)), uuid.UUID(str(area_id)))
+    parsed_category_ids = (
+        [uuid.UUID(str(value)) for value in category_ids] if category_ids else None
+    )
+    await _validate_proposal_taxonomy(
+        session,
+        uuid.UUID(str(category_id)),
+        uuid.UUID(str(area_id)),
+        parsed_category_ids,
+    )
     if "delivery_available" in changes and changes["delivery_available"] is not True:
         changes["delivery_info"] = None
     stored_images = await _store_proposal_images_async(image_uploads)

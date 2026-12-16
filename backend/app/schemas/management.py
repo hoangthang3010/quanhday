@@ -20,6 +20,17 @@ def _validate_price_range(price_min: Optional[int], price_max: Optional[int]) ->
         raise ValueError("Mức giá từ không thể cao hơn mức giá đến.")
 
 
+def _validate_category_ids(
+    category_id: Optional[uuid.UUID], category_ids: Optional[list[uuid.UUID]]
+) -> None:
+    if category_ids is None:
+        return
+    if not category_ids or len(set(category_ids)) != len(category_ids):
+        raise ValueError("Hãy chọn ít nhất một danh mục và không chọn trùng.")
+    if category_id is not None and category_ids[0] != category_id:
+        raise ValueError("Danh mục chính phải là danh mục được chọn đầu tiên.")
+
+
 class HoursIn(BaseModel):
     weekday: int = Field(ge=0, le=6)
     opens_at: time
@@ -44,6 +55,7 @@ class MenuItemIn(BaseModel):
 class BusinessCreateIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     category_id: uuid.UUID
+    category_ids: Optional[list[uuid.UUID]] = None
     area_id: uuid.UUID
     description: Optional[str] = None
     address: Optional[str] = None
@@ -72,6 +84,7 @@ class BusinessCreateIn(BaseModel):
 
     @model_validator(mode="after")
     def validate_coordinates(self):
+        _validate_category_ids(self.category_id, self.category_ids)
         if (self.lat is None) != (self.lng is None):
             raise ValueError("lat và lng phải được truyền cùng nhau.")
         if self.lat == 0 and self.lng == 0:
@@ -87,6 +100,7 @@ class BusinessCreateIn(BaseModel):
 class BusinessUpdateIn(BaseModel):
     name: Optional[str] = Field(default=None, min_length=1, max_length=200)
     category_id: Optional[uuid.UUID] = None
+    category_ids: Optional[list[uuid.UUID]] = None
     area_id: Optional[uuid.UUID] = None
     description: Optional[str] = None
     address: Optional[str] = None
@@ -114,6 +128,7 @@ class BusinessUpdateIn(BaseModel):
 
     @model_validator(mode="after")
     def validate_coordinates(self):
+        _validate_category_ids(self.category_id, self.category_ids)
         if ("lat" in self.model_fields_set) != ("lng" in self.model_fields_set):
             raise ValueError("lat và lng phải được cập nhật cùng nhau.")
         if self.lat == 0 and self.lng == 0:
@@ -136,6 +151,7 @@ class BusinessManageOut(BaseModel):
     address: Optional[str]
     sub_area: Optional[str]
     category_id: uuid.UUID
+    category_ids: list[uuid.UUID] = Field(default_factory=list)
     category_slug: str
     category_name: str
     area_id: uuid.UUID

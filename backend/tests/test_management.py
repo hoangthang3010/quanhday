@@ -37,10 +37,40 @@ def test_business_creation_allows_missing_coordinates_without_zero_defaults():
     assert payload.menu[0].category_name == "Món chính"
 
 
+def test_business_creation_accepts_multiple_categories_with_primary_first():
+    primary_category_id = uuid.uuid4()
+    secondary_category_id = uuid.uuid4()
+    payload = BusinessCreateIn(
+        name="Quán mẫu",
+        category_id=primary_category_id,
+        category_ids=[primary_category_id, secondary_category_id],
+        area_id=uuid.uuid4(),
+    )
+    assert payload.category_ids == [primary_category_id, secondary_category_id]
+
+    with pytest.raises(ValidationError, match="đầu tiên"):
+        BusinessCreateIn(
+            name="Quán mẫu",
+            category_id=primary_category_id,
+            category_ids=[secondary_category_id, primary_category_id],
+            area_id=uuid.uuid4(),
+        )
+    with pytest.raises(ValidationError, match="không chọn trùng"):
+        BusinessCreateIn(
+            name="Quán mẫu",
+            category_id=primary_category_id,
+            category_ids=[primary_category_id, primary_category_id],
+            area_id=uuid.uuid4(),
+        )
+
+
 def test_public_business_proposals_allow_missing_coordinates_and_validate_links():
+    primary_category_id = uuid.uuid4()
+    secondary_category_id = uuid.uuid4()
     payload = BusinessProposalCreateIn(
         name="Quán mẫu",
-        category_id=uuid.uuid4(),
+        category_id=primary_category_id,
+        category_ids=[primary_category_id, secondary_category_id],
         area_id=uuid.uuid4(),
         links=[
             {
@@ -53,6 +83,7 @@ def test_public_business_proposals_allow_missing_coordinates_and_validate_links(
     )
     assert payload.lat is None
     assert payload.lng is None
+    assert payload.category_ids == [primary_category_id, secondary_category_id]
     assert payload.links[0].kind == "review"
     assert payload.menu[0].price == 55000
     delivery = BusinessProposalCreateIn(
@@ -97,6 +128,16 @@ def test_edit_proposal_requires_a_change_and_coordinates_as_a_pair():
     with pytest.raises(ValidationError, match="không được để trống"):
         BusinessEditProposalIn(name=None)
     assert BusinessEditProposalIn(phone="0123456789").phone == "0123456789"
+
+
+def test_edit_proposal_accepts_multiple_categories():
+    primary_category_id = uuid.uuid4()
+    secondary_category_id = uuid.uuid4()
+    payload = BusinessEditProposalIn(
+        category_id=primary_category_id,
+        category_ids=[primary_category_id, secondary_category_id],
+    )
+    assert payload.category_ids == [primary_category_id, secondary_category_id]
 
 
 def test_postgis_point_uses_longitude_then_latitude_and_slug_handles_vietnamese():

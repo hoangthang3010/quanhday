@@ -58,6 +58,7 @@ export type Business = {
   sub_area: string | null;
   category_slug: string;
   category_name?: string;
+  category_ids?: string[];
   area_slug: string;
   phone: string | null;
   zalo: string | null;
@@ -154,6 +155,7 @@ export type MenuItemInput = {
 export type BusinessInput = {
   name: string;
   category_id: string;
+  category_ids?: string[];
   area_id: string;
   description?: string | null;
   address?: string | null;
@@ -193,6 +195,7 @@ export type MenuOcrResult = {
 export type BusinessProposalInput = {
   name?: string;
   category_id?: string;
+  category_ids?: string[];
   area_id?: string;
   description?: string | null;
   address?: string | null;

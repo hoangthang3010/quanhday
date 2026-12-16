@@ -45,6 +45,7 @@ import { LocationEditor } from "@/components/location-editor";
 type FormValues = {
   name: string;
   categoryId: string;
+  categoryIds: string[];
   areaId: string;
   address: string;
   lat: number | null;
@@ -67,6 +68,7 @@ type FormValues = {
 const emptyValues: FormValues = {
   name: "",
   categoryId: "",
+  categoryIds: [],
   areaId: "",
   address: "",
   lat: null,
@@ -85,6 +87,8 @@ const emptyValues: FormValues = {
   submitterContact: "",
   note: "",
 };
+const mobileBleedCardClassName =
+  "-mx-4 w-[calc(100%+2rem)] rounded-none border-x-0 sm:-mx-6 sm:w-[calc(100%+3rem)] md:mx-0 md:w-full md:rounded-2xl md:border-x";
 
 function normalizeVocabularyTerm(value: string) {
   return value
@@ -155,10 +159,10 @@ function VocabularyAutocompleteInput({
       {focused && suggestions.length > 0 && (
         <div className="absolute left-0 right-0 top-full z-50 mt-1 rounded-xl border border-border bg-popover p-1 shadow-lg">
           <p className="px-3 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-            Gợi ý từ ngân hàng OCR
+            Gợi ý
           </p>
           <div
-            aria-label="Gợi ý từ ngân hàng OCR"
+            aria-label="Gợi ý"
             className="max-h-48 overflow-y-auto"
             id={listboxId}
             role="listbox"
@@ -198,6 +202,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
     return {
       name: business.name,
       categoryId: "",
+      categoryIds: business.category_ids ?? [],
       areaId: "",
       address: business.address ?? "",
       lat: business.lat,
@@ -238,18 +243,27 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         if (!active) return;
         setCategories(categoryRows.filter((category) => !category.coming_soon));
         setAreas(areaRows);
-        setValues((current) => ({
-          ...current,
-          categoryId:
+        setValues((current) => {
+          const categoryId =
             current.categoryId ||
+            current.categoryIds[0] ||
             categoryRows.find((category) => category.slug === business?.category_slug)?.id ||
-            "",
-          areaId:
-            current.areaId ||
-            areaRows.find((area) => area.slug === business?.area_slug)?.id ||
-            areaRows.find((area) => area.slug === "ocean-park")?.id ||
-            "",
-        }));
+            "";
+          return {
+            ...current,
+            categoryId,
+            categoryIds: current.categoryIds.length
+              ? current.categoryIds
+              : categoryId
+                ? [categoryId]
+                : [],
+            areaId:
+              current.areaId ||
+              areaRows.find((area) => area.slug === business?.area_slug)?.id ||
+              areaRows.find((area) => area.slug === "ocean-park")?.id ||
+              "",
+          };
+        });
       })
       .catch((error: unknown) =>
         toast.error(error instanceof Error ? error.message : "Không tải được danh mục và khu vực."),
@@ -275,6 +289,24 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
 
   const setField = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
     setValues((current) => ({ ...current, [key]: value }));
+  };
+
+  const updateCategorySelection = (categoryId: string, selected: boolean) => {
+    setValues((current) => {
+      const currentCategoryIds = current.categoryIds.length
+        ? current.categoryIds
+        : current.categoryId
+          ? [current.categoryId]
+          : [];
+      const categoryIds = selected
+        ? [...currentCategoryIds, categoryId]
+        : currentCategoryIds.filter((id) => id !== categoryId);
+      return {
+        ...current,
+        categoryId: categoryIds[0] ?? "",
+        categoryIds,
+      };
+    });
   };
 
   const updateLink = (index: number, patch: Partial<BusinessLinkInput>) => {
@@ -363,7 +395,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!values.categoryId || !values.areaId) {
+    if (!values.categoryIds.length || !values.areaId) {
       toast.error("Hãy chọn danh mục và khu vực.");
       return;
     }
@@ -383,7 +415,8 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
     try {
       const payload: BusinessProposalInput = {
         name: values.name.trim(),
-        category_id: values.categoryId,
+        category_id: values.categoryIds[0],
+        category_ids: values.categoryIds,
         area_id: values.areaId,
         address: values.address.trim() || null,
         lat: values.lat,
@@ -430,93 +463,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
 
   return (
     <form className="space-y-5" onSubmit={submit}>
-      {!business && (
-        <Card>
-          <CardContent className="space-y-3 p-5 sm:p-6">
-            <div className="flex items-start gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
-                <ScanText className="size-5" />
-              </span>
-              <div>
-                <h2 className="text-lg font-bold">Nhận diện từ ảnh menu</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Tải ảnh menu lên để điền thử tên quán, địa chỉ, số điện thoại và món ăn. Bạn có thể
-                  chỉnh sửa mọi thông tin trước khi gửi.
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-primary/30 bg-secondary/30 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-              <div className="flex min-w-0 items-center gap-3">
-                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-background text-primary shadow-sm">
-                  <ImagePlus className="size-5" />
-                </span>
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">
-                    {selectedImageName || "Chọn ảnh menu để nhận diện"}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Chụp thẳng, đủ sáng; menu dài có thể chụp từng phần và tải lần lượt để thêm
-                    đủ món.
-                  </p>
-                </div>
-              </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
-                <Button
-                  disabled={recognizing}
-                  onClick={() => menuCameraInputRef.current?.click()}
-                  type="button"
-                  variant="outline"
-                >
-                  {recognizing ? (
-                    <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-                  ) : (
-                    <Camera aria-hidden="true" className="size-4" />
-                  )}
-                  {recognizing ? "Đang nhận diện..." : "Chụp ảnh"}
-                </Button>
-                <Button
-                  disabled={recognizing}
-                  onClick={() => menuImageInputRef.current?.click()}
-                  type="button"
-                  variant="secondary"
-                >
-                  <Upload aria-hidden="true" className="size-4" />
-                  Chọn tệp
-                </Button>
-              </div>
-              <Input
-                ref={menuCameraInputRef}
-                accept="image/jpeg,image/png,image/webp"
-                aria-label="Chụp ảnh menu"
-                capture="environment"
-                className="sr-only"
-                disabled={recognizing}
-                onChange={recognizeMenu}
-                tabIndex={-1}
-                type="file"
-              />
-              <Input
-                ref={menuImageInputRef}
-                accept="image/jpeg,image/png,image/webp"
-                aria-label="Chọn ảnh menu để nhận diện"
-                className="sr-only"
-                disabled={recognizing}
-                onChange={recognizeMenu}
-                tabIndex={-1}
-                type="file"
-              />
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Ảnh chỉ được xử lý để nhận diện, không lưu lại. Hỗ trợ JPEG, PNG, WebP tối đa 8 MB
-              và 12 megapixel.
-            </p>
-            <p aria-live="polite" className="sr-only">
-              {recognizing ? "Đang đọc ảnh menu..." : ""}
-            </p>
-          </CardContent>
-        </Card>
-      )}
-      <Card>
+      <Card className={mobileBleedCardClassName}>
         <CardContent className="space-y-5 p-5 sm:p-6">
           <div className="flex items-start gap-3">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
@@ -556,19 +503,32 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 />
               </div>
             </fieldset>
-            <div className="space-y-1.5 text-sm font-medium">
-              <span className="block">
-                Danh mục <span className="text-destructive">*</span>
-              </span>
-              <Select
-                aria-label="Danh mục"
-                onValueChange={(value) => setField("categoryId", value)}
-                options={categories.map((category) => ({ value: category.id, label: category.name }))}
-                placeholder="Chọn danh mục"
-                required
-                value={values.categoryId}
-              />
-            </div>
+            <fieldset className="space-y-2 text-sm font-medium">
+              <legend>
+                Danh mục <span className="text-destructive">*</span> (có thể chọn nhiều)
+              </legend>
+              <p className="text-xs font-normal text-muted-foreground">
+                Danh mục được chọn đầu tiên sẽ là danh mục chính.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {categories.map((category) => (
+                  <label
+                    className="flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2"
+                    key={category.id}
+                  >
+                    <input
+                      checked={values.categoryIds.includes(category.id)}
+                      className="size-4 accent-primary"
+                      onChange={(event) =>
+                        updateCategorySelection(category.id, event.target.checked)
+                      }
+                      type="checkbox"
+                    />
+                    {category.name}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <div className="space-y-1.5 text-sm font-medium">
               <span className="block">
                 Khu vực <span className="text-destructive">*</span>
@@ -613,7 +573,6 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 {([
                   ["dine_in", "Tại quán"],
                   ["takeaway", "Mua mang đi"],
-                  ["delivery", "Có giao hàng"],
                   ["online_only", "Chỉ bán online"],
                 ] as const).map(([mode, label]) => {
                   const selected = values.serviceModes;
@@ -645,31 +604,21 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
             </fieldset>
             <fieldset className="space-y-2">
               <legend className="text-sm font-semibold">Có nhận ship không?</legend>
-              <div className="flex flex-wrap gap-2">
-                {([
-                  [true, "Có"],
-                  [false, "Không"],
-                ] as const).map(([available, label]) => (
-                  <label
-                    className="flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm"
-                    key={label}
-                  >
-                    <input
-                      checked={values.deliveryAvailable === available}
-                      className="size-4 accent-primary"
-                      onChange={(event) =>
-                        setValues((current) => ({
-                          ...current,
-                          deliveryAvailable: event.target.checked ? available : null,
-                          deliveryInfo: available && event.target.checked ? current.deliveryInfo : "",
-                        }))
-                      }
-                      type="checkbox"
-                    />
-                    {label}
-                  </label>
-                ))}
-              </div>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm">
+                <input
+                  checked={values.deliveryAvailable === true}
+                  className="size-4 accent-primary"
+                  onChange={(event) =>
+                    setValues((current) => ({
+                      ...current,
+                      deliveryAvailable: event.target.checked,
+                      deliveryInfo: event.target.checked ? current.deliveryInfo : "",
+                    }))
+                  }
+                  type="checkbox"
+                />
+                Có
+              </label>
             </fieldset>
             {values.deliveryAvailable === true && (
               <label className="space-y-1.5 text-sm font-medium">
@@ -686,7 +635,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className={mobileBleedCardClassName}>
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div>
             <h2 className="text-lg font-bold">Ảnh cửa hàng</h2>
@@ -743,13 +692,14 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
       </Card>
 
       {!business && (
-        <Card>
+        <Card className={mobileBleedCardClassName}>
           <CardContent className="space-y-4 p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-bold">Menu & danh mục món</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Kiểm tra món và giá OCR nhận diện được; thông tin này sẽ chờ admin duyệt cùng đề xuất.
+                  Thêm menu giúp quán dễ được tìm thấy theo tên món và danh mục. Thông tin sẽ chờ admin
+                  duyệt cùng đề xuất.
                 </p>
               </div>
               <Button
@@ -766,16 +716,99 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 Thêm món
               </Button>
             </div>
+            {!business && (
+              <div className="space-y-3">
+                <div className="flex items-start gap-3">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                    <ScanText className="size-5" />
+                  </span>
+                  <div>
+                    <h3 className="font-semibold">Nhận diện từ ảnh menu</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Tải ảnh menu lên để điền thử tên quán, địa chỉ, số điện thoại và món ăn. Bạn có
+                      thể chỉnh sửa mọi thông tin trước khi gửi.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-primary/30 bg-secondary/30 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-background text-primary shadow-sm">
+                      <ImagePlus className="size-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-semibold">
+                        {selectedImageName || "Chọn ảnh menu để nhận diện"}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Chụp thẳng, đủ sáng; menu dài có thể chụp từng phần và tải lần lượt để thêm đủ món.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 flex-wrap gap-2">
+                    <Button
+                      disabled={recognizing}
+                      onClick={() => menuCameraInputRef.current?.click()}
+                      type="button"
+                      variant="outline"
+                    >
+                      {recognizing ? (
+                        <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                      ) : (
+                        <Camera aria-hidden="true" className="size-4" />
+                      )}
+                      {recognizing ? "Đang nhận diện..." : "Chụp ảnh"}
+                    </Button>
+                    <Button
+                      disabled={recognizing}
+                      onClick={() => menuImageInputRef.current?.click()}
+                      type="button"
+                      variant="secondary"
+                    >
+                      <Upload aria-hidden="true" className="size-4" />
+                      Chọn tệp
+                    </Button>
+                  </div>
+                  <Input
+                    ref={menuCameraInputRef}
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-label="Chụp ảnh menu"
+                    capture="environment"
+                    className="sr-only"
+                    disabled={recognizing}
+                    onChange={recognizeMenu}
+                    tabIndex={-1}
+                    type="file"
+                  />
+                  <Input
+                    ref={menuImageInputRef}
+                    accept="image/jpeg,image/png,image/webp"
+                    aria-label="Chọn ảnh menu để nhận diện"
+                    className="sr-only"
+                    disabled={recognizing}
+                    onChange={recognizeMenu}
+                    tabIndex={-1}
+                    type="file"
+                  />
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Ảnh chỉ được xử lý để nhận diện, không lưu lại. Hỗ trợ JPEG, PNG, WebP tối đa 8 MB
+                  và 12 megapixel.
+                </p>
+                <p aria-live="polite" className="sr-only">
+                  {recognizing ? "Đang đọc ảnh menu..." : ""}
+                </p>
+              </div>
+            )}
             {vocabularyError && (
               <p className="text-sm text-destructive">
-                Không tải được gợi ý từ ngân hàng OCR; bạn vẫn có thể tự nhập nội dung.
+                Không tải được Gợi ý; bạn vẫn có thể tự nhập nội dung.
               </p>
             )}
             {values.menu.length ? (
               <div className="space-y-2">
                 {values.menu.map((item, index) => (
                   <div
-                    className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[1.4fr_0.7fr_1fr_auto]"
+                    className="relative z-0 grid gap-2 rounded-xl border border-border p-3 focus-within:z-20 sm:grid-cols-[1.4fr_0.7fr_1fr_auto]"
                     key={item.clientId}
                   >
                     <VocabularyAutocompleteInput
@@ -823,7 +856,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         </Card>
       )}
 
-      <Card>
+      <Card className={mobileBleedCardClassName}>
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div>
             <h2 className="text-lg font-bold">Địa chỉ & vị trí</h2>
@@ -844,7 +877,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className={mobileBleedCardClassName}>
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-3">
@@ -911,7 +944,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className={mobileBleedCardClassName}>
         <CardContent className="grid gap-4 p-5 sm:grid-cols-2 sm:p-6">
           <div className="flex items-start gap-3 sm:col-span-2">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">

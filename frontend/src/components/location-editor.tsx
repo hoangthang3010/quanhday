@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { AddressResult } from "@/lib/types";
+import { getGeolocationErrorMessage } from "@/lib/utils";
 
 const LocationPickerMap = dynamic(
   () => import("@/components/location-picker-map").then((module) => module.LocationPickerMap),
@@ -153,11 +154,7 @@ export function LocationEditor({
       },
       (error) => {
         setLocating(false);
-        toast.error(
-          error.code === error.PERMISSION_DENIED
-            ? "Bạn chưa cấp quyền truy cập vị trí."
-            : "Không lấy được vị trí hiện tại. Vui lòng thử lại hoặc ghim trên bản đồ.",
-        );
+        toast.error(getGeolocationErrorMessage(error));
       },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 },
     );
@@ -175,7 +172,7 @@ export function LocationEditor({
         <label className="block text-sm font-medium" htmlFor={addressInputId}>
           Địa chỉ
         </label>
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex gap-2">
           <div className="relative min-w-0 flex-1">
             <Input
               aria-autocomplete="list"
@@ -244,25 +241,29 @@ export function LocationEditor({
             )}
           </div>
           <Button
-            className="shrink-0"
+            aria-label={searching ? "Đang tìm địa chỉ" : "Tìm địa chỉ"}
+            className="size-10 shrink-0 p-0"
             disabled={searching}
             onClick={() => void search()}
             type="button"
             variant="outline"
           >
-            <Search className="size-4" />
-            {searching ? "Đang tìm..." : "Tìm địa chỉ"}
+            {searching ? (
+              <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+            ) : (
+              <Search aria-hidden="true" className="size-4" />
+            )}
           </Button>
         </div>
       </div>
       {suggestionError && (
         <p className="text-sm text-destructive" role="status">
-          {suggestionError} Bạn vẫn có thể bấm “Tìm địa chỉ” để thử Nominatim.
+          {suggestionError} Bạn vẫn có thể bấm nút kính lúp để thử tìm kiếm chính xác.
         </p>
       )}
       {suggestionLoaded && suggestions.length === 0 && !suggestionError && (
         <p className="text-sm text-muted-foreground" role="status">
-          Chưa có gợi ý phù hợp. Hãy thử “Tìm địa chỉ” để tìm chính xác hơn.
+          Chưa có gợi ý phù hợp. Hãy thử tìm kiếm bằng nút kính lúp.
         </p>
       )}
       {results.length > 0 && (
@@ -296,24 +297,32 @@ export function LocationEditor({
         </ul>
       )}
       <div className="flex flex-col gap-2 sm:flex-row">
-        <Input
-          aria-label="Dán tọa độ lat, lng"
-          className="min-w-0 sm:flex-1"
-          onChange={(event) => setPastedCoordinates(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") {
-              event.preventDefault();
-              pasteCoordinates();
-            }
-          }}
-          placeholder="Hoặc dán tọa độ, ví dụ: 20.9955, 105.9455"
-          value={pastedCoordinates}
-        />
-        <Button onClick={pasteCoordinates} type="button" variant="outline">
-          <MapPin className="size-4" />
-          Dùng tọa độ
-        </Button>
+        <div className="flex min-w-0 flex-1 gap-2">
+          <Input
+            aria-label="Dán tọa độ lat, lng"
+            className="min-w-0 flex-1"
+            onChange={(event) => setPastedCoordinates(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                pasteCoordinates();
+              }
+            }}
+            placeholder="Tọa độ, ví dụ: 20.9955, 105.9455"
+            value={pastedCoordinates}
+          />
+          <Button
+            aria-label="Dùng tọa độ"
+            className="size-10 shrink-0 p-0"
+            onClick={pasteCoordinates}
+            type="button"
+            variant="outline"
+          >
+            <MapPin aria-hidden="true" className="size-4" />
+          </Button>
+        </div>
         <Button
+          className="shrink-0"
           disabled={locating}
           onClick={locateCurrentPosition}
           type="button"
@@ -339,9 +348,6 @@ export function LocationEditor({
           </Button>
         )}
       </div>
-      <p className="text-xs text-muted-foreground">
-        Tìm địa chỉ dùng OpenStreetMap Nominatim. Bản đồ © OpenStreetMap contributors.
-      </p>
     </section>
   );
 }

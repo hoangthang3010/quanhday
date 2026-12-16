@@ -127,7 +127,13 @@ async def list_businesses(
         Business.deleted_at.is_(None),
     ]
     if category:
-        base_conditions.append(Business.category_id.in_(select(_descendant_ids(Category, category).c.id)))
+        matching_category_ids = select(_descendant_ids(Category, category).c.id)
+        base_conditions.append(
+            or_(
+                Business.category_id.in_(matching_category_ids),
+                Business.categories.any(Category.id.in_(matching_category_ids)),
+            )
+        )
     if area:
         base_conditions.append(Business.area_id.in_(select(_descendant_ids(Area, area).c.id)))
     if sub_area:
@@ -215,7 +221,11 @@ async def list_businesses(
     )
     statement = (
         select(*columns)
-        .options(selectinload(Business.hours), selectinload(Business.links))
+        .options(
+            selectinload(Business.hours),
+            selectinload(Business.links),
+            selectinload(Business.categories),
+        )
         .join(Category, Category.id == Business.category_id)
         .join(Area, Area.id == Business.area_id)
         .where(*filters)
@@ -262,6 +272,7 @@ async def list_businesses(
                 sub_area=business.sub_area_text,
                 category_slug=category_slug,
                 category_name=category_name,
+                category_ids=business.category_ids,
                 area_slug=area_slug,
                 phone=business.phone,
                 zalo=business.zalo,
@@ -326,6 +337,7 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
                 selectinload(Business.hours),
                 selectinload(Business.images),
                 selectinload(Business.links),
+                selectinload(Business.categories),
             )
             .join(Category, Category.id == Business.category_id)
             .join(Area, Area.id == Business.area_id)
@@ -359,6 +371,7 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
         sub_area=business.sub_area_text,
         category_slug=category_slug,
         category_name=category_name,
+        category_ids=business.category_ids,
         area_slug=area_slug,
         phone=business.phone,
         zalo=business.zalo,

@@ -15,6 +15,7 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getAreas, getBusinesses, getCategories } from "@/lib/api";
 import type { Area, BusinessFilters, BusinessPage, Category } from "@/lib/types";
+import { getGeolocationErrorMessage } from "@/lib/utils";
 
 type Props = {
   initialQuery?: string;
@@ -196,8 +197,8 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
         });
         toast.success("Đã bật tìm kiếm gần vị trí của bạn.");
       },
-      () => {
-        const message = "Không lấy được vị trí. Hãy cấp quyền định vị hoặc thử lại.";
+      (error) => {
+        const message = getGeolocationErrorMessage(error);
         setLocationError(message);
         toast.error(message);
       },

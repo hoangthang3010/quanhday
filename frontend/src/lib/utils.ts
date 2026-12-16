@@ -39,6 +39,19 @@ export function formatDistance(meters: number) {
   return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
 }
 
+export function getGeolocationErrorMessage(error: Pick<GeolocationPositionError, "code">) {
+  switch (error.code) {
+    case 1:
+      return "Quyền vị trí đang bị chặn. Hãy bật quyền Vị trí cho trang web trong cài đặt trình duyệt rồi thử lại.";
+    case 2:
+      return "Không xác định được vị trí hiện tại. Hãy bật dịch vụ vị trí hoặc GPS rồi thử lại.";
+    case 3:
+      return "Yêu cầu lấy vị trí đã hết thời gian. Hãy thử lại.";
+    default:
+      return "Không lấy được vị trí. Hãy kiểm tra quyền định vị hoặc thử lại.";
+  }
+}
+
 export function googleMapsSearchUrl(business: {
   lat: number | null;
   lng: number | null;
@@ -109,7 +122,6 @@ export function formatBusinessPrice(
 export const serviceModeLabels = {
   dine_in: "Có chỗ ngồi",
   takeaway: "Mua mang đi",
-  delivery: "Có giao hàng",
   online_only: "Chỉ bán online",
 } as const;
 

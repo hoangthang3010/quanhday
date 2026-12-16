@@ -106,6 +106,23 @@ async def _ensure_category_and_area(
         raise HTTPException(status_code=422, detail="Khu vực không tồn tại.")
 
 
+async def _ensure_categories(
+    session: AsyncSession, category_ids: list[uuid.UUID]
+) -> list[Category]:
+    if not category_ids or len(set(category_ids)) != len(category_ids):
+        raise HTTPException(status_code=422, detail="Hãy chọn ít nhất một danh mục và không chọn trùng.")
+    categories = await session.scalars(
+        select(Category).where(
+            Category.id.in_(category_ids),
+            Category.is_active.is_(True),
+        )
+    )
+    by_id = {category.id: category for category in categories}
+    if len(by_id) != len(category_ids):
+        raise HTTPException(status_code=422, detail="Danh mục không tồn tại hoặc đang bị khóa.")
+    return [by_id[category_id] for category_id in category_ids]
+
+
 async def _validate_tree_parent(
     session: AsyncSession,
     model: Any,
@@ -190,6 +207,11 @@ async def create_business(
     session: AsyncSession = Depends(get_session),
 ):
     await _ensure_category_and_area(session, payload.category_id, payload.area_id)
+    categories = await _ensure_categories(
+        session, payload.category_ids or [payload.category_id]
+    )
+    if categories[0].id != payload.category_id:
+        raise HTTPException(status_code=422, detail="Danh mục chính phải là danh mục được chọn đầu tiên.")
     slug = f"{_slugify(payload.name)}-{uuid.uuid4().hex[:8]}"
     business = Business(
         owner_id=user.id,
@@ -213,6 +235,7 @@ async def create_business(
         status="pending",
         location=location_point(payload.lat, payload.lng),
     )
+    business.categories = categories
     replace_hours(business, payload.hours)
     replace_images(business, payload.images)
     replace_links(business, payload.links)
@@ -248,6 +271,19 @@ async def update_business(
     changes = payload.model_dump(exclude_unset=True)
     if not changes:
         raise HTTPException(status_code=422, detail="Cần cung cấp ít nhất một trường để cập nhật.")
+    category_ids = changes.pop("category_ids", None)
+    if category_ids is not None:
+        categories = await _ensure_categories(session, category_ids)
+        if "category_id" in changes and changes["category_id"] != categories[0].id:
+            raise HTTPException(status_code=422, detail="Danh mục chính phải là danh mục được chọn đầu tiên.")
+        changes["category_id"] = categories[0].id
+        business.categories = categories
+    elif "category_id" in changes:
+        category = (await _ensure_categories(session, [changes["category_id"]]))[0]
+        secondary_categories = [
+            item for item in business.categories if item.id != business.category_id
+        ]
+        business.categories = [category, *secondary_categories]
     price_min = changes.get("price_min", business.price_min)
     price_max = changes.get("price_max", business.price_max)
     if price_min is not None and price_max is not None and price_min > price_max:
@@ -438,8 +474,18 @@ async def review_suggestion(
         data = suggestion.payload
         if suggestion.kind == "new_business":
             category_id = uuid.UUID(str(data["category_id"]))
+            category_ids = [
+                uuid.UUID(str(value))
+                for value in data.get("category_ids") or [category_id]
+            ]
             area_id = uuid.UUID(str(data["area_id"]))
             await _ensure_category_and_area(session, category_id, area_id)
+            categories = await _ensure_categories(session, category_ids)
+            if categories[0].id != category_id:
+                raise HTTPException(
+                    status_code=422,
+                    detail="Danh mục chính phải là danh mục được chọn đầu tiên.",
+                )
             business = Business(
                 id=uuid.uuid4(),
                 owner_id=None,
@@ -460,6 +506,7 @@ async def review_suggestion(
                 status="approved",
                 location=location_point(data.get("lat"), data.get("lng")),
             )
+            business.categories = categories
             business.links = _links_from_payload(data.get("links") or [])
             business.images = [
                 BusinessImage(
@@ -491,8 +538,35 @@ async def review_suggestion(
             business = suggestion.business
             if business is None or business.deleted_at is not None:
                 raise HTTPException(status_code=404, detail="Cơ sở trong đề xuất không còn tồn tại.")
-            if "category_id" in data or "area_id" in data:
-                category_id = uuid.UUID(str(data.get("category_id", business.category_id)))
+            category_ids = data.get("category_ids")
+            category_id = uuid.UUID(
+                str(
+                    data.get(
+                        "category_id",
+                        category_ids[0] if category_ids else business.category_id,
+                    )
+                )
+            )
+            if category_ids is not None:
+                categories = await _ensure_categories(
+                    session, [uuid.UUID(str(value)) for value in category_ids]
+                )
+                if categories[0].id != category_id:
+                    raise HTTPException(
+                        status_code=422,
+                        detail="Danh mục chính phải là danh mục được chọn đầu tiên.",
+                    )
+                business.categories = categories
+                business.category_id = categories[0].id
+            elif "category_id" in data:
+                primary_category = (await _ensure_categories(session, [category_id]))[0]
+                secondary_categories = [
+                    item
+                    for item in business.categories
+                    if item.id != business.category_id
+                ]
+                business.categories = [primary_category, *secondary_categories]
+            if "category_id" in data or "category_ids" in data or "area_id" in data:
                 area_id = uuid.UUID(str(data.get("area_id", business.area_id)))
                 await _ensure_category_and_area(session, category_id, area_id)
             price_min = data.get("price_min", business.price_min)

@@ -34,6 +34,7 @@ import {
   formatDistance,
   formatBusinessPrice,
   getCategoryLabel,
+  getGeolocationErrorMessage,
   getOpeningStatus,
   openingStatusBadgeClasses,
   openingStatusLabels,
@@ -151,8 +152,8 @@ function MapActions({
         toast.success("Đã cập nhật vị trí của bạn trên bản đồ.");
         setLocating(false);
       },
-      () => {
-        toast.error("Không lấy được vị trí. Hãy cấp quyền định vị hoặc thử lại.");
+      (error) => {
+        toast.error(getGeolocationErrorMessage(error));
         setLocating(false);
       },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
@@ -428,8 +429,11 @@ function BusinessPopupContent({
       )}
       <p className="text-xs leading-relaxed text-gray-700">
         <span className="font-semibold">Hình thức phục vụ:</span>{" "}
-        {(business.service_modes ?? []).length > 0
-          ? (business.service_modes ?? []).map((mode) => serviceModeLabels[mode]).join(", ")
+        {(business.service_modes ?? []).filter((mode) => mode !== "delivery").length > 0
+          ? (business.service_modes ?? [])
+              .filter((mode) => mode !== "delivery")
+              .map((mode) => serviceModeLabels[mode])
+              .join(", ")
           : "Chưa cập nhật"}
       </p>
       <p className="text-xs text-gray-700">

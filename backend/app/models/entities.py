@@ -6,6 +6,7 @@ from geoalchemy2 import Geography
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
+    Column,
     Computed,
     DateTime,
     ForeignKey,
@@ -14,6 +15,7 @@ from sqlalchemy import (
     JSON,
     SmallInteger,
     String,
+    Table,
     Text,
     Time,
     Uuid,
@@ -85,6 +87,25 @@ class Category(TimestampMixin, Base):
     __table_args__ = (Index("ix_categories_parent_id", "parent_id"),)
 
 
+business_category_links = Table(
+    "business_category_links",
+    Base.metadata,
+    Column(
+        "business_id",
+        Uuid,
+        ForeignKey("businesses.id", ondelete="CASCADE"),
+        primary_key=True,
+    ),
+    Column(
+        "category_id",
+        Uuid,
+        ForeignKey("categories.id", ondelete="RESTRICT"),
+        primary_key=True,
+    ),
+    Index("ix_business_category_links_category_id", "category_id"),
+)
+
+
 class Area(TimestampMixin, Base):
     __tablename__ = "areas"
 
@@ -149,6 +170,9 @@ class Business(TimestampMixin, Base):
     deleted_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
 
     category: Mapped[Category] = relationship()
+    categories: Mapped[list[Category]] = relationship(
+        secondary=business_category_links, lazy="selectin"
+    )
     area: Mapped[Area] = relationship()
     menu_items: Mapped[list["MenuItem"]] = relationship(
         back_populates="business", cascade="all, delete-orphan"
@@ -186,6 +210,14 @@ class Business(TimestampMixin, Base):
         Index("ix_businesses_has_location", "has_location"),
         Index("ix_businesses_location_gist", "location", postgresql_using="gist"),
     )
+
+    @property
+    def category_ids(self) -> list[uuid.UUID]:
+        secondary_ids = sorted(
+            (category for category in self.categories if category.id != self.category_id),
+            key=lambda category: (category.sort_order, category.name.casefold(), str(category.id)),
+        )
+        return [self.category_id, *(category.id for category in secondary_ids)]
 
 
 class BusinessLink(TimestampMixin, Base):

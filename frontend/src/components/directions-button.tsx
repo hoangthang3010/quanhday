@@ -5,7 +5,11 @@ import { LoaderCircle, Navigation } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { googleMapsDirectionsUrl, googleMapsDirectionsUrlFrom } from "@/lib/utils";
+import {
+  getGeolocationErrorMessage,
+  googleMapsDirectionsUrl,
+  googleMapsDirectionsUrlFrom,
+} from "@/lib/utils";
 
 export function DirectionsButton({
   lat,
@@ -28,7 +32,10 @@ export function DirectionsButton({
       return;
     }
     mapsWindow.opener = null;
-    if (!navigator.geolocation) return;
+    if (!navigator.geolocation) {
+      toast.info("Google Maps đã mở điểm đến. Trình duyệt này không hỗ trợ định vị để tự điền điểm xuất phát.");
+      return;
+    }
 
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
@@ -41,9 +48,9 @@ export function DirectionsButton({
         );
         setLocating(false);
       },
-      () => {
+      (error) => {
         setLocating(false);
-        toast.info("Google Maps đã mở điểm đến. Cho phép định vị để tự điền điểm xuất phát.");
+        toast.info(`Google Maps đã mở điểm đến. ${getGeolocationErrorMessage(error)}`);
       },
       { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
     );

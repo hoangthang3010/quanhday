@@ -213,6 +213,7 @@ async def import_records(records: list[dict[str, Any]], session: AsyncSession) -
             continue
 
         business.category_id = category.id
+        business.categories = [category]
         business.area_id = area.id
         business.name = row["name"]
         business.description = row["description"]

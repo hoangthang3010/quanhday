@@ -34,6 +34,7 @@ def managed_business_statement():
             selectinload(Business.hours),
             selectinload(Business.images),
             selectinload(Business.links),
+            selectinload(Business.categories),
         )
         .where(Business.deleted_at.is_(None))
     )
@@ -49,6 +50,7 @@ def serialize_managed_business(row: Any) -> BusinessManageOut:
         address=business.address,
         sub_area=business.sub_area_text,
         category_id=business.category_id,
+        category_ids=business.category_ids,
         category_slug=category_slug,
         category_name=category_name,
         area_id=business.area_id,
@@ -98,6 +100,7 @@ async def get_business_for_owner(
             selectinload(Business.images),
             selectinload(Business.links),
             selectinload(Business.menu_items),
+            selectinload(Business.categories),
         )
         .where(
             Business.id == business_id,

@@ -24,6 +24,7 @@ export function BusinessCard({
   distanceFrom?: { lat: number; lng: number };
 }) {
   const openingStatus = getOpeningStatus(business.opening_status, business.is_open_now);
+  const serviceModes = (business.service_modes ?? []).filter((mode) => mode !== "delivery");
   const distance =
     distanceFrom &&
     business.has_location &&
@@ -63,10 +64,10 @@ export function BusinessCard({
             {business.permanently_closed && (
               <Badge className="bg-destructive/10 text-destructive">Quán đã đóng cửa</Badge>
             )}
-            {(business.service_modes ?? []).map((mode) => (
+            {serviceModes.map((mode) => (
               <Badge className="bg-secondary text-secondary-foreground" key={mode}>{serviceModeLabels[mode]}</Badge>
             ))}
-            {(business.service_modes ?? []).length === 0 && (
+            {serviceModes.length === 0 && (
               <Badge className="bg-muted text-muted-foreground">Hình thức phục vụ: chưa cập nhật</Badge>
             )}
           </div>

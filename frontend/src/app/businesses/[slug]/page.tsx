@@ -94,6 +94,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
   const { business, menu } = await loadBusiness(slug);
   const openingStatus = getOpeningStatus(business.opening_status, business.is_open_now);
   const businessPrice = formatBusinessPrice(business);
+  const serviceModes = (business.service_modes ?? []).filter((mode) => mode !== "delivery");
   const menuGroups = menu.reduce<Record<string, MenuItem[]>>((groups, item) => {
     const category = item.category_name?.trim() ?? "";
     (groups[category] ??= []).push(item);
@@ -222,8 +223,8 @@ export default async function BusinessDetailPage({ params }: PageProps) {
               )}
               {business.description && <p className="mt-5 leading-7 text-muted-foreground">{business.description}</p>}
               <div className="mt-4 flex flex-wrap gap-2" aria-label="Hình thức phục vụ">
-                {(business.service_modes ?? []).length > 0 ? (
-                  (business.service_modes ?? []).map((mode) => (
+                {serviceModes.length > 0 ? (
+                  serviceModes.map((mode) => (
                     <Badge className="bg-secondary text-secondary-foreground" key={mode}>
                       {serviceModeLabels[mode]}
                     </Badge>

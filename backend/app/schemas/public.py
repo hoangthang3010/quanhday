@@ -78,6 +78,7 @@ class MenuItemProposalIn(BaseModel):
 class BusinessProposalCreateIn(ProposalMeta):
     name: str = Field(min_length=1, max_length=200)
     category_id: uuid.UUID
+    category_ids: Optional[list[uuid.UUID]] = None
     area_id: uuid.UUID
     description: Optional[str] = Field(default=None, max_length=10000)
     address: Optional[str] = Field(default=None, max_length=2000)
@@ -119,6 +120,11 @@ class BusinessProposalCreateIn(ProposalMeta):
 
     @model_validator(mode="after")
     def validate_coordinates(self):
+        if self.category_ids is not None:
+            if not self.category_ids or len(set(self.category_ids)) != len(self.category_ids):
+                raise ValueError("Hãy chọn ít nhất một danh mục và không chọn trùng.")
+            if self.category_ids[0] != self.category_id:
+                raise ValueError("Danh mục chính phải là danh mục được chọn đầu tiên.")
         if (self.lat is None) != (self.lng is None):
             raise ValueError("lat và lng phải được truyền cùng nhau.")
         if self.lat == 0 and self.lng == 0:
@@ -132,6 +138,7 @@ class BusinessProposalCreateIn(ProposalMeta):
 class BusinessEditProposalIn(ProposalMeta):
     name: Optional[str] = Field(default=None, min_length=1, max_length=200)
     category_id: Optional[uuid.UUID] = None
+    category_ids: Optional[list[uuid.UUID]] = None
     area_id: Optional[uuid.UUID] = None
     description: Optional[str] = Field(default=None, max_length=10000)
     address: Optional[str] = Field(default=None, max_length=2000)
@@ -173,6 +180,11 @@ class BusinessEditProposalIn(ProposalMeta):
     def validate_changes(self):
         if not (self.model_fields_set - {"submitter_name", "submitter_contact", "note"}):
             raise ValueError("Cần cung cấp ít nhất một thông tin đề xuất chỉnh sửa.")
+        if self.category_ids is not None:
+            if not self.category_ids or len(set(self.category_ids)) != len(self.category_ids):
+                raise ValueError("Hãy chọn ít nhất một danh mục và không chọn trùng.")
+            if self.category_id is not None and self.category_ids[0] != self.category_id:
+                raise ValueError("Danh mục chính phải là danh mục được chọn đầu tiên.")
         for field in ("name", "category_id", "area_id"):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError("Tên quán, danh mục và khu vực không được để trống.")
@@ -257,6 +269,7 @@ class BusinessOut(BaseModel):
     sub_area: Optional[str]
     category_slug: str
     category_name: str = ""
+    category_ids: list[uuid.UUID] = Field(default_factory=list)
     area_slug: str
     phone: Optional[str]
     zalo: Optional[str]

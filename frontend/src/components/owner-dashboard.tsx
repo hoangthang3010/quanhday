@@ -28,10 +28,13 @@ import type {
 } from "@/lib/types";
 
 const WEEKDAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "Chủ nhật"];
+const mobileBleedCardClassName =
+  "-mx-4 w-[calc(100%+2rem)] rounded-none border-x-0 sm:-mx-6 sm:w-[calc(100%+3rem)] md:mx-0 md:w-full md:rounded-2xl md:border-x";
 
 const blankBusiness: BusinessInput = {
   name: "",
   category_id: "",
+  category_ids: [],
   area_id: "",
   description: "",
   address: "",
@@ -111,11 +114,20 @@ export function OwnerDashboard() {
       .then(([categoryRows, areaRows]) => {
         setCategories(categoryRows);
         setAreas(areaRows);
-        setForm((current) => ({
-          ...current,
-          category_id: current.category_id || categoryRows.find((category) => category.slug === "cafe")?.id || "",
-          area_id: current.area_id || areaRows.find((area) => area.slug === "ocean-park")?.id || "",
-        }));
+        setForm((current) => {
+          const category_id =
+            current.category_id || categoryRows.find((category) => category.slug === "cafe")?.id || "";
+          return {
+            ...current,
+            category_id,
+            category_ids: current.category_ids?.length
+              ? current.category_ids
+              : category_id
+                ? [category_id]
+                : [],
+            area_id: current.area_id || areaRows.find((area) => area.slug === "ocean-park")?.id || "",
+          };
+        });
       })
       .then(loadBusinesses)
       .catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Không tải được dữ liệu."))
@@ -129,7 +141,12 @@ export function OwnerDashboard() {
 
   const startNew = () => {
     setSelectedId(null);
-    setForm((current) => ({ ...blankBusiness, category_id: current.category_id, area_id: current.area_id }));
+    setForm((current) => ({
+      ...blankBusiness,
+      category_id: current.category_id,
+      category_ids: current.category_id ? [current.category_id] : [],
+      area_id: current.area_id,
+    }));
     setMenuText("");
     setImageText("");
   };
@@ -139,6 +156,9 @@ export function OwnerDashboard() {
     setForm({
       name: business.name,
       category_id: business.category_id,
+      category_ids: business.category_ids?.length
+        ? business.category_ids
+        : [business.category_id],
       area_id: business.area_id,
       description: business.description,
       address: business.address,
@@ -201,7 +221,7 @@ export function OwnerDashboard() {
 
   const save = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!form.category_id || !form.area_id) {
+    if (!form.category_ids?.length || !form.area_id) {
       toast.error("Hãy chọn danh mục và khu vực.");
       return;
     }
@@ -294,10 +314,15 @@ export function OwnerDashboard() {
           <aside className="space-y-3">
             <h2 className="font-semibold">Cơ sở của bạn ({businesses.length})</h2>
             {businesses.length === 0 && (
-              <Card><CardContent className="text-sm text-muted-foreground">Bạn chưa có cơ sở nào.</CardContent></Card>
+              <Card className={mobileBleedCardClassName}>
+                <CardContent className="text-sm text-muted-foreground">Bạn chưa có cơ sở nào.</CardContent>
+              </Card>
             )}
             {businesses.map((business) => (
-              <Card key={business.id} className={selectedId === business.id ? "border-primary" : ""}>
+              <Card
+                key={business.id}
+                className={`${mobileBleedCardClassName} ${selectedId === business.id ? "border-primary" : ""}`}
+              >
                 <CardContent className="p-4">
                   <Button
                     className="h-auto w-full flex-col items-start whitespace-normal p-3 text-left"
@@ -316,7 +341,7 @@ export function OwnerDashboard() {
             ))}
           </aside>
 
-          <Card>
+          <Card className={mobileBleedCardClassName}>
             <CardContent className="p-5 sm:p-7">
               <h2 className="text-xl font-bold">{selectedBusiness ? `Sửa ${selectedBusiness.name}` : "Thông tin cơ sở"}</h2>
               <form className="mt-5 space-y-6" onSubmit={save}>
@@ -329,17 +354,40 @@ export function OwnerDashboard() {
                       value={form.name}
                     />
                   </label>
-                  <div className="space-y-1.5 text-sm font-medium">
-                    <span className="block">Danh mục *</span>
-                    <Select
-                      aria-label="Danh mục"
-                      onValueChange={(category_id) => setForm((current) => ({ ...current, category_id }))}
-                      options={categories.map((category) => ({ value: category.id, label: category.name }))}
-                      placeholder="Chọn danh mục"
-                      required
-                      value={form.category_id}
-                    />
-                  </div>
+                  <fieldset className="space-y-2 text-sm font-medium">
+                    <legend>Danh mục * (có thể chọn nhiều)</legend>
+                    <p className="text-xs font-normal text-muted-foreground">
+                      Danh mục được chọn đầu tiên sẽ là danh mục chính.
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {categories.map((category) => (
+                        <label
+                          className="flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2"
+                          key={category.id}
+                        >
+                          <input
+                            checked={(form.category_ids ?? []).includes(category.id)}
+                            className="size-4 accent-primary"
+                            onChange={(event) =>
+                              setForm((current) => {
+                                const selected = current.category_ids ?? [];
+                                const category_ids = event.target.checked
+                                  ? [...selected, category.id]
+                                  : selected.filter((id) => id !== category.id);
+                                return {
+                                  ...current,
+                                  category_ids,
+                                  category_id: category_ids[0] ?? "",
+                                };
+                              })
+                            }
+                            type="checkbox"
+                          />
+                          {category.name}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
                   <div className="space-y-1.5 text-sm font-medium">
                     <span className="block">Khu vực *</span>
                     <Select
@@ -491,7 +539,6 @@ export function OwnerDashboard() {
                     {([
                       ["dine_in", "Có chỗ ngồi tại quán"],
                       ["takeaway", "Mua mang đi"],
-                      ["delivery", "Có giao hàng"],
                       ["online_only", "Chỉ bán online"],
                     ] as const).map(([mode, label]) => {
                       const selected = form.service_modes ?? [];
@@ -527,32 +574,21 @@ export function OwnerDashboard() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <fieldset className="space-y-2">
                     <legend className="text-sm font-semibold">Có nhận ship không?</legend>
-                    <div className="flex flex-wrap gap-2">
-                      {([
-                        [true, "Có"],
-                        [false, "Không"],
-                      ] as const).map(([available, label]) => (
-                        <label
-                          className="flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm"
-                          key={label}
-                        >
-                          <input
-                            checked={form.delivery_available === available}
-                            className="size-4 accent-primary"
-                            onChange={(event) =>
-                              setForm((current) => ({
-                                ...current,
-                                delivery_available: event.target.checked ? available : null,
-                                delivery_info:
-                                  available && event.target.checked ? current.delivery_info : null,
-                              }))
-                            }
-                            type="checkbox"
-                          />
-                          {label}
-                        </label>
-                      ))}
-                    </div>
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm">
+                      <input
+                        checked={form.delivery_available === true}
+                        className="size-4 accent-primary"
+                        onChange={(event) =>
+                          setForm((current) => ({
+                            ...current,
+                            delivery_available: event.target.checked,
+                            delivery_info: event.target.checked ? current.delivery_info : null,
+                          }))
+                        }
+                        type="checkbox"
+                      />
+                      Có
+                    </label>
                   </fieldset>
                   {form.delivery_available === true && (
                     <label className="space-y-1.5 text-sm font-medium">
