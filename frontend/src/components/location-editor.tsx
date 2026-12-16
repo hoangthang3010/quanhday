@@ -14,7 +14,7 @@ import { getGeolocationErrorMessage } from "@/lib/utils";
 
 const LocationPickerMap = dynamic(
   () => import("@/components/location-picker-map").then((module) => module.LocationPickerMap),
-  { ssr: false, loading: () => <Skeleton className="h-72 w-full rounded-xl" /> },
+  { ssr: false, loading: () => <Skeleton className="h-[420px] w-full rounded-2xl md:h-[560px]" /> },
 );
 
 export function LocationEditor({
@@ -40,6 +40,7 @@ export function LocationEditor({
   const [pastedCoordinates, setPastedCoordinates] = useState("");
   const [searching, setSearching] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [locationError, setLocationError] = useState<string | null>(null);
   const [focusKey, setFocusKey] = useState(0);
   const addressInputId = useId();
   const suggestionsId = useId();
@@ -117,6 +118,10 @@ export function LocationEditor({
   };
 
   const focusMap = () => setFocusKey((current) => current + 1);
+  const setPosition = (latitude: number, longitude: number) => {
+    onChange(latitude, longitude);
+    setLocationError(null);
+  };
 
   const pasteCoordinates = () => {
     const values = pastedCoordinates.split(",").map((part) => Number(part.trim()));
@@ -133,28 +138,31 @@ export function LocationEditor({
       toast.error("Tọa độ cần theo dạng lat, lng và nằm trong phạm vi hợp lệ.");
       return;
     }
-    onChange(values[0], values[1]);
+    setPosition(values[0], values[1]);
     focusMap();
     toast.success("Đã cập nhật tọa độ.");
   };
 
   const locateCurrentPosition = () => {
     if (!navigator.geolocation) {
-      toast.error("Trình duyệt không hỗ trợ lấy vị trí hiện tại.");
+      const message = "Trình duyệt không hỗ trợ lấy vị trí hiện tại.";
+      setLocationError(message);
       return;
     }
 
+    setLocationError(null);
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
-        onChange(coords.latitude, coords.longitude);
+        setPosition(coords.latitude, coords.longitude);
         focusMap();
         setLocating(false);
         toast.success("Đã ghim vị trí hiện tại.");
       },
       (error) => {
         setLocating(false);
-        toast.error(getGeolocationErrorMessage(error));
+        const message = getGeolocationErrorMessage(error);
+        setLocationError(message);
       },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 },
     );
@@ -165,7 +173,7 @@ export function LocationEditor({
       <div>
         <h3 className="font-semibold">Vị trí trên bản đồ</h3>
         <p className="mt-1 text-sm text-muted-foreground">
-          Chạm vào bản đồ để đặt ghim, kéo ghim để chỉnh vị trí, hoặc tìm địa chỉ để chọn kết quả.
+          Chạm vào bản đồ để đặt ghim, kéo ghim để chỉnh vị trí hoặc tìm địa chỉ để chọn kết quả.
         </p>
       </div>
       <div className="space-y-1.5">
@@ -221,7 +229,7 @@ export function LocationEditor({
                       onClick={() => {
                         selectedAddressRef.current = suggestion.display_name;
                         setIsTypingAddress(false);
-                        onChange(suggestion.lat, suggestion.lng);
+                        setPosition(suggestion.lat, suggestion.lng);
                         focusMap();
                         onAddressChange?.(suggestion.display_name);
                         setQuery(suggestion.display_name);
@@ -242,7 +250,7 @@ export function LocationEditor({
           </div>
           <Button
             aria-label={searching ? "Đang tìm địa chỉ" : "Tìm địa chỉ"}
-            className="size-10 shrink-0 p-0"
+            className="size-12 shrink-0 p-0"
             disabled={searching}
             onClick={() => void search()}
             type="button"
@@ -278,7 +286,7 @@ export function LocationEditor({
                 onClick={() => {
                   selectedAddressRef.current = result.display_name;
                   setIsTypingAddress(false);
-                  onChange(result.lat, result.lng);
+                  setPosition(result.lat, result.lng);
                   focusMap();
                   onAddressChange?.(result.display_name);
                   setQuery(result.display_name);
@@ -295,6 +303,11 @@ export function LocationEditor({
             </li>
           ))}
         </ul>
+      )}
+      {locationError && (
+        <p className="rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive" role="alert">
+          {locationError}
+        </p>
       )}
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="flex min-w-0 flex-1 gap-2">
@@ -313,7 +326,7 @@ export function LocationEditor({
           />
           <Button
             aria-label="Dùng tọa độ"
-            className="size-10 shrink-0 p-0"
+            className="size-12 shrink-0 p-0"
             onClick={pasteCoordinates}
             type="button"
             variant="outline"
@@ -336,14 +349,17 @@ export function LocationEditor({
         focusKey={focusKey}
         lat={lat}
         lng={lng}
-        onChange={(nextLat, nextLng) => onChange(nextLat, nextLng)}
+        onChange={setPosition}
       />
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
           {lat !== null && lng !== null ? `${lat.toFixed(6)}, ${lng.toFixed(6)}` : "Chưa ghim vị trí"}
         </span>
         {lat !== null && lng !== null && (
-          <Button className="h-auto px-2 py-1" onClick={() => onChange(null, null)} type="button" variant="link">
+          <Button className="h-auto px-2 py-1" onClick={() => {
+            onChange(null, null);
+            setLocationError(null);
+          }} type="button" variant="link">
             Xóa tọa độ
           </Button>
         )}

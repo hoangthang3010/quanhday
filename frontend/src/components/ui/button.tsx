@@ -17,7 +17,7 @@ const buttonVariants = cva(
         soft: "bg-primary/10 text-primary hover:bg-primary/15",
       },
       size: {
-        default: "h-11 px-5",
+        default: "h-12 px-5",
         sm: "h-9 rounded-lg px-3",
         lg: "h-12 px-6 text-base",
         icon: "size-10",

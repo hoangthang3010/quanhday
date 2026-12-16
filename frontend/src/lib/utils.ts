@@ -42,7 +42,7 @@ export function formatDistance(meters: number) {
 export function getGeolocationErrorMessage(error: Pick<GeolocationPositionError, "code">) {
   switch (error.code) {
     case 1:
-      return "Quyền vị trí đang bị chặn. Hãy bật quyền Vị trí cho trang web trong cài đặt trình duyệt rồi thử lại.";
+      return "Quyền vị trí đã bị chặn nên trình duyệt sẽ không hỏi lại khi bạn bấm nút. Hãy mở cài đặt quyền của trang web (biểu tượng cạnh thanh địa chỉ), đổi Vị trí thành Cho phép, tải lại trang rồi thử lại.";
     case 2:
       return "Không xác định được vị trí hiện tại. Hãy bật dịch vụ vị trí hoặc GPS rồi thử lại.";
     case 3:

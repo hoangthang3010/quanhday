@@ -42,25 +42,26 @@ export function BusinessCard({
           {business.category_slug === "cafe" ? "☕" : business.category_slug === "tra-sua" ? "🧋" : "🍜"}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div className="min-w-0">
-              <Link className="font-bold leading-snug hover:text-primary" href={`/businesses/${business.slug}`}>
-                {business.name}
-              </Link>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {getCategoryLabel(business)}
-                <span className="mx-1.5">·</span>
-                {formatBusinessPrice(business)}
-              </p>
-            </div>
-            {!business.has_location && <Badge className="bg-muted text-muted-foreground">Chưa có tọa độ</Badge>}
-          </div>
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <div className="flex items-start gap-2">
+            <Link
+              className="min-w-0 flex-1 font-bold leading-snug hover:text-primary"
+              href={`/businesses/${business.slug}`}
+            >
+              {business.name}
+            </Link>
             {openingStatus !== "unknown" && (
-              <Badge className={openingStatusBadgeClasses[openingStatus]}>
+              <Badge className={`shrink-0 ${openingStatusBadgeClasses[openingStatus]}`}>
                 {openingStatusLabels[openingStatus]}
               </Badge>
             )}
+          </div>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {getCategoryLabel(business)}
+            <span className="mx-1.5">·</span>
+            {formatBusinessPrice(business)}
+          </p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            {!business.has_location && <Badge className="bg-muted text-muted-foreground">Chưa có tọa độ</Badge>}
             {business.permanently_closed && (
               <Badge className="bg-destructive/10 text-destructive">Quán đã đóng cửa</Badge>
             )}

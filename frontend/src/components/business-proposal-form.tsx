@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   Camera,
@@ -63,6 +64,11 @@ type FormValues = {
   submitterName: string;
   submitterContact: string;
   note: string;
+};
+
+type StorefrontImage = {
+  file: File;
+  previewUrl: string;
 };
 
 const emptyValues: FormValues = {
@@ -157,7 +163,7 @@ function VocabularyAutocompleteInput({
         value={value}
       />
       {focused && suggestions.length > 0 && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1 rounded-xl border border-border bg-popover p-1 shadow-lg">
+        <div className="absolute left-0 right-0 top-full z-50 mt-1 rounded-xl border border-border bg-card p-1 shadow-lg">
           <p className="px-3 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
             Gợi ý
           </p>
@@ -191,12 +197,47 @@ function VocabularyAutocompleteInput({
   );
 }
 
+function StorefrontImagePreview({
+  file,
+  previewUrl,
+  onRemove,
+}: {
+  file: File;
+  previewUrl: string;
+  onRemove: () => void;
+}) {
+  return (
+    <li className="flex min-w-0 items-center gap-3 rounded-xl border border-border p-2">
+      <Image
+        alt={`Xem trước ${file.name}`}
+        className="size-16 shrink-0 rounded-lg object-cover"
+        height={64}
+        src={previewUrl}
+        unoptimized
+        width={64}
+      />
+      <span className="min-w-0 flex-1 truncate text-sm">{file.name}</span>
+      <Button
+        aria-label={`Xóa ảnh ${file.name}`}
+        className="size-10 shrink-0 p-0"
+        onClick={onRemove}
+        size="icon"
+        type="button"
+        variant="ghost"
+      >
+        <Trash2 className="size-4" />
+      </Button>
+    </li>
+  );
+}
+
 export function BusinessProposalForm({ business }: { business?: Business }) {
   const router = useRouter();
   const menuImageInputRef = useRef<HTMLInputElement>(null);
   const menuCameraInputRef = useRef<HTMLInputElement>(null);
   const storefrontImageInputRef = useRef<HTMLInputElement>(null);
-  const [storefrontImages, setStorefrontImages] = useState<File[]>([]);
+  const storefrontImagePreviewUrlsRef = useRef(new Set<string>());
+  const [storefrontImages, setStorefrontImages] = useState<StorefrontImage[]>([]);
   const [values, setValues] = useState<FormValues>(() => {
     if (!business) return emptyValues;
     return {
@@ -220,7 +261,9 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
       priceMin: business.price_min ?? null,
       priceMax: business.price_max ?? null,
       serviceModes: business.service_modes ?? [],
-      deliveryAvailable: business.delivery_available ?? null,
+      deliveryAvailable: business.service_modes?.includes("online_only")
+        ? true
+        : business.delivery_available ?? null,
       deliveryInfo: business.delivery_info ?? "",
       submitterName: "",
       submitterContact: "",
@@ -235,6 +278,14 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
   const [submitting, setSubmitting] = useState(false);
   const [recognizing, setRecognizing] = useState(false);
   const [selectedImageName, setSelectedImageName] = useState("");
+
+  useEffect(
+    () => () => {
+      storefrontImagePreviewUrlsRef.current.forEach((url) => URL.revokeObjectURL(url));
+      storefrontImagePreviewUrlsRef.current.clear();
+    },
+    [],
+  );
 
   useEffect(() => {
     let active = true;
@@ -289,24 +340,6 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
 
   const setField = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
     setValues((current) => ({ ...current, [key]: value }));
-  };
-
-  const updateCategorySelection = (categoryId: string, selected: boolean) => {
-    setValues((current) => {
-      const currentCategoryIds = current.categoryIds.length
-        ? current.categoryIds
-        : current.categoryId
-          ? [current.categoryId]
-          : [];
-      const categoryIds = selected
-        ? [...currentCategoryIds, categoryId]
-        : currentCategoryIds.filter((id) => id !== categoryId);
-      return {
-        ...current,
-        categoryId: categoryIds[0] ?? "",
-        categoryIds,
-      };
-    });
   };
 
   const updateLink = (index: number, patch: Partial<BusinessLinkInput>) => {
@@ -386,11 +419,16 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
       }
       return true;
     });
-    setStorefrontImages((current) => {
-      const next = [...current, ...acceptable];
-      if (next.length > 5) toast.error("Chỉ được tải tối đa 5 ảnh cửa hàng.");
-      return next.slice(0, 5);
+    const remainingSlots = Math.max(0, 3 - storefrontImages.length);
+    if (acceptable.length > remainingSlots) {
+      toast.error("Chỉ được tải tối đa 3 ảnh cửa hàng.");
+    }
+    const newImages = acceptable.slice(0, remainingSlots).map((file) => {
+      const previewUrl = URL.createObjectURL(file);
+      storefrontImagePreviewUrlsRef.current.add(previewUrl);
+      return { file, previewUrl };
     });
+    setStorefrontImages((current) => [...current, ...newImages].slice(0, 3));
   };
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -446,10 +484,11 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         submitter_contact: values.submitterContact.trim() || undefined,
         note: values.note.trim() || undefined,
       };
+      const imageFiles = storefrontImages.map(({ file }) => file);
       if (business) {
-        await submitBusinessEditSuggestion(business.slug, payload, storefrontImages);
+        await submitBusinessEditSuggestion(business.slug, payload, imageFiles);
       } else {
-        await submitBusinessSuggestion(payload, storefrontImages);
+        await submitBusinessSuggestion(payload, imageFiles);
       }
       toast.success("Đã gửi đề xuất. Nội dung sẽ hiển thị sau khi admin duyệt.");
       router.push(business ? `/businesses/${business.slug}` : "/");
@@ -503,32 +542,32 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 />
               </div>
             </fieldset>
-            <fieldset className="space-y-2 text-sm font-medium">
-              <legend>
+            <label className="space-y-1.5 text-sm font-medium">
+              <span className="block">
                 Danh mục <span className="text-destructive">*</span> (có thể chọn nhiều)
-              </legend>
-              <p className="text-xs font-normal text-muted-foreground">
+              </span>
+              <Select
+                aria-label="Danh mục"
+                multiple
+                onValueChange={(categoryIds) =>
+                  setValues((current) => ({
+                    ...current,
+                    categoryId: categoryIds[0] ?? "",
+                    categoryIds,
+                  }))
+                }
+                options={categories.map((category) => ({
+                  value: category.id,
+                  label: category.name,
+                }))}
+                placeholder="Chọn danh mục"
+                required
+                value={values.categoryIds}
+              />
+              <span className="block text-xs font-normal text-muted-foreground">
                 Danh mục được chọn đầu tiên sẽ là danh mục chính.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {categories.map((category) => (
-                  <label
-                    className="flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2"
-                    key={category.id}
-                  >
-                    <input
-                      checked={values.categoryIds.includes(category.id)}
-                      className="size-4 accent-primary"
-                      onChange={(event) =>
-                        updateCategorySelection(category.id, event.target.checked)
-                      }
-                      type="checkbox"
-                    />
-                    {category.name}
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+              </span>
+            </label>
             <div className="space-y-1.5 text-sm font-medium">
               <span className="block">
                 Khu vực <span className="text-destructive">*</span>
@@ -578,7 +617,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                   const selected = values.serviceModes;
                   return (
                     <label
-                      className="flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm"
+                      className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm"
                       key={mode}
                     >
                       <input
@@ -586,13 +625,23 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                         className="size-4 accent-primary"
                         onChange={(event) => {
                           const checked = event.target.checked;
-                          const nextModes: ServiceMode[] =
-                            mode === "online_only"
-                              ? checked ? [mode] : []
-                              : checked
-                                ? [...selected.filter((item) => item !== "online_only"), mode]
-                                : selected.filter((item) => item !== mode);
-                          setField("serviceModes", nextModes);
+                          setValues((current) => {
+                            const nextModes: ServiceMode[] =
+                              mode === "online_only"
+                                ? checked
+                                  ? [mode]
+                                  : []
+                                : checked
+                                  ? [...current.serviceModes.filter((item) => item !== "online_only"), mode]
+                                  : current.serviceModes.filter((item) => item !== mode);
+                            return {
+                              ...current,
+                              serviceModes: nextModes,
+                              ...(mode === "online_only" && checked
+                                ? { deliveryAvailable: true }
+                                : {}),
+                            };
+                          });
                         }}
                         type="checkbox"
                       />
@@ -604,10 +653,17 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
             </fieldset>
             <fieldset className="space-y-2">
               <legend className="text-sm font-semibold">Có nhận ship không?</legend>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm">
+              <label
+                className={`inline-flex min-h-12 items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm ${
+                  values.serviceModes.includes("online_only")
+                    ? "cursor-not-allowed opacity-70"
+                    : "cursor-pointer"
+                }`}
+              >
                 <input
                   checked={values.deliveryAvailable === true}
                   className="size-4 accent-primary"
+                  disabled={values.serviceModes.includes("online_only")}
                   onChange={(event) =>
                     setValues((current) => ({
                       ...current,
@@ -619,6 +675,11 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 />
                 Có
               </label>
+              {values.serviceModes.includes("online_only") && (
+                <p className="text-xs text-muted-foreground">
+                  Tự động bật và bắt buộc khi quán chỉ bán online.
+                </p>
+              )}
             </fieldset>
             {values.deliveryAvailable === true && (
               <label className="space-y-1.5 text-sm font-medium">
@@ -640,11 +701,11 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
           <div>
             <h2 className="text-lg font-bold">Ảnh cửa hàng</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Ảnh sẽ hiển thị sau khi admin duyệt. Tối đa 5 ảnh, mỗi ảnh không quá 8 MB.
+              Ảnh sẽ hiển thị sau khi admin duyệt. Tối đa 3 ảnh, mỗi ảnh không quá 8 MB.
             </p>
           </div>
           <Button
-            disabled={submitting}
+            disabled={submitting || storefrontImages.length >= 3}
             onClick={() => storefrontImageInputRef.current?.click()}
             type="button"
             variant="outline"
@@ -657,34 +718,30 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
             accept="image/jpeg,image/png,image/webp"
             aria-label="Chọn ảnh cửa hàng"
             className="sr-only"
-            disabled={submitting}
+            disabled={submitting || storefrontImages.length >= 3}
             multiple
             onChange={addStorefrontImages}
             tabIndex={-1}
             type="file"
           />
+          <p aria-live="polite" className="text-xs text-muted-foreground">
+            Đã chọn {storefrontImages.length}/3 ảnh.
+          </p>
           {storefrontImages.length > 0 && (
-            <ul className="space-y-2">
+            <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {storefrontImages.map((file, index) => (
-                <li
-                  className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2 text-sm"
-                  key={`${file.name}-${file.lastModified}-${index}`}
-                >
-                  <span className="min-w-0 truncate">{file.name}</span>
-                  <Button
-                    aria-label={`Xóa ảnh ${file.name}`}
-                    onClick={() =>
-                      setStorefrontImages((current) =>
-                        current.filter((_, fileIndex) => fileIndex !== index),
-                      )
-                    }
-                    size="sm"
-                    type="button"
-                    variant="ghost"
-                  >
-                    <Trash2 className="size-4" />
-                  </Button>
-                </li>
+                <StorefrontImagePreview
+                  file={file.file}
+                  key={`${file.file.name}-${file.file.lastModified}-${index}`}
+                  onRemove={() => {
+                    URL.revokeObjectURL(file.previewUrl);
+                    storefrontImagePreviewUrlsRef.current.delete(file.previewUrl);
+                    setStorefrontImages((current) =>
+                      current.filter((_, fileIndex) => fileIndex !== index),
+                    );
+                  }}
+                  previewUrl={file.previewUrl}
+                />
               ))}
             </ul>
           )}
@@ -716,89 +773,73 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 Thêm món
               </Button>
             </div>
-            {!business && (
-              <div className="space-y-3">
-                <div className="flex items-start gap-3">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
-                    <ScanText className="size-5" />
-                  </span>
-                  <div>
-                    <h3 className="font-semibold">Nhận diện từ ảnh menu</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      Tải ảnh menu lên để điền thử tên quán, địa chỉ, số điện thoại và món ăn. Bạn có
-                      thể chỉnh sửa mọi thông tin trước khi gửi.
+            <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-start gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                  <ScanText className="size-5" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-semibold">Nhận diện từ ảnh menu</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Chọn hoặc chụp ảnh rõ nét để nhận diện tên quán và món; ảnh chỉ được xử lý, không lưu.
+                    JPEG, PNG, WebP tối đa 8 MB và 12 megapixel.
+                  </p>
+                  {selectedImageName && (
+                    <p className="mt-1 truncate text-xs font-medium" title={selectedImageName}>
+                      Ảnh gần nhất: {selectedImageName}
                     </p>
-                  </div>
+                  )}
                 </div>
-                <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-primary/30 bg-secondary/30 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-background text-primary shadow-sm">
-                      <ImagePlus className="size-5" />
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold">
-                        {selectedImageName || "Chọn ảnh menu để nhận diện"}
-                      </p>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        Chụp thẳng, đủ sáng; menu dài có thể chụp từng phần và tải lần lượt để thêm đủ món.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 flex-wrap gap-2">
-                    <Button
-                      disabled={recognizing}
-                      onClick={() => menuCameraInputRef.current?.click()}
-                      type="button"
-                      variant="outline"
-                    >
-                      {recognizing ? (
-                        <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-                      ) : (
-                        <Camera aria-hidden="true" className="size-4" />
-                      )}
-                      {recognizing ? "Đang nhận diện..." : "Chụp ảnh"}
-                    </Button>
-                    <Button
-                      disabled={recognizing}
-                      onClick={() => menuImageInputRef.current?.click()}
-                      type="button"
-                      variant="secondary"
-                    >
-                      <Upload aria-hidden="true" className="size-4" />
-                      Chọn tệp
-                    </Button>
-                  </div>
-                  <Input
-                    ref={menuCameraInputRef}
-                    accept="image/jpeg,image/png,image/webp"
-                    aria-label="Chụp ảnh menu"
-                    capture="environment"
-                    className="sr-only"
-                    disabled={recognizing}
-                    onChange={recognizeMenu}
-                    tabIndex={-1}
-                    type="file"
-                  />
-                  <Input
-                    ref={menuImageInputRef}
-                    accept="image/jpeg,image/png,image/webp"
-                    aria-label="Chọn ảnh menu để nhận diện"
-                    className="sr-only"
-                    disabled={recognizing}
-                    onChange={recognizeMenu}
-                    tabIndex={-1}
-                    type="file"
-                  />
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Ảnh chỉ được xử lý để nhận diện, không lưu lại. Hỗ trợ JPEG, PNG, WebP tối đa 8 MB
-                  và 12 megapixel.
-                </p>
-                <p aria-live="polite" className="sr-only">
-                  {recognizing ? "Đang đọc ảnh menu..." : ""}
-                </p>
               </div>
-            )}
+              <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
+                <Button
+                  disabled={recognizing}
+                  onClick={() => menuCameraInputRef.current?.click()}
+                  type="button"
+                  variant="outline"
+                >
+                  {recognizing ? (
+                    <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                  ) : (
+                    <Camera aria-hidden="true" className="size-4" />
+                  )}
+                  {recognizing ? "Đang nhận diện..." : "Chụp ảnh"}
+                </Button>
+                <Button
+                  disabled={recognizing}
+                  onClick={() => menuImageInputRef.current?.click()}
+                  type="button"
+                  variant="secondary"
+                >
+                  <Upload aria-hidden="true" className="size-4" />
+                  Chọn tệp
+                </Button>
+              </div>
+              <Input
+                ref={menuCameraInputRef}
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="Chụp ảnh menu"
+                capture="environment"
+                className="sr-only"
+                disabled={recognizing}
+                onChange={recognizeMenu}
+                tabIndex={-1}
+                type="file"
+              />
+              <Input
+                ref={menuImageInputRef}
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="Chọn ảnh menu để nhận diện"
+                className="sr-only"
+                disabled={recognizing}
+                onChange={recognizeMenu}
+                tabIndex={-1}
+                type="file"
+              />
+            </div>
+            <p aria-live="polite" className="sr-only">
+              {recognizing ? "Đang đọc ảnh menu..." : ""}
+            </p>
             {vocabularyError && (
               <p className="text-sm text-destructive">
                 Không tải được Gợi ý; bạn vẫn có thể tự nhập nội dung.
@@ -907,7 +948,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
               <Select
                 aria-label="Loại liên kết"
                 clearable={false}
-                className="h-10"
+                className="h-12"
                 onValueChange={(value) =>
                   updateLink(index, { kind: value === "review" ? "review" : "social" })
                 }

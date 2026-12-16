@@ -33,8 +33,7 @@ export default function NewBusinessSuggestionPage() {
             Đề xuất thêm quán
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
-            Chia sẻ địa điểm yêu thích để mọi người quanh Ocean Park dễ tìm thấy. Admin sẽ kiểm tra
-            thông tin trước khi quán xuất hiện công khai.
+            Chia sẻ địa điểm yêu thích để mọi người quanh Ocean Park dễ tìm thấy.
           </p>
           <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
             <MapPin className="size-3.5 text-primary" />

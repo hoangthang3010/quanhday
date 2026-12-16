@@ -12,10 +12,8 @@ export type SelectOption = {
   label: string;
 };
 
-type SelectProps = {
+type SharedSelectProps = {
   options: SelectOption[];
-  value: string;
-  onValueChange: (value: string) => void;
   id?: string;
   "aria-label"?: string;
   placeholder?: string;
@@ -29,6 +27,12 @@ type SelectProps = {
   centered?: boolean;
 };
 
+type SelectProps = SharedSelectProps &
+  (
+    | { multiple: true; value: string[]; onValueChange: (value: string[]) => void }
+    | { multiple?: false; value: string; onValueChange: (value: string) => void }
+  );
+
 function normalizeSearch(value: string) {
   return value
     .normalize("NFD")
@@ -37,22 +41,24 @@ function normalizeSearch(value: string) {
     .toLocaleLowerCase("vi");
 }
 
-export function Select({
-  options,
-  value,
-  onValueChange,
-  id,
-  "aria-label": ariaLabel,
-  placeholder = "Chọn một mục",
-  required = false,
-  disabled = false,
-  clearable = true,
-  className,
-  containerClassName,
-  keepOpenOnMapInteraction = false,
-  searchable,
-  centered = false,
-}: SelectProps) {
+export function Select(props: SelectProps) {
+  const {
+    options,
+    id,
+    "aria-label": ariaLabel,
+    placeholder = "Chọn một mục",
+    required = false,
+    disabled = false,
+    clearable = true,
+    className,
+    containerClassName,
+    keepOpenOnMapInteraction = false,
+    searchable,
+    centered = false,
+  } = props;
+  const multiple = props.multiple === true;
+  const value = props.value;
+  const selectedValues = Array.isArray(value) ? value : value ? [value] : [];
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
@@ -69,7 +75,15 @@ export function Select({
     normalizeSearch(option.label).includes(normalizedQuery),
   );
   const selectedOption = options.find((option) => option.value === value);
-  const showClear = clearable && value !== "" && selectedOption !== undefined;
+  const selectedLabel = multiple
+    ? options
+        .filter((option) => selectedValues.includes(option.value))
+        .map((option) => option.label)
+        .join(", ")
+    : selectedOption?.label;
+  const showClear =
+    clearable &&
+    (multiple ? selectedValues.length > 0 : value !== "" && selectedOption !== undefined);
   const activeOption = filteredOptions[activeIndex];
 
   const selectedIndex = (queryValue: string) => {
@@ -77,7 +91,7 @@ export function Select({
     const matchingOptions = options.filter((option) =>
       normalizeSearch(option.label).includes(normalized),
     );
-    const index = matchingOptions.findIndex((option) => option.value === value);
+    const index = matchingOptions.findIndex((option) => selectedValues.includes(option.value));
     return index >= 0 ? index : 0;
   };
 
@@ -107,10 +121,18 @@ export function Select({
   };
 
   const chooseOption = (option: SelectOption) => {
+    if (props.multiple) {
+      const nextValues = selectedValues.includes(option.value)
+        ? selectedValues.filter((value) => value !== option.value)
+        : [...selectedValues, option.value];
+      props.onValueChange(nextValues);
+      return;
+    }
+
     setOpen(false);
     setQuery("");
     triggerRef.current?.focus();
-    onValueChange(option.value);
+    props.onValueChange(option.value);
   };
 
   const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
@@ -139,12 +161,13 @@ export function Select({
       aria-label={ariaLabel}
       className={showSearch ? "mt-2 max-h-64 overflow-y-auto" : "max-h-72 overflow-y-auto"}
       id={listboxId}
+      aria-multiselectable={multiple || undefined}
       onKeyDown={handleMenuKeyDown}
       role="listbox"
     >
       {filteredOptions.length > 0 ? (
         filteredOptions.map((option, index) => {
-          const selected = option.value === value;
+          const selected = selectedValues.includes(option.value);
           const active = index === activeIndex;
           return (
             <button
@@ -265,8 +288,8 @@ export function Select({
         role="combobox"
         type="button"
       >
-        <span className={cn("truncate", !selectedOption && "text-muted-foreground")}>
-          {selectedOption?.label ?? placeholder}
+        <span className={cn("truncate", !selectedLabel && "text-muted-foreground")}>
+          {selectedLabel || placeholder}
         </span>
         {!showClear && (
           <ChevronDown
@@ -284,7 +307,8 @@ export function Select({
             event.stopPropagation();
             setOpen(false);
             setQuery("");
-            onValueChange("");
+            if (props.multiple) props.onValueChange([]);
+            else props.onValueChange("");
             triggerRef.current?.focus();
           }}
           type="button"
