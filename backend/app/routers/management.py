@@ -1,4 +1,5 @@
 import asyncio
+import logging
 import re
 import time as monotonic_time
 import unicodedata
@@ -19,6 +20,7 @@ from app.db.session import get_session
 from app.models import (
     Area,
     Business,
+    BusinessImage,
     BusinessLink,
     BusinessSuggestion,
     Category,
@@ -61,6 +63,7 @@ from app.services.management import (
     replace_images,
     replace_links,
 )
+from app.services.business_media import delete_business_media
 from app.services.seed_import import is_outside_ocean_park
 
 owner_router = APIRouter(prefix="/owner", tags=["owner"])
@@ -76,6 +79,7 @@ _photon_cache: dict[str, tuple[float, list[dict[str, Any]]]] = {}
 _photon_lock = asyncio.Lock()
 _last_photon_request = 0.0
 _PHOTON_CACHE_SECONDS = 60 * 60
+logger = logging.getLogger(__name__)
 
 
 def _slugify(value: str) -> str:
@@ -136,7 +140,9 @@ def _suggestion_output(suggestion: BusinessSuggestion) -> dict[str, Any]:
         "kind": suggestion.kind,
         "business_id": suggestion.business_id,
         "business_name": suggestion.business.name if suggestion.business else None,
-        "payload": suggestion.payload,
+        "payload": {
+            key: value for key, value in suggestion.payload.items() if not key.startswith("_")
+        },
         "submitter_name": suggestion.submitter_name,
         "submitter_contact": suggestion.submitter_contact,
         "note": suggestion.note,
@@ -196,6 +202,8 @@ async def create_business(
         website=payload.website,
         price_level=payload.price_level,
         service_modes=payload.service_modes,
+        delivery_available=payload.delivery_available,
+        delivery_fee=payload.delivery_fee,
         status="pending",
         location=location_point(payload.lat, payload.lng),
     )
@@ -234,6 +242,8 @@ async def update_business(
     changes = payload.model_dump(exclude_unset=True)
     if not changes:
         raise HTTPException(status_code=422, detail="Cần cung cấp ít nhất một trường để cập nhật.")
+    if "delivery_available" in changes and changes["delivery_available"] is not True:
+        changes["delivery_fee"] = None
     if "parent_id" in changes:
         await _validate_tree_parent(session, Category, changes["parent_id"], category.id)
     if "category_id" in changes or "area_id" in changes:
@@ -256,6 +266,8 @@ async def update_business(
         "website": "website",
         "price_level": "price_level",
         "service_modes": "service_modes",
+        "delivery_available": "delivery_available",
+        "delivery_fee": "delivery_fee",
     }
     for field, column in field_map.items():
         if field in changes:
@@ -399,6 +411,7 @@ async def review_suggestion(
         .options(
             selectinload(BusinessSuggestion.business).selectinload(Business.links),
             selectinload(BusinessSuggestion.business).selectinload(Business.menu_items),
+            selectinload(BusinessSuggestion.business).selectinload(Business.images),
         )
         .where(BusinessSuggestion.id == suggestion_id)
         .with_for_update()
@@ -428,10 +441,20 @@ async def review_suggestion(
                 phone=data.get("phone"),
                 price_level=data.get("price_level"),
                 service_modes=data.get("service_modes") or [],
+                delivery_available=data.get("delivery_available"),
+                delivery_fee=data.get("delivery_fee"),
                 status="approved",
                 location=location_point(data.get("lat"), data.get("lng")),
             )
             business.links = _links_from_payload(data.get("links") or [])
+            business.images = [
+                BusinessImage(
+                    image_url=item["image_url"],
+                    alt_text=item.get("alt_text"),
+                    sort_order=item.get("sort_order", index),
+                )
+                for index, item in enumerate(data.get("images") or [])
+            ]
             business.menu_items = [
                 MenuItem(
                     name=item["name"].strip(),
@@ -445,6 +468,11 @@ async def review_suggestion(
             session.add(business)
             suggestion.business = business
             suggestion.business_id = business.id
+        elif suggestion.kind == "closed_business":
+            business = suggestion.business
+            if business is None or business.deleted_at is not None:
+                raise HTTPException(status_code=404, detail="Cơ sở trong đề xuất không còn tồn tại.")
+            business.permanently_closed = True
         else:
             business = suggestion.business
             if business is None or business.deleted_at is not None:
@@ -463,6 +491,8 @@ async def review_suggestion(
                 "phone": "phone",
                 "price_level": "price_level",
                 "service_modes": "service_modes",
+                "delivery_available": "delivery_available",
+                "delivery_fee": "delivery_fee",
             }
             for field, column in field_map.items():
                 if field in data:
@@ -472,10 +502,25 @@ async def review_suggestion(
                     elif field == "name":
                         value = value.strip()
                     setattr(business, column, value)
+            if "delivery_available" in data and data["delivery_available"] is not True:
+                business.delivery_fee = None
             if "lat" in data and "lng" in data:
                 business.location = location_point(data["lat"], data["lng"])
             if "links" in data:
                 business.links = _links_from_payload(data["links"])
+            if "images" in data:
+                next_sort_order = max(
+                    (image.sort_order for image in business.images),
+                    default=-1,
+                ) + 1
+                business.images.extend(
+                    BusinessImage(
+                        image_url=item["image_url"],
+                        alt_text=item.get("alt_text"),
+                        sort_order=next_sort_order + index,
+                    )
+                    for index, item in enumerate(data["images"])
+                )
             if "menu" in data:
                 for item in business.menu_items:
                     item.is_active = False
@@ -493,10 +538,22 @@ async def review_suggestion(
     else:
         suggestion.status = "rejected"
 
+    uploaded_media_ids = suggestion.payload.get("_uploaded_media_ids", [])
+    suggestion.payload = {
+        key: value for key, value in suggestion.payload.items() if not key.startswith("_")
+    }
     suggestion.reviewed_by = admin.id
     suggestion.reviewed_at = now
     suggestion.review_note = payload.review_note
     await _commit_or_conflict(session, "Không thể duyệt đề xuất với dữ liệu hiện tại.")
+    if payload.status == "rejected" and uploaded_media_ids:
+        try:
+            await asyncio.to_thread(delete_business_media, uploaded_media_ids)
+        except OSError:
+            logger.exception(
+                "Could not delete images for rejected business suggestion %s",
+                suggestion.id,
+            )
     return _suggestion_output(suggestion)
 
 

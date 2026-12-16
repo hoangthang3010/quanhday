@@ -138,6 +138,7 @@ sudo docker compose --project-name deploy --env-file .env.production \
   -f compose.prod.yml exec backend python -m app.scripts.create_admin
 ```
 
-Back up the `deploy_postgres_data` volume regularly. Updating images is
+Back up the `deploy_postgres_data` and `deploy_business_media` volumes
+regularly; the latter contains uploaded business photos. Updating images is
 automated; database backups and Oracle VM recovery remain operational
 responsibilities.

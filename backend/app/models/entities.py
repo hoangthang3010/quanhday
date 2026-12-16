@@ -126,6 +126,11 @@ class Business(TimestampMixin, Base):
     service_modes: Mapped[list[str]] = mapped_column(
         JSON, nullable=False, default=list, server_default=text("'[]'")
     )
+    delivery_available: Mapped[Optional[bool]] = mapped_column(Boolean)
+    delivery_fee: Mapped[Optional[int]] = mapped_column(Integer)
+    permanently_closed: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
     status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="pending")
     location = mapped_column(Geography(geometry_type="POINT", srid=4326, spatial_index=False))
     has_location: Mapped[bool] = mapped_column(
@@ -153,6 +158,10 @@ class Business(TimestampMixin, Base):
             "status IN ('pending', 'approved', 'hidden')", name="ck_businesses_status"
         ),
         CheckConstraint("price_level IS NULL OR price_level BETWEEN 1 AND 4", name="ck_businesses_price_level"),
+        CheckConstraint(
+            "delivery_fee IS NULL OR (delivery_available IS TRUE AND delivery_fee >= 0)",
+            name="ck_businesses_delivery_fee",
+        ),
         Index("ix_businesses_category_status", "category_id", "status"),
         Index("ix_businesses_area_status", "area_id", "status"),
         Index("ix_businesses_owner_id", "owner_id"),
@@ -205,7 +214,8 @@ class BusinessSuggestion(TimestampMixin, Base):
 
     __table_args__ = (
         CheckConstraint(
-            "kind IN ('new_business', 'edit_business')", name="ck_business_suggestions_kind"
+            "kind IN ('new_business', 'edit_business', 'closed_business')",
+            name="ck_business_suggestions_kind",
         ),
         CheckConstraint(
             "status IN ('pending', 'approved', 'rejected')",

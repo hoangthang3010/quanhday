@@ -45,6 +45,7 @@ export function MapSearchControls({
           aria-label="Danh mục trên bản đồ"
           className="h-7 w-16 border-0 bg-transparent px-1 text-xs shadow-none"
           containerClassName="w-16"
+          centered
           keepOpenOnMapInteraction
           onValueChange={(value) => onChange("category", value || undefined)}
           options={[

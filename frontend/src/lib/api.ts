@@ -185,24 +185,47 @@ export function getBusinessMenu(id: string, revalidate = 300) {
   return request<MenuItem[]>(`/businesses/${encodeURIComponent(id)}/menu`, { revalidate });
 }
 
-export function submitBusinessSuggestion(payload: BusinessProposalInput) {
+function proposalRequestBody(payload: BusinessProposalInput, images: File[]) {
+  if (!images.length) {
+    return {
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    };
+  }
+  const formData = new FormData();
+  formData.append("payload", JSON.stringify(payload));
+  images.forEach((image) => formData.append("images", image));
+  return { body: formData };
+}
+
+export function submitBusinessSuggestion(payload: BusinessProposalInput, images: File[] = []) {
   return callApi<{ id: string; status: "pending" }>("/business-suggestions", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
+    ...proposalRequestBody(payload, images),
   });
 }
 
 export function submitBusinessEditSuggestion(
   slug: string,
   payload: BusinessProposalInput,
+  images: File[] = [],
 ) {
   return callApi<{ id: string; status: "pending" }>(
     `/businesses/${encodeURIComponent(slug)}/suggestions`,
     {
       method: "POST",
+      ...proposalRequestBody(payload, images),
+    },
+  );
+}
+
+export function submitBusinessClosedReport(slug: string, note: string) {
+  return callApi<{ id: string; status: "pending" }>(
+    `/businesses/${encodeURIComponent(slug)}/closed-suggestions`,
+    {
+      method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
+      body: JSON.stringify({ note: note.trim() || undefined }),
     },
   );
 }

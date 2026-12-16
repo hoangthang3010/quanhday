@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, Clock3, ExternalLink, MapPin, Phone } from "lucide-react";
 import { notFound } from "next/navigation";
 
+import { ClosedBusinessReport } from "@/components/closed-business-report";
 import { DirectionsButton } from "@/components/directions-button";
 import { MapShell } from "@/components/map-shell";
 import { SiteFooter } from "@/components/site-footer";
@@ -102,7 +103,9 @@ export default async function BusinessDetailPage({ params }: PageProps) {
             <h3 className="font-bold">{item.name}</h3>
             {item.description && <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>}
           </div>
-          {item.price !== null && <span className="shrink-0 font-bold text-primary">{formatPrice(item.price)}</span>}
+          <span className="shrink-0 font-bold text-primary">
+            {item.price !== null ? formatPrice(item.price) : "Chưa cập nhật giá"}
+          </span>
         </CardContent>
       </Card>
     ));
@@ -131,31 +134,48 @@ export default async function BusinessDetailPage({ params }: PageProps) {
         </Link>
 
         <section className="mt-5 grid gap-6 lg:grid-cols-[1fr_0.85fr]">
-          <div className="relative min-h-64 overflow-hidden rounded-3xl bg-gradient-to-br from-orange-100 via-amber-50 to-rose-100 dark:from-orange-950 dark:via-amber-950 dark:to-rose-950 sm:min-h-80">
-            {business.images[0]?.image_url ? (
-              <Image
-                alt={business.images[0].alt_text ?? business.name}
-                className="object-cover"
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 60vw"
-                src={business.images[0].image_url}
-                unoptimized
-              />
-            ) : (
-              <div aria-hidden className="absolute inset-0 grid place-items-center text-8xl">
-                {business.category_slug === "cafe" ? "☕" : "🍜"}
+          <div className="space-y-3">
+            <div className="relative min-h-64 overflow-hidden rounded-3xl bg-gradient-to-br from-orange-100 via-amber-50 to-rose-100 dark:from-orange-950 dark:via-amber-950 dark:to-rose-950 sm:min-h-80">
+              {business.images[0]?.image_url ? (
+                <Image
+                  alt={business.images[0].alt_text ?? business.name}
+                  className="object-cover"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 60vw"
+                  src={business.images[0].image_url}
+                  unoptimized
+                />
+              ) : (
+                <div aria-hidden className="absolute inset-0 grid place-items-center text-8xl">
+                  {business.category_slug === "cafe" ? "☕" : "🍜"}
+                </div>
+              )}
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 pt-20 text-white sm:p-7 sm:pt-24">
+                <Badge className="border border-white/30 bg-white/15 text-white backdrop-blur">
+                  {getCategoryLabel(business)}
+                </Badge>
+                <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{business.name}</h1>
+                <p className="mt-2 flex items-center gap-1.5 text-sm text-white/85">
+                  <MapPin className="size-4 shrink-0" /> {business.sub_area || business.address || "Ocean Park, Gia Lâm"}
+                </p>
+              </div>
+            </div>
+            {business.images.length > 1 && (
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                {business.images.slice(1).map((image) => (
+                  <Image
+                    alt={image.alt_text ?? business.name}
+                    className="aspect-[4/3] w-full rounded-xl object-cover"
+                    height={180}
+                    key={`${image.image_url}-${image.sort_order}`}
+                    src={image.image_url}
+                    unoptimized
+                    width={240}
+                  />
+                ))}
               </div>
             )}
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 pt-20 text-white sm:p-7 sm:pt-24">
-              <Badge className="border border-white/30 bg-white/15 text-white backdrop-blur">
-                {getCategoryLabel(business)}
-              </Badge>
-              <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{business.name}</h1>
-              <p className="mt-2 flex items-center gap-1.5 text-sm text-white/85">
-                <MapPin className="size-4 shrink-0" /> {business.sub_area || business.address || "Ocean Park, Gia Lâm"}
-              </p>
-            </div>
           </div>
 
           <Card className="self-stretch">
@@ -172,6 +192,11 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                   {openingStatusLabels[openingStatus]}
                 </Badge>
               )}
+              {business.permanently_closed && (
+                <Badge className="mt-3 bg-destructive/10 text-destructive">
+                  Quán đã đóng cửa
+                </Badge>
+              )}
               {business.description && <p className="mt-5 leading-7 text-muted-foreground">{business.description}</p>}
               <div className="mt-4 flex flex-wrap gap-2" aria-label="Hình thức phục vụ">
                 {(business.service_modes ?? []).length > 0 ? (
@@ -186,6 +211,15 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                   </Badge>
                 )}
               </div>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {business.delivery_available === true
+                  ? `Có ship${business.delivery_fee !== null && business.delivery_fee !== undefined
+                    ? ` · Phí ship ${formatPrice(business.delivery_fee)}`
+                    : " · Chưa cập nhật phí ship"}`
+                  : business.delivery_available === false
+                    ? "Không nhận ship"
+                    : "Chưa cập nhật thông tin ship"}
+              </p>
 
               <div className="mt-5 space-y-3 border-t border-border pt-5 text-sm">
                 {business.phone && (
@@ -229,15 +263,22 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                 )}
               </div>
 
-              <div className="mt-auto flex flex-wrap gap-2 pt-6">
-                <Button asChild size="sm" variant="outline">
-                  <Link href={`/businesses/${business.slug}/suggest`}>Góp ý chỉnh sửa</Link>
-                </Button>
+              <div className="mt-auto space-y-3 pt-6">
+                <div className="flex flex-wrap gap-2">
+                  <Button asChild size="sm" variant="outline">
+                    <Link href={`/businesses/${business.slug}/suggest`}>Góp ý chỉnh sửa</Link>
+                  </Button>
+                  {!business.permanently_closed && <ClosedBusinessReport slug={business.slug} />}
+                </div>
                 {business.has_location && business.lat !== null && business.lng !== null && (
-                  <DirectionsButton lat={business.lat} lng={business.lng} />
-                )}
-                {business.has_location && mapSearchUrl && (
-                  <Button asChild variant="outline"><a href={mapSearchUrl} rel="noreferrer" target="_blank">Mở bằng Google Maps</a></Button>
+                  <div className="flex flex-nowrap gap-2">
+                    <Button asChild size="sm" variant="outline">
+                      <a href={mapSearchUrl ?? `https://www.google.com/maps/search/?api=1&query=${business.lat},${business.lng}`} rel="noreferrer" target="_blank">
+                        Mở bằng Google Maps
+                      </a>
+                    </Button>
+                    <DirectionsButton lat={business.lat} lng={business.lng} size="sm" />
+                  </div>
                 )}
               </div>
             </CardContent>

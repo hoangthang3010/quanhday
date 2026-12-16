@@ -60,6 +60,9 @@ export function BusinessCard({
                 {openingStatusLabels[openingStatus]}
               </Badge>
             )}
+            {business.permanently_closed && (
+              <Badge className="bg-destructive/10 text-destructive">Quán đã đóng cửa</Badge>
+            )}
             {(business.service_modes ?? []).map((mode) => (
               <Badge className="bg-secondary text-secondary-foreground" key={mode}>{serviceModeLabels[mode]}</Badge>
             ))}

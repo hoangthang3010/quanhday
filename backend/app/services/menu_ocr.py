@@ -6,10 +6,13 @@ from statistics import median
 from typing import Optional, TypedDict
 
 import pytesseract
-from PIL import Image, ImageFilter, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageFilter, ImageOps, ImageStat, UnidentifiedImageError
 from pytesseract import Output
 
+from app.services.menu_vocabulary import correct_service_name
+
 MAX_IMAGE_PIXELS = 12_000_000
+MIN_MENU_SHARPNESS = 800
 PHONE_PATTERN = re.compile(r"(?<!\d)(?:\+?84|0)(?:[\s().-]*\d){8,10}(?!\d)")
 PRICE_PATTERN = re.compile(
     r"(?<!\d)(\d{1,3}(?:[.,]\d{3})+|\d{1,6})\s*(k\b|nghìn\b|ngàn\b|vnd\b|đồng\b|đ\b|₫)?",
@@ -347,7 +350,7 @@ def _item_name(words: list[OcrWord], price_word: OcrWord) -> Optional[str]:
     )
     name = re.sub(r"^\s*\d{1,2}\s*[.)-]?\s*", "", name)
     name = re.sub(r"^[\W_]+|[\W_]+$", "", name).strip()
-    return name[:200] or None
+    return correct_service_name(name[:200]) or None
 
 
 def parse_menu_data(data: OcrData, image_width: int, image_height: int) -> dict[str, object]:
@@ -424,6 +427,34 @@ def _prepare_image(image: Image.Image) -> Image.Image:
     return prepared
 
 
+def _sharpness_score(image: Image.Image) -> float:
+    edges = ImageOps.grayscale(image).filter(ImageFilter.FIND_EDGES)
+    columns = min(4, image.width)
+    rows = min(4, image.height)
+    return max(
+        ImageStat.Stat(
+            edges.crop(
+                (
+                    column * image.width // columns,
+                    row * image.height // rows,
+                    (column + 1) * image.width // columns,
+                    (row + 1) * image.height // rows,
+                )
+            )
+        ).var[0]
+        for row in range(rows)
+        for column in range(columns)
+    )
+
+
+def _validate_image_sharpness(image: Image.Image) -> None:
+    if _sharpness_score(image) < MIN_MENU_SHARPNESS:
+        raise InvalidMenuImageError(
+            "Ảnh menu bị mờ hoặc chữ quá nhỏ, quá nhạt nên không thể nhận diện. "
+            "Hãy chụp lại rõ nét; menu dài có thể chụp thành nhiều ảnh từng phần."
+        )
+
+
 def _mean_confidence(data: OcrData) -> float:
     confidences = [
         float(confidence)
@@ -461,6 +492,7 @@ def extract_menu_from_image(content: bytes) -> dict[str, object]:
     except (UnidentifiedImageError, OSError, Image.DecompressionBombError) as error:
         raise InvalidMenuImageError("Tệp tải lên không phải ảnh hợp lệ.") from error
 
+    _validate_image_sharpness(image)
     prepared = _prepare_image(image)
     primary_data = _recognize_menu(prepared, "--oem 1 --psm 6")
     result = parse_menu_data(primary_data, prepared.width, prepared.height)

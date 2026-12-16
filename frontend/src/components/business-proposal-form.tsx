@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Camera,
   ImagePlus,
   Link2,
   LoaderCircle,
@@ -30,6 +31,7 @@ import type {
   BusinessProposalInput,
   Category,
   MenuItemProposalInput,
+  ServiceMode,
 } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -50,6 +52,10 @@ type FormValues = {
   description: string;
   links: BusinessLinkInput[];
   menu: MenuItemProposalInput[];
+  priceLevel: number | null;
+  serviceModes: ServiceMode[];
+  deliveryAvailable: boolean | null;
+  deliveryFee: number | null;
   submitterName: string;
   submitterContact: string;
   note: string;
@@ -67,6 +73,10 @@ const emptyValues: FormValues = {
   description: "",
   links: [],
   menu: [],
+  priceLevel: null,
+  serviceModes: [],
+  deliveryAvailable: null,
+  deliveryFee: null,
   submitterName: "",
   submitterContact: "",
   note: "",
@@ -77,11 +87,13 @@ function formatMenuPrice(value: number | null) {
 }
 
 function MenuPriceInput({
-  index,
+  label,
+  placeholder = "Giá (đ)",
   value,
   onChange,
 }: {
-  index: number;
+  label: string;
+  placeholder?: string;
   value: number | null;
   onChange: (value: number | null) => void;
 }) {
@@ -90,7 +102,7 @@ function MenuPriceInput({
 
   return (
     <Input
-      aria-label={`Giá món ${index + 1}`}
+      aria-label={label}
       inputMode="numeric"
       onBlur={() => setEditing(false)}
       onChange={(event) => {
@@ -102,7 +114,7 @@ function MenuPriceInput({
         setDraft(value?.toString() ?? "");
         setEditing(true);
       }}
-      placeholder="Giá (đ)"
+      placeholder={placeholder}
       type="text"
       value={editing ? draft : formatMenuPrice(value)}
     />
@@ -112,6 +124,9 @@ function MenuPriceInput({
 export function BusinessProposalForm({ business }: { business?: Business }) {
   const router = useRouter();
   const menuImageInputRef = useRef<HTMLInputElement>(null);
+  const menuCameraInputRef = useRef<HTMLInputElement>(null);
+  const storefrontImageInputRef = useRef<HTMLInputElement>(null);
+  const [storefrontImages, setStorefrontImages] = useState<File[]>([]);
   const [values, setValues] = useState<FormValues>(() => {
     if (!business) return emptyValues;
     return {
@@ -131,6 +146,10 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         sort_order,
       })),
       menu: [],
+      priceLevel: business.price_level,
+      serviceModes: business.service_modes ?? [],
+      deliveryAvailable: business.delivery_available ?? null,
+      deliveryFee: business.delivery_fee ?? null,
       submitterName: "",
       submitterContact: "",
       note: "",
@@ -237,6 +256,28 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
     }));
   };
 
+  const addStorefrontImages = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(event.target.files ?? []);
+    event.target.value = "";
+    if (!selected.length) return;
+    const acceptable = selected.filter((file) => {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        toast.error(`${file.name}: chỉ hỗ trợ JPEG, PNG hoặc WebP.`);
+        return false;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        toast.error(`${file.name}: ảnh không được vượt quá 8 MB.`);
+        return false;
+      }
+      return true;
+    });
+    setStorefrontImages((current) => {
+      const next = [...current, ...acceptable];
+      if (next.length > 5) toast.error("Chỉ được tải tối đa 5 ảnh cửa hàng.");
+      return next.slice(0, 5);
+    });
+  };
+
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!values.categoryId || !values.areaId) {
@@ -259,6 +300,10 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         sub_area: values.subArea.trim() || null,
         phone: values.phone.trim() || null,
         description: values.description.trim() || null,
+        price_level: values.priceLevel,
+        service_modes: values.serviceModes,
+        delivery_available: values.deliveryAvailable,
+        delivery_fee: values.deliveryAvailable ? values.deliveryFee : null,
         links: values.links.filter((link) => link.label.trim() && link.url.trim()),
         ...(!business && values.menu.some((item) => item.name.trim())
           ? {
@@ -276,8 +321,11 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         submitter_contact: values.submitterContact.trim() || undefined,
         note: values.note.trim() || undefined,
       };
-      if (business) await submitBusinessEditSuggestion(business.slug, payload);
-      else await submitBusinessSuggestion(payload);
+      if (business) {
+        await submitBusinessEditSuggestion(business.slug, payload, storefrontImages);
+      } else {
+        await submitBusinessSuggestion(payload, storefrontImages);
+      }
       toast.success("Đã gửi đề xuất. Nội dung sẽ hiển thị sau khi admin duyệt.");
       router.push(business ? `/businesses/${business.slug}` : "/");
       router.refresh();
@@ -315,24 +363,46 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                     {selectedImageName || "Chọn ảnh menu để nhận diện"}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Ảnh rõ nét, chụp thẳng sẽ giúp nhận diện tốt hơn.
+                    Chụp thẳng, đủ sáng; menu dài có thể chụp từng phần và tải lần lượt để thêm
+                    đủ món.
                   </p>
                 </div>
               </div>
-              <Button
-                className="shrink-0"
-                disabled={recognizing}
-                onClick={() => menuImageInputRef.current?.click()}
-                type="button"
-                variant="outline"
-              >
-                {recognizing ? (
-                  <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-                ) : (
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <Button
+                  disabled={recognizing}
+                  onClick={() => menuCameraInputRef.current?.click()}
+                  type="button"
+                  variant="outline"
+                >
+                  {recognizing ? (
+                    <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                  ) : (
+                    <Camera aria-hidden="true" className="size-4" />
+                  )}
+                  {recognizing ? "Đang nhận diện..." : "Chụp ảnh"}
+                </Button>
+                <Button
+                  disabled={recognizing}
+                  onClick={() => menuImageInputRef.current?.click()}
+                  type="button"
+                  variant="secondary"
+                >
                   <Upload aria-hidden="true" className="size-4" />
-                )}
-                {recognizing ? "Đang nhận diện..." : "Tải ảnh lên"}
-              </Button>
+                  Chọn tệp
+                </Button>
+              </div>
+              <Input
+                ref={menuCameraInputRef}
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="Chụp ảnh menu"
+                capture="environment"
+                className="sr-only"
+                disabled={recognizing}
+                onChange={recognizeMenu}
+                tabIndex={-1}
+                type="file"
+              />
               <Input
                 ref={menuImageInputRef}
                 accept="image/jpeg,image/png,image/webp"
@@ -340,6 +410,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 className="sr-only"
                 disabled={recognizing}
                 onChange={recognizeMenu}
+                tabIndex={-1}
                 type="file"
               />
             </div>
@@ -374,6 +445,22 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 onChange={(event) => setField("name", event.target.value)}
                 required
                 value={values.name}
+              />
+            </label>
+            <label className="space-y-1.5 text-sm font-medium">
+              Mức giá
+              <Select
+                onValueChange={(value) =>
+                  setField("priceLevel", value ? Number(value) : null)
+                }
+                options={[
+                  { value: "", label: "Chưa cập nhật giá" },
+                  { value: "1", label: "Bình dân" },
+                  { value: "2", label: "Vừa phải" },
+                  { value: "3", label: "Khá" },
+                  { value: "4", label: "Cao cấp" },
+                ]}
+                value={values.priceLevel?.toString() ?? ""}
               />
             </label>
             <label className="space-y-1.5 text-sm font-medium">
@@ -425,7 +512,131 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 value={values.description}
               />
             </label>
+            <fieldset className="space-y-2 sm:col-span-2">
+              <legend className="text-sm font-semibold">Hình thức phục vụ</legend>
+              <div className="flex flex-wrap gap-2">
+                {([
+                  ["dine_in", "Tại quán"],
+                  ["takeaway", "Mua mang đi"],
+                  ["delivery", "Có giao hàng"],
+                  ["online_only", "Chỉ bán online"],
+                ] as const).map(([mode, label]) => {
+                  const selected = values.serviceModes;
+                  return (
+                    <label
+                      className="flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-sm"
+                      key={mode}
+                    >
+                      <input
+                        checked={selected.includes(mode)}
+                        className="size-4 accent-primary"
+                        onChange={(event) => {
+                          const checked = event.target.checked;
+                          const nextModes: ServiceMode[] =
+                            mode === "online_only"
+                              ? checked ? [mode] : []
+                              : checked
+                                ? [...selected.filter((item) => item !== "online_only"), mode]
+                                : selected.filter((item) => item !== mode);
+                          setField("serviceModes", nextModes);
+                        }}
+                        type="checkbox"
+                      />
+                      {label}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <label className="space-y-1.5 text-sm font-medium">
+              Có nhận ship không?
+              <Select
+                onValueChange={(value) =>
+                  setValues((current) => ({
+                    ...current,
+                    deliveryAvailable: value === "yes" ? true : value === "no" ? false : null,
+                    deliveryFee: value === "yes" ? current.deliveryFee : null,
+                  }))
+                }
+                options={[
+                  { value: "", label: "Chưa cập nhật" },
+                  { value: "yes", label: "Có ship" },
+                  { value: "no", label: "Không ship" },
+                ]}
+                value={
+                  values.deliveryAvailable === true
+                    ? "yes"
+                    : values.deliveryAvailable === false
+                      ? "no"
+                      : ""
+                }
+              />
+            </label>
+            {values.deliveryAvailable === true && (
+              <MenuPriceInput
+                label="Phí ship"
+                onChange={(deliveryFee) => setField("deliveryFee", deliveryFee)}
+                placeholder="Phí ship (đ)"
+                value={values.deliveryFee}
+              />
+            )}
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardContent className="space-y-4 p-5 sm:p-6">
+          <div>
+            <h2 className="text-lg font-bold">Ảnh cửa hàng</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Ảnh sẽ hiển thị sau khi admin duyệt. Tối đa 5 ảnh, mỗi ảnh không quá 8 MB.
+            </p>
+          </div>
+          <Button
+            disabled={submitting}
+            onClick={() => storefrontImageInputRef.current?.click()}
+            type="button"
+            variant="outline"
+          >
+            <ImagePlus className="size-4" />
+            Tải ảnh cửa hàng
+          </Button>
+          <Input
+            ref={storefrontImageInputRef}
+            accept="image/jpeg,image/png,image/webp"
+            aria-label="Chọn ảnh cửa hàng"
+            className="sr-only"
+            disabled={submitting}
+            multiple
+            onChange={addStorefrontImages}
+            tabIndex={-1}
+            type="file"
+          />
+          {storefrontImages.length > 0 && (
+            <ul className="space-y-2">
+              {storefrontImages.map((file, index) => (
+                <li
+                  className="flex items-center justify-between gap-3 rounded-xl border border-border px-3 py-2 text-sm"
+                  key={`${file.name}-${file.lastModified}-${index}`}
+                >
+                  <span className="min-w-0 truncate">{file.name}</span>
+                  <Button
+                    aria-label={`Xóa ảnh ${file.name}`}
+                    onClick={() =>
+                      setStorefrontImages((current) =>
+                        current.filter((_, fileIndex) => fileIndex !== index),
+                      )
+                    }
+                    size="sm"
+                    type="button"
+                    variant="ghost"
+                  >
+                    <Trash2 className="size-4" />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          )}
         </CardContent>
       </Card>
 
@@ -465,7 +676,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                       value={item.name}
                     />
                     <MenuPriceInput
-                      index={index}
+                      label={`Giá món ${index + 1}`}
                       onChange={(price) => updateMenuItem(index, { price })}
                       value={item.price ?? null}
                     />

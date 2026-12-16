@@ -1,7 +1,7 @@
 from io import BytesIO
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -15,6 +15,24 @@ from app.services.menu_ocr import (
 )
 
 client = TestClient(app)
+
+
+def make_menu_image(blur_radius: float = 0) -> bytes:
+    image = Image.new("RGB", (768, 1088), "white")
+    draw = ImageDraw.Draw(image)
+    font = ImageFont.load_default()
+    for row in range(18):
+        draw.text(
+            (40, 30 + row * 40),
+            "Pho bo Goi cuon tom thit 120000d",
+            font=font,
+            fill="black",
+        )
+    if blur_radius:
+        image = image.filter(ImageFilter.GaussianBlur(blur_radius))
+    image_buffer = BytesIO()
+    image.save(image_buffer, format="PNG")
+    return image_buffer.getvalue()
 
 
 def make_ocr_data(
@@ -88,8 +106,6 @@ def test_parse_menu_text_detects_unlabelled_vietnamese_address():
 
 
 def test_menu_ocr_endpoint_returns_recognized_values(monkeypatch):
-    image_buffer = BytesIO()
-    Image.new("RGB", (4, 4), "white").save(image_buffer, format="PNG")
     recognized = {
         "name": "Bếp Nhà",
         "address": None,
@@ -100,16 +116,29 @@ def test_menu_ocr_endpoint_returns_recognized_values(monkeypatch):
 
     response = client.post(
         "/api/v1/menu-ocr",
-        files={"image": ("menu.png", image_buffer.getvalue(), "image/png")},
+        files={"image": ("menu.png", make_menu_image(), "image/png")},
     )
 
     assert response.status_code == 200
     assert response.json() == recognized
 
 
+def test_menu_ocr_endpoint_reports_blurry_image(monkeypatch):
+    def reject_blurry_image(_content):
+        raise InvalidMenuImageError("Ảnh menu quá mờ, không thể nhận diện.")
+
+    monkeypatch.setattr(public, "extract_menu_from_image", reject_blurry_image)
+
+    response = client.post(
+        "/api/v1/menu-ocr",
+        files={"image": ("menu.png", make_menu_image(), "image/png")},
+    )
+
+    assert response.status_code == 422
+    assert "Ảnh menu quá mờ" in response.json()["detail"]
+
+
 def test_extract_menu_from_image_runs_vietnamese_ocr(monkeypatch):
-    image_buffer = BytesIO()
-    Image.new("RGB", (768, 1088), "white").save(image_buffer, format="PNG")
     data = make_ocr_data(
         [
             ("SPECIAL MENU", 52, 80),
@@ -147,7 +176,7 @@ def test_extract_menu_from_image_runs_vietnamese_ocr(monkeypatch):
         recognize,
     )
 
-    result = extract_menu_from_image(image_buffer.getvalue())
+    result = extract_menu_from_image(make_menu_image())
 
     assert result["name"] == "Bếp Nhà"
     assert result["address"] == "12 Đường Hoa"
@@ -164,8 +193,6 @@ def test_extract_menu_from_image_runs_vietnamese_ocr(monkeypatch):
 def test_extract_menu_from_image_uses_alternate_segmentation_for_low_confidence(
     monkeypatch,
 ):
-    image_buffer = BytesIO()
-    Image.new("RGB", (768, 1088), "white").save(image_buffer, format="PNG")
     low_confidence_lines = [
         ("MÓN CHÍNH", 52, 390),
         ("Pho bo truyen thong", 52, 440),
@@ -191,7 +218,7 @@ def test_extract_menu_from_image_uses_alternate_segmentation_for_low_confidence(
         ),
     )
 
-    result = extract_menu_from_image(image_buffer.getvalue())
+    result = extract_menu_from_image(make_menu_image())
 
     assert configs == ["--oem 1 --psm 6", "--oem 1 --psm 11"]
     assert result["menu"] == [
@@ -222,3 +249,14 @@ def test_parse_menu_data_detects_two_columns_with_few_items():
 def test_extract_menu_from_image_rejects_non_image_data():
     with pytest.raises(InvalidMenuImageError, match="không phải ảnh hợp lệ"):
         extract_menu_from_image(b"not an image")
+
+
+def test_extract_menu_from_image_rejects_blurry_image_before_ocr(monkeypatch):
+    monkeypatch.setattr(
+        menu_ocr.pytesseract,
+        "image_to_data",
+        lambda *_args, **_kwargs: pytest.fail("OCR must not run for blurry images"),
+    )
+
+    with pytest.raises(InvalidMenuImageError, match="Ảnh menu bị mờ"):
+        extract_menu_from_image(make_menu_image(blur_radius=2))

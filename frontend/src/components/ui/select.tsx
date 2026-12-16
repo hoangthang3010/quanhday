@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronDown, Search } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Check, ChevronDown, Search, X } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,8 @@ type SelectProps = {
   className?: string;
   containerClassName?: string;
   keepOpenOnMapInteraction?: boolean;
+  searchable?: boolean;
+  centered?: boolean;
 };
 
 function normalizeSearch(value: string) {
@@ -43,6 +46,8 @@ export function Select({
   className,
   containerClassName,
   keepOpenOnMapInteraction = false,
+  searchable,
+  centered = false,
 }: SelectProps) {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
@@ -50,7 +55,10 @@ export function Select({
   const rootRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const searchRef = React.useRef<HTMLInputElement>(null);
+  const popupRef = React.useRef<HTMLDivElement>(null);
+  const optionRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
   const listboxId = React.useId();
+  const showSearch = searchable ?? options.length > 8;
 
   const normalizedQuery = normalizeSearch(query.trim());
   const filteredOptions = options.filter((option) =>
@@ -61,9 +69,11 @@ export function Select({
 
   React.useEffect(() => {
     if (!open) return;
-    searchRef.current?.focus();
+    if (showSearch) searchRef.current?.focus();
+    else optionRefs.current[activeIndex]?.focus();
     const handlePointerDown = (event: PointerEvent) => {
       if (!(event.target instanceof Node) || rootRef.current?.contains(event.target)) return;
+      if (popupRef.current?.contains(event.target)) return;
       if (
         keepOpenOnMapInteraction &&
         event.target instanceof Element &&
@@ -73,7 +83,7 @@ export function Select({
     };
     document.addEventListener("pointerdown", handlePointerDown);
     return () => document.removeEventListener("pointerdown", handlePointerDown);
-  }, [keepOpenOnMapInteraction, open]);
+  }, [activeIndex, keepOpenOnMapInteraction, open, showSearch]);
 
   const openMenu = () => {
     if (disabled) return;
@@ -89,7 +99,7 @@ export function Select({
     triggerRef.current?.focus();
   };
 
-  const handleSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setActiveIndex((index) => Math.min(index + 1, filteredOptions.length - 1));
@@ -97,6 +107,10 @@ export function Select({
       event.preventDefault();
       setActiveIndex((index) => Math.max(index - 1, 0));
     } else if (event.key === "Enter") {
+      if (
+        event.target instanceof HTMLButtonElement &&
+        event.target.getAttribute("role") === "option"
+      ) return;
       event.preventDefault();
       if (activeOption) chooseOption(activeOption);
     } else if (event.key === "Escape") {
@@ -105,6 +119,100 @@ export function Select({
       triggerRef.current?.focus();
     }
   };
+
+  const optionList = (
+    <div
+      aria-label={ariaLabel}
+      className={showSearch ? "mt-2 max-h-64 overflow-y-auto" : "max-h-72 overflow-y-auto"}
+      id={listboxId}
+      onKeyDown={handleMenuKeyDown}
+      role="listbox"
+    >
+      {filteredOptions.length > 0 ? (
+        filteredOptions.map((option, index) => {
+          const selected = option.value === value;
+          const active = index === activeIndex;
+          return (
+            <button
+              aria-selected={selected}
+              className={cn(
+                "flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors",
+                active ? "bg-primary/10 text-primary" : "hover:bg-muted",
+                selected && "font-semibold",
+              )}
+              id={`${listboxId}-option-${index}`}
+              key={option.value}
+              onClick={() => chooseOption(option)}
+              onMouseEnter={() => setActiveIndex(index)}
+              ref={(element) => {
+                optionRefs.current[index] = element;
+              }}
+              role="option"
+              tabIndex={active ? 0 : -1}
+              type="button"
+            >
+              <span className="min-w-0 truncate">{option.label}</span>
+              {selected && <Check aria-hidden="true" className="size-4 shrink-0" />}
+            </button>
+          );
+        })
+      ) : (
+        <p className="px-3 py-6 text-center text-sm text-muted-foreground" role="status">
+          Không tìm thấy lựa chọn phù hợp.
+        </p>
+      )}
+    </div>
+  );
+
+  const popup = (
+    <div
+      aria-label={ariaLabel}
+      className={cn(
+        "overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-xl shadow-black/10",
+        centered ? "w-full max-w-sm" : "absolute left-0 top-full z-[2000] mt-2 w-full min-w-56",
+      )}
+      ref={popupRef}
+      role={centered ? "dialog" : undefined}
+      aria-modal={centered ? true : undefined}
+    >
+      {centered && (
+        <div className="mb-2 flex items-center justify-between px-2">
+          <span className="text-sm font-semibold">{ariaLabel ?? "Chọn một mục"}</span>
+          <button
+            aria-label="Đóng danh sách"
+            className="grid size-8 place-items-center rounded-lg hover:bg-muted"
+            onClick={() => setOpen(false)}
+            type="button"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      )}
+      {showSearch && (
+        <label className="relative block">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            aria-label={ariaLabel ? `Tìm ${ariaLabel.toLocaleLowerCase("vi")}` : "Tìm lựa chọn"}
+            aria-activedescendant={activeOption ? `${listboxId}-option-${activeIndex}` : undefined}
+            aria-autocomplete="list"
+            aria-controls={listboxId}
+            autoComplete="off"
+            className="h-10 rounded-xl pl-9 pr-3 shadow-none"
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActiveIndex(0);
+            }}
+            onKeyDown={handleMenuKeyDown}
+            placeholder="Tìm trong danh sách..."
+            ref={searchRef}
+            role="searchbox"
+            value={query}
+          />
+        </label>
+      )}
+      {optionList}
+    </div>
+  );
 
   return (
     <div className={cn("relative min-w-0", containerClassName)} ref={rootRef}>
@@ -142,66 +250,23 @@ export function Select({
         />
       </button>
 
-      {open && (
-        <div className="absolute left-0 top-full z-[2000] mt-2 w-full min-w-56 overflow-hidden rounded-2xl border border-border bg-card p-2 shadow-xl shadow-black/10">
-          <label className="relative block">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              aria-label={ariaLabel ? `Tìm ${ariaLabel.toLocaleLowerCase("vi")}` : "Tìm lựa chọn"}
-              aria-activedescendant={activeOption ? `${listboxId}-option-${activeIndex}` : undefined}
-              aria-autocomplete="list"
-              aria-controls={listboxId}
-              autoComplete="off"
-              className="h-10 rounded-xl pl-9 pr-3 shadow-none"
-              onChange={(event) => {
-                setQuery(event.target.value);
-                setActiveIndex(0);
+      {open &&
+        (centered ? (
+          typeof document !== "undefined" &&
+          createPortal(
+            <div
+              className="fixed inset-0 z-[5000] grid place-items-center bg-black/40 p-4 backdrop-blur-[1px]"
+              onClick={(event) => {
+                if (event.target === event.currentTarget) setOpen(false);
               }}
-              onKeyDown={handleSearchKeyDown}
-              placeholder="Tìm trong danh sách..."
-              ref={searchRef}
-              role="searchbox"
-              value={query}
-            />
-          </label>
-          <div
-            aria-label={ariaLabel}
-            className="mt-2 max-h-64 overflow-y-auto"
-            id={listboxId}
-            role="listbox"
-          >
-            {filteredOptions.length > 0 ? (
-              filteredOptions.map((option, index) => {
-                const selected = option.value === value;
-                const active = index === activeIndex;
-                return (
-                  <button
-                    aria-selected={selected}
-                    className={cn(
-                      "flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors",
-                      active ? "bg-primary/10 text-primary" : "hover:bg-muted",
-                      selected && "font-semibold",
-                    )}
-                    id={`${listboxId}-option-${index}`}
-                    key={option.value}
-                    onClick={() => chooseOption(option)}
-                    onMouseEnter={() => setActiveIndex(index)}
-                    role="option"
-                    type="button"
-                  >
-                    <span className="min-w-0 truncate">{option.label}</span>
-                    {selected && <Check aria-hidden="true" className="size-4 shrink-0" />}
-                  </button>
-                );
-              })
-            ) : (
-              <p className="px-3 py-6 text-center text-sm text-muted-foreground" role="status">
-                Không tìm thấy lựa chọn phù hợp.
-              </p>
-            )}
-          </div>
-        </div>
-      )}
+            >
+              {popup}
+            </div>,
+            document.body,
+          )
+        ) : (
+          popup
+        ))}
     </div>
   );
 }

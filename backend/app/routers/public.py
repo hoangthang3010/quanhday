@@ -1,17 +1,24 @@
 import asyncio
+import json
 import uuid
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Request, UploadFile, status
+from fastapi.exceptions import RequestValidationError
 from pytesseract import TesseractError, TesseractNotFoundError
+from pydantic import ValidationError
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.datastructures import UploadFile as StarletteUploadFile
+from starlette.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
 
 from app.db.session import get_session
 from app.models import Area, Business, BusinessSuggestion, Category
 from app.schemas.public import (
     AreaOut,
+    BusinessClosedReportIn,
     BusinessEditProposalIn,
     BusinessOut,
     BusinessPage,
@@ -20,12 +27,97 @@ from app.schemas.public import (
     CategoryOut,
     MenuItemOut,
 )
+from app.services.business_media import (
+    MAX_BUSINESS_IMAGE_BYTES,
+    MAX_BUSINESS_IMAGE_TOTAL_BYTES,
+    MAX_BUSINESS_IMAGES,
+    InvalidBusinessImageError,
+    delete_business_media,
+    get_business_media_path,
+    store_business_image,
+)
 from app.services.menu_ocr import InvalidMenuImageError, extract_menu_from_image
 from app.services.businesses import get_business, get_menu, list_businesses
 
 router = APIRouter()
 MAX_MENU_IMAGE_BYTES = 8 * 1024 * 1024
 _menu_ocr_lock = asyncio.Lock()
+_BUSINESS_IMAGE_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
+
+
+async def _proposal_request_data(
+    request: Request,
+    schema: type[BusinessProposalCreateIn] | type[BusinessEditProposalIn],
+):
+    image_uploads: list[tuple[bytes, str]] = []
+    if request.headers.get("content-type", "").startswith("multipart/form-data"):
+        form = await request.form()
+        raw_payload = form.get("payload")
+        if not isinstance(raw_payload, str):
+            raise HTTPException(status_code=422, detail="Thiếu nội dung đề xuất.")
+        try:
+            payload_data = json.loads(raw_payload)
+        except json.JSONDecodeError as error:
+            raise HTTPException(status_code=422, detail="Nội dung đề xuất không hợp lệ.") from error
+        uploads = form.getlist("images")
+        if len(uploads) > MAX_BUSINESS_IMAGES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Chỉ được tải tối đa {MAX_BUSINESS_IMAGES} ảnh cửa hàng.",
+            )
+        total_bytes = 0
+        for upload in uploads:
+            if not isinstance(upload, StarletteUploadFile):
+                raise HTTPException(status_code=422, detail="Tệp ảnh cửa hàng không hợp lệ.")
+            if upload.content_type not in _BUSINESS_IMAGE_CONTENT_TYPES:
+                raise HTTPException(
+                    status_code=415,
+                    detail="Chỉ hỗ trợ ảnh cửa hàng JPEG, PNG hoặc WebP.",
+                )
+            content = await upload.read(MAX_BUSINESS_IMAGE_BYTES + 1)
+            await upload.close()
+            if len(content) > MAX_BUSINESS_IMAGE_BYTES:
+                raise HTTPException(
+                    status_code=413,
+                    detail="Mỗi ảnh cửa hàng không được vượt quá 8 MB.",
+                )
+            total_bytes += len(content)
+            if total_bytes > MAX_BUSINESS_IMAGE_TOTAL_BYTES:
+                raise HTTPException(status_code=413, detail="Tổng dung lượng ảnh quá lớn.")
+            image_uploads.append((content, upload.filename or f"Ảnh {len(image_uploads) + 1}"))
+        if not isinstance(payload_data, dict):
+            raise HTTPException(status_code=422, detail="Nội dung đề xuất không hợp lệ.")
+    else:
+        try:
+            payload_data = await request.json()
+        except (json.JSONDecodeError, ValueError) as error:
+            raise HTTPException(status_code=422, detail="Nội dung đề xuất không hợp lệ.") from error
+
+    try:
+        payload = schema.model_validate(payload_data)
+    except ValidationError as error:
+        raise RequestValidationError(error.errors()) from error
+    return payload, image_uploads
+
+
+def _store_proposal_images(image_uploads: list[tuple[bytes, str]]) -> list[dict[str, object]]:
+    stored: list[dict[str, object]] = []
+    try:
+        for index, (content, filename) in enumerate(image_uploads):
+            stored.append(store_business_image(content, filename, index))
+    except InvalidBusinessImageError:
+        delete_business_media([str(item["id"]) for item in stored])
+        raise
+    return stored
+
+
+async def _store_proposal_images_async(
+    image_uploads: list[tuple[bytes, str]],
+) -> list[dict[str, object]]:
+    try:
+        return await run_in_threadpool(_store_proposal_images, image_uploads)
+    except InvalidBusinessImageError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 
 @router.post("/menu-ocr")
@@ -53,6 +145,21 @@ async def menu_ocr(image: UploadFile = File(...)):
         raise HTTPException(status_code=422, detail="Không thể đọc chữ trong ảnh menu.") from error
 
 
+@router.get("/media/{media_id}")
+async def business_media(media_id: uuid.UUID):
+    media_path = get_business_media_path(media_id)
+    if not media_path.is_file():
+        raise HTTPException(status_code=404, detail="Không tìm thấy ảnh.")
+    return FileResponse(
+        media_path,
+        media_type="image/webp",
+        headers={
+            "Cache-Control": "public, max-age=31536000, immutable",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
 async def _validate_proposal_taxonomy(
     session: AsyncSession, category_id: uuid.UUID, area_id: uuid.UUID
 ) -> None:
@@ -76,14 +183,22 @@ async def _validate_proposal_taxonomy(
     status_code=status.HTTP_201_CREATED,
 )
 async def suggest_business(
-    payload: BusinessProposalCreateIn,
+    request: Request,
     session: AsyncSession = Depends(get_session),
 ):
+    payload, image_uploads = await _proposal_request_data(request, BusinessProposalCreateIn)
     await _validate_proposal_taxonomy(session, payload.category_id, payload.area_id)
+    stored_images = await _store_proposal_images_async(image_uploads)
     data = payload.model_dump(
         mode="json",
         exclude={"submitter_name", "submitter_contact", "note"},
     )
+    if stored_images:
+        data["images"] = [
+            {key: value for key, value in image.items() if key != "id"}
+            for image in stored_images
+        ]
+        data["_uploaded_media_ids"] = [str(image["id"]) for image in stored_images]
     suggestion = BusinessSuggestion(
         kind="new_business",
         payload=data,
@@ -92,7 +207,16 @@ async def suggest_business(
         note=payload.note,
     )
     session.add(suggestion)
-    await session.commit()
+    try:
+        await session.commit()
+    except SQLAlchemyError as error:
+        await session.rollback()
+        await run_in_threadpool(
+            delete_business_media, [str(image["id"]) for image in stored_images]
+        )
+        if isinstance(error, IntegrityError):
+            raise HTTPException(status_code=409, detail="Không thể lưu đề xuất.") from error
+        raise
     await session.refresh(suggestion)
     return {"id": suggestion.id, "status": suggestion.status}
 
@@ -104,7 +228,7 @@ async def suggest_business(
 )
 async def suggest_business_edit(
     slug: str,
-    payload: BusinessEditProposalIn,
+    request: Request,
     session: AsyncSession = Depends(get_session),
 ):
     business = await session.scalar(
@@ -116,6 +240,7 @@ async def suggest_business_edit(
     )
     if business is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
+    payload, image_uploads = await _proposal_request_data(request, BusinessEditProposalIn)
     changes = payload.model_dump(
         mode="json",
         exclude_unset=True,
@@ -126,10 +251,61 @@ async def suggest_business_edit(
     if category_id is None or area_id is None:
         raise HTTPException(status_code=422, detail="Danh mục và khu vực không được để trống.")
     await _validate_proposal_taxonomy(session, uuid.UUID(str(category_id)), uuid.UUID(str(area_id)))
+    if "delivery_available" in changes and changes["delivery_available"] is not True:
+        changes["delivery_fee"] = None
+    stored_images = await _store_proposal_images_async(image_uploads)
+    if stored_images:
+        changes["images"] = [
+            {key: value for key, value in image.items() if key != "id"}
+            for image in stored_images
+        ]
+        changes["_uploaded_media_ids"] = [str(image["id"]) for image in stored_images]
     suggestion = BusinessSuggestion(
         kind="edit_business",
         business_id=business.id,
         payload=changes,
+        submitter_name=payload.submitter_name,
+        submitter_contact=payload.submitter_contact,
+        note=payload.note,
+    )
+    session.add(suggestion)
+    try:
+        await session.commit()
+    except SQLAlchemyError as error:
+        await session.rollback()
+        await run_in_threadpool(
+            delete_business_media, [str(image["id"]) for image in stored_images]
+        )
+        if isinstance(error, IntegrityError):
+            raise HTTPException(status_code=409, detail="Không thể lưu đề xuất.") from error
+        raise
+    await session.refresh(suggestion)
+    return {"id": suggestion.id, "status": suggestion.status}
+
+
+@router.post(
+    "/businesses/{slug}/closed-suggestions",
+    response_model=BusinessSuggestionCreatedOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def suggest_business_closed(
+    slug: str,
+    payload: BusinessClosedReportIn,
+    session: AsyncSession = Depends(get_session),
+):
+    business = await session.scalar(
+        select(Business).where(
+            Business.slug == slug,
+            Business.status == "approved",
+            Business.deleted_at.is_(None),
+        )
+    )
+    if business is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
+    suggestion = BusinessSuggestion(
+        kind="closed_business",
+        business_id=business.id,
+        payload={},
         submitter_name=payload.submitter_name,
         submitter_contact=payload.submitter_contact,
         note=payload.note,

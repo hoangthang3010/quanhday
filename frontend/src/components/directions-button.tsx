@@ -6,7 +6,15 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { googleMapsDirectionsUrl, googleMapsDirectionsUrlFrom } from "@/lib/utils";
 
-export function DirectionsButton({ lat, lng }: { lat: number; lng: number }) {
+export function DirectionsButton({
+  lat,
+  lng,
+  size,
+}: {
+  lat: number;
+  lng: number;
+  size?: "default" | "sm";
+}) {
   const [locating, setLocating] = useState(false);
 
   const openDirections = () => {
@@ -39,7 +47,7 @@ export function DirectionsButton({ lat, lng }: { lat: number; lng: number }) {
   };
 
   return (
-    <Button onClick={openDirections} type="button">
+    <Button onClick={openDirections} size={size} type="button">
       {locating ? "Đang lấy vị trí..." : "Chỉ đường"}
     </Button>
   );

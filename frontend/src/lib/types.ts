@@ -65,6 +65,9 @@ export type Business = {
   website: string | null;
   price_level: number | null;
   service_modes?: ServiceMode[];
+  delivery_available?: boolean | null;
+  delivery_fee?: number | null;
+  permanently_closed?: boolean;
   links: BusinessLink[];
   is_open_now?: boolean | null;
   opening_status?: OpeningStatus;
@@ -158,6 +161,8 @@ export type BusinessInput = {
   links?: BusinessLinkInput[];
   price_level?: number | null;
   service_modes?: ServiceMode[];
+  delivery_available?: boolean | null;
+  delivery_fee?: number | null;
   lat?: number | null;
   lng?: number | null;
   hours?: BusinessHour[];
@@ -189,6 +194,8 @@ export type BusinessProposalInput = {
   phone?: string | null;
   price_level?: number | null;
   service_modes?: ServiceMode[];
+  delivery_available?: boolean | null;
+  delivery_fee?: number | null;
   lat?: number | null;
   lng?: number | null;
   links?: BusinessLinkInput[];
@@ -200,7 +207,7 @@ export type BusinessProposalInput = {
 
 export type BusinessSuggestion = {
   id: string;
-  kind: "new_business" | "edit_business";
+  kind: "new_business" | "edit_business" | "closed_business";
   business_id: string | null;
   business_name: string | null;
   payload: Record<string, unknown>;

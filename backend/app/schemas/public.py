@@ -46,6 +46,12 @@ class ProposalMeta(BaseModel):
     note: Optional[str] = Field(default=None, max_length=3000)
 
 
+class BusinessImageProposalIn(BaseModel):
+    image_url: str = Field(min_length=1, max_length=1000)
+    alt_text: Optional[str] = Field(default=None, max_length=300)
+    sort_order: int = Field(default=0, ge=0)
+
+
 class MenuItemProposalIn(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     category_name: Optional[str] = Field(default=None, max_length=120)
@@ -79,6 +85,8 @@ class BusinessProposalCreateIn(ProposalMeta):
     phone: Optional[str] = Field(default=None, max_length=40)
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
     service_modes: list[ServiceMode] = Field(default_factory=list)
+    delivery_available: Optional[bool] = None
+    delivery_fee: Optional[int] = Field(default=None, ge=0)
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
     links: list[BusinessLinkIn] = Field(default_factory=list, max_length=30)
@@ -102,6 +110,12 @@ class BusinessProposalCreateIn(ProposalMeta):
         return modes
 
     @model_validator(mode="after")
+    def validate_delivery_fee(self):
+        if self.delivery_fee is not None and self.delivery_available is not True:
+            raise ValueError("Chỉ nhập phí ship khi xác nhận có ship.")
+        return self
+
+    @model_validator(mode="after")
     def validate_coordinates(self):
         if (self.lat is None) != (self.lng is None):
             raise ValueError("lat và lng phải được truyền cùng nhau.")
@@ -120,6 +134,8 @@ class BusinessEditProposalIn(ProposalMeta):
     phone: Optional[str] = Field(default=None, max_length=40)
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
     service_modes: Optional[list[ServiceMode]] = None
+    delivery_available: Optional[bool] = None
+    delivery_fee: Optional[int] = Field(default=None, ge=0)
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
     links: Optional[list[BusinessLinkIn]] = Field(default=None, max_length=30)
@@ -157,7 +173,13 @@ class BusinessEditProposalIn(ProposalMeta):
             raise ValueError("lat và lng phải được truyền cùng nhau.")
         if self.lat == 0 and self.lng == 0:
             raise ValueError("Tọa độ 0,0 không hợp lệ.")
+        if self.delivery_fee is not None and self.delivery_available is not True:
+            raise ValueError("Chỉ nhập phí ship khi xác nhận có ship.")
         return self
+
+
+class BusinessClosedReportIn(ProposalMeta):
+    pass
 
 
 class BusinessSuggestionCreatedOut(BaseModel):
@@ -228,6 +250,9 @@ class BusinessOut(BaseModel):
     website: Optional[str]
     price_level: Optional[int]
     service_modes: list[ServiceMode] = Field(default_factory=list)
+    delivery_available: Optional[bool] = None
+    delivery_fee: Optional[int] = None
+    permanently_closed: bool = False
     links: list[BusinessLinkOut] = Field(default_factory=list)
     is_open_now: Optional[bool] = None
     opening_status: OpeningStatus = "unknown"

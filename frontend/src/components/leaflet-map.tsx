@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { Crosshair, LocateFixed, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
+import { DirectionsButton } from "@/components/directions-button";
+import { Button } from "@/components/ui/button";
 import {
   AttributionControl,
   Circle,
@@ -312,7 +314,30 @@ export function LeafletMap({
                   : "Hình thức phục vụ: chưa cập nhật"}
               </p>
               <p className="mt-1 text-xs text-gray-600">{formatPriceLevel(business.price_level)}</p>
+              <p className="mt-1 text-xs text-gray-600">
+                {business.delivery_available === true
+                  ? `Có ship${business.delivery_fee !== null && business.delivery_fee !== undefined
+                    ? ` · ${new Intl.NumberFormat("vi-VN").format(business.delivery_fee)}đ`
+                    : ""}`
+                  : business.delivery_available === false
+                    ? "Không nhận ship"
+                    : "Chưa cập nhật ship"}
+              </p>
               {business.address && <p className="mt-1 text-xs text-gray-600">{business.address}</p>}
+              {business.has_location && business.lat !== null && business.lng !== null && (
+                <div className="mt-3 flex flex-nowrap gap-2">
+                  <Button asChild className="h-8 px-2 text-xs" size="sm" variant="outline">
+                    <a
+                      href={`https://www.google.com/maps/search/?api=1&query=${business.lat},${business.lng}`}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      Mở bằng Google Maps
+                    </a>
+                  </Button>
+                  <DirectionsButton lat={business.lat} lng={business.lng} size="sm" />
+                </div>
+              )}
             </div>
           </Popup>
         </Marker>

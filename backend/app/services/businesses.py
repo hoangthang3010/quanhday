@@ -169,7 +169,9 @@ async def list_businesses(
         )
     )
     if open_now:
-        base_conditions.append(_open_now_condition(now))
+        base_conditions.extend(
+            (Business.permanently_closed.is_(False), _open_now_condition(now))
+        )
 
     spatial_conditions = []
     if has_location is not None:
@@ -250,9 +252,20 @@ async def list_businesses(
                 website=business.website,
                 price_level=business.price_level,
                 service_modes=business.service_modes or [],
+                delivery_available=business.delivery_available,
+                delivery_fee=business.delivery_fee,
+                permanently_closed=business.permanently_closed,
                 links=business.links,
-                is_open_now=_is_open_now(business.hours, now),
-                opening_status=_opening_status(business.hours, now),
+                is_open_now=(
+                    False
+                    if business.permanently_closed
+                    else _is_open_now(business.hours, now)
+                ),
+                opening_status=(
+                    "closed"
+                    if business.permanently_closed
+                    else _opening_status(business.hours, now)
+                ),
                 lat=float(lat_value) if lat_value is not None else None,
                 lng=float(lng_value) if lng_value is not None else None,
                 has_location=business.has_location,
@@ -315,9 +328,18 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
         website=business.website,
         price_level=business.price_level,
         service_modes=business.service_modes or [],
+        delivery_available=business.delivery_available,
+        delivery_fee=business.delivery_fee,
+        permanently_closed=business.permanently_closed,
         links=business.links,
-        is_open_now=_is_open_now(business.hours, now),
-        opening_status=_opening_status(business.hours, now),
+        is_open_now=(
+            False if business.permanently_closed else _is_open_now(business.hours, now)
+        ),
+        opening_status=(
+            "closed"
+            if business.permanently_closed
+            else _opening_status(business.hours, now)
+        ),
         lat=float(lat) if lat is not None else None,
         lng=float(lng) if lng is not None else None,
         has_location=business.has_location,

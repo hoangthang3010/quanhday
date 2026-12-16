@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth-provider";
@@ -21,6 +22,9 @@ const fieldLabels: Record<string, string> = {
   phone: "Số điện thoại",
   price_level: "Mức giá",
   service_modes: "Hình thức phục vụ",
+  delivery_available: "Có ship",
+  delivery_fee: "Phí ship (đ)",
+  images: "Ảnh cửa hàng",
   menu: "Menu món ăn",
   lat: "Vĩ độ",
   lng: "Kinh độ",
@@ -103,7 +107,13 @@ export function AdminSuggestions() {
           <CardContent className="space-y-4 p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <Badge>{item.kind === "new_business" ? "Đề xuất thêm quán" : "Góp ý chỉnh sửa"}</Badge>
+                <Badge>
+                  {item.kind === "new_business"
+                    ? "Đề xuất thêm quán"
+                    : item.kind === "closed_business"
+                      ? "Báo quán đã đóng cửa"
+                      : "Góp ý chỉnh sửa"}
+                </Badge>
                 <h3 className="mt-2 text-lg font-bold">
                   {item.kind === "new_business"
                     ? textValue(item.payload.name)
@@ -139,7 +149,33 @@ export function AdminSuggestions() {
                   <dt className="text-xs font-semibold text-muted-foreground">
                     {fieldLabels[key] ?? key}
                   </dt>
-                  {key === "links" && Array.isArray(value) ? (
+                  {key === "images" && Array.isArray(value) ? (
+                    <dd className="mt-1 flex flex-wrap gap-2">
+                      {value.map((raw, index) => {
+                        if (!isRecord(raw) || typeof raw.image_url !== "string") {
+                          return <p className="text-sm" key={index}>{textValue(raw)}</p>;
+                        }
+                        return (
+                          <a
+                            className="block"
+                            href={raw.image_url}
+                            key={index}
+                            rel="noreferrer"
+                            target="_blank"
+                          >
+                            <Image
+                              alt={typeof raw.alt_text === "string" ? raw.alt_text : "Ảnh cửa hàng"}
+                              className="size-24 rounded-lg object-cover"
+                              height={96}
+                              src={raw.image_url}
+                              unoptimized
+                              width={96}
+                            />
+                          </a>
+                        );
+                      })}
+                    </dd>
+                  ) : key === "links" && Array.isArray(value) ? (
                     <dd className="mt-1 space-y-1">
                       {value.map((raw, index) => {
                         if (!raw || typeof raw !== "object" || !("label" in raw) || !("url" in raw)) {
@@ -171,7 +207,7 @@ export function AdminSuggestions() {
                           <p className="text-sm" key={index}>
                             <span className="font-semibold">{textValue(raw.name)}</span>
                             {raw.category_name ? ` · ${textValue(raw.category_name)}` : ""}
-                            {price ? ` · ${price}` : ""}
+                            {price ? ` · ${price}` : " · Chưa cập nhật giá"}
                           </p>
                         );
                       })}
