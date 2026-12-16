@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 export const metadata = {
   title: "Đăng nhập",
   description: "Đăng nhập Quanh Đây để quản lý cơ sở kinh doanh.",
+  robots: { index: false, follow: false },
 };
 
 export default function LoginPage() {

@@ -3,7 +3,7 @@
 import L from "leaflet";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Crosshair, LocateFixed, Minus, Plus } from "lucide-react";
+import { Crosshair, LocateFixed, MapPinned, Minus, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { DirectionsButton } from "@/components/directions-button";
 import { Button } from "@/components/ui/button";
@@ -291,16 +291,17 @@ export function LeafletMap({
           title={`${getCategoryLabel(business)} · ${business.name}`}
         >
           <Popup autoPanPaddingTopLeft={[8, 64]}>
-            <div className="min-w-40">
-              <p className="text-xs font-semibold text-primary">
-                {getCategoryLabel(business)}
-              </p>
-              <Link className="font-semibold text-orange-700" href={`/businesses/${business.slug}`}>
-                {business.name}
+            <div className="w-64 space-y-2 text-sm">
+              <p className="text-xs font-semibold text-primary">{getCategoryLabel(business)}</p>
+              <Link
+                className="block font-semibold text-orange-700 hover:underline"
+                href={`/businesses/${business.slug}`}
+              >
+                Tên quán: {business.name}
               </Link>
-              <p className="mt-2"><OpeningStatusTag business={business} /></p>
+              <p className="text-xs"><OpeningStatusTag business={business} /></p>
               {radiusM !== undefined && (
-                <p className="mt-1 text-xs text-gray-600">
+                <p className="text-xs text-gray-600">
                   Cách bạn khoảng{" "}
                   {formatDistance(
                     distanceInMeters(center[0], center[1], business.lat, business.lng),
@@ -308,34 +309,57 @@ export function LeafletMap({
                   · đường thẳng
                 </p>
               )}
-              <p className="mt-1 text-xs text-gray-600">
+              <p className="text-xs leading-relaxed text-gray-700">
+                <span className="font-semibold">Hình thức phục vụ:</span>{" "}
                 {(business.service_modes ?? []).length > 0
-                  ? (business.service_modes ?? []).map((mode) => serviceModeLabels[mode]).join(" · ")
-                  : "Hình thức phục vụ: chưa cập nhật"}
+                  ? (business.service_modes ?? []).map((mode) => serviceModeLabels[mode]).join(", ")
+                  : "Chưa cập nhật"}
               </p>
-              <p className="mt-1 text-xs text-gray-600">{formatPriceLevel(business.price_level)}</p>
-              <p className="mt-1 text-xs text-gray-600">
-                {business.delivery_available === true
-                  ? `Có ship${business.delivery_fee !== null && business.delivery_fee !== undefined
-                    ? ` · ${new Intl.NumberFormat("vi-VN").format(business.delivery_fee)}đ`
-                    : ""}`
-                  : business.delivery_available === false
-                    ? "Không nhận ship"
-                    : "Chưa cập nhật ship"}
+              <p className="text-xs text-gray-700">
+                <span className="font-semibold">Giá:</span>{" "}
+                {business.menu_min_price !== null &&
+                business.menu_min_price !== undefined &&
+                business.menu_max_price !== null &&
+                business.menu_max_price !== undefined
+                  ? business.menu_min_price === business.menu_max_price
+                    ? `${new Intl.NumberFormat("vi-VN").format(business.menu_min_price)}đ`
+                    : `${new Intl.NumberFormat("vi-VN").format(business.menu_min_price)}đ ~ ${new Intl.NumberFormat("vi-VN").format(business.menu_max_price)}đ`
+                  : formatPriceLevel(business.price_level)}
               </p>
-              {business.address && <p className="mt-1 text-xs text-gray-600">{business.address}</p>}
+              {business.delivery_available === true && (
+                <p className="text-xs leading-relaxed text-gray-700">
+                  <span className="font-semibold">Giao hàng:</span>{" "}
+                  {business.delivery_info || "Có nhận giao hàng"}
+                </p>
+              )}
+              {business.address && (
+                <p className="text-xs leading-relaxed text-gray-700">
+                  <span className="font-semibold">Địa chỉ:</span> {business.address}
+                </p>
+              )}
               {business.has_location && business.lat !== null && business.lng !== null && (
-                <div className="mt-3 flex flex-nowrap gap-2">
-                  <Button asChild className="h-8 px-2 text-xs" size="sm" variant="outline">
+                <div className="flex flex-nowrap gap-2 border-t border-gray-200 pt-2">
+                  <Button
+                    asChild
+                    className="h-8 flex-1 gap-1 px-2 text-xs"
+                    size="sm"
+                    variant="outline"
+                  >
                     <a
                       href={`https://www.google.com/maps/search/?api=1&query=${business.lat},${business.lng}`}
                       rel="noreferrer"
                       target="_blank"
                     >
-                      Mở bằng Google Maps
+                      <MapPinned aria-hidden="true" className="size-3.5" />
+                      Google Maps
                     </a>
                   </Button>
-                  <DirectionsButton lat={business.lat} lng={business.lng} size="sm" />
+                  <DirectionsButton
+                    className="h-8 flex-1 gap-1 px-2 text-xs"
+                    lat={business.lat}
+                    lng={business.lng}
+                    size="sm"
+                  />
                 </div>
               )}
             </div>

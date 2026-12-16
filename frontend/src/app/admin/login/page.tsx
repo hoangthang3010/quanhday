@@ -7,6 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 export const metadata = {
   title: "Đăng nhập quản trị",
   description: "Đăng nhập khu vực quản trị Quanh Đây.",
+  robots: { index: false, follow: false },
 };
 
 export default function AdminLoginPage() {

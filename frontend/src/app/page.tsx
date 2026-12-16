@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Clock3, MapPin, Search, Sparkles } from "lucide-react";
 
 import { BusinessCard } from "@/components/business-card";
@@ -12,6 +13,13 @@ import { ApiError, getBusinesses, getCategories, isNotFound } from "@/lib/api";
 import type { BusinessPage, Category } from "@/lib/types";
 
 export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: "Quán ăn, cà phê và dịch vụ tại Ocean Park, Gia Lâm",
+  description:
+    "Tìm quán ngon, xem menu và giá, khám phá cửa hàng và dịch vụ quanh Vinhomes Ocean Park, Gia Lâm.",
+  alternates: { canonical: "/" },
+};
 
 const categoryEmojis: Record<string, string> = {
   "quan-an": "🍜",

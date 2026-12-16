@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 
 import { getBusinesses } from "@/lib/api";
+import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
+  const siteUrl = SITE_URL.origin;
   const firstPage = await getBusinesses({ area: "ocean-park", page: 1, page_size: 100 }, { revalidate: 300 });
   const pageCount = Math.ceil(firstPage.total / firstPage.page_size);
   const remainingPages = await Promise.all(

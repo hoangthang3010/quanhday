@@ -42,7 +42,7 @@ const blankBusiness: BusinessInput = {
   price_level: null,
   service_modes: [],
   delivery_available: null,
-  delivery_fee: null,
+  delivery_info: null,
   links: [],
   lat: null,
   lng: null,
@@ -75,37 +75,6 @@ function parseMenu(value: string): MenuItemInput[] {
 
 function toTime(value: string) {
   return value.slice(0, 5);
-}
-
-function DeliveryFeeInput({
-  value,
-  onChange,
-}: {
-  value: number | null;
-  onChange: (value: number | null) => void;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(value?.toString() ?? "");
-
-  return (
-    <Input
-      aria-label="Phí ship (đ)"
-      inputMode="numeric"
-      onBlur={() => setEditing(false)}
-      onChange={(event) => {
-        const digits = event.target.value.replace(/\D/g, "");
-        setDraft(digits);
-        onChange(digits ? Number(digits) : null);
-      }}
-      onFocus={() => {
-        setDraft(value?.toString() ?? "");
-        setEditing(true);
-      }}
-      placeholder="Nhập phí ship"
-      type="text"
-      value={editing ? draft : value === null ? "" : new Intl.NumberFormat("vi-VN").format(value)}
-    />
-  );
 }
 
 export function OwnerDashboard() {
@@ -179,7 +148,7 @@ export function OwnerDashboard() {
       price_level: business.price_level,
       service_modes: business.service_modes ?? [],
       delivery_available: business.delivery_available ?? null,
-      delivery_fee: business.delivery_fee ?? null,
+      delivery_info: business.delivery_info ?? "",
       links: (business.links ?? []).map(({ kind, label, url, sort_order }) => ({
         kind,
         label,
@@ -549,7 +518,7 @@ export function OwnerDashboard() {
                           ...current,
                           delivery_available:
                             value === "yes" ? true : value === "no" ? false : null,
-                          delivery_fee: value === "yes" ? current.delivery_fee : null,
+                          delivery_info: value === "yes" ? current.delivery_info : null,
                         }))
                       }
                       options={[
@@ -568,12 +537,14 @@ export function OwnerDashboard() {
                   </label>
                   {form.delivery_available === true && (
                     <label className="space-y-1.5 text-sm font-medium">
-                      Phí ship (đ)
-                      <DeliveryFeeInput
-                        onChange={(delivery_fee) =>
-                          setForm((current) => ({ ...current, delivery_fee }))
+                      Thông tin giao hàng
+                      <Input
+                        maxLength={500}
+                        onChange={(event) =>
+                          setForm((current) => ({ ...current, delivery_info: event.target.value }))
                         }
-                        value={form.delivery_fee ?? null}
+                        placeholder="Ví dụ: Giao trong khu vực Ocean Park"
+                        value={form.delivery_info ?? ""}
                       />
                     </label>
                   )}

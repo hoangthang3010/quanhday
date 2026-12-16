@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { getBusiness, getBusinessMenu, isNotFound } from "@/lib/api";
+import { SITE_URL } from "@/lib/site";
 import {
   externalUrl,
   formatPrice,
@@ -45,12 +46,27 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   try {
     const business = await getBusiness(slug);
+    const rawDescription =
+      business.description?.trim() ||
+      `${business.name} tại ${business.address ?? "Ocean Park, Gia Lâm"}. Xem thông tin, giờ mở cửa và chỉ đường trên Quanh Đây.`;
+    const description =
+      rawDescription.length > 160 ? `${rawDescription.slice(0, 157).trimEnd()}…` : rawDescription;
+    const canonical = `/businesses/${business.slug}`;
     return {
       title: business.name,
-      description: business.description ?? `${business.name} tại ${business.address ?? "Ocean Park, Gia Lâm"}.`,
+      description,
+      alternates: { canonical },
       openGraph: {
+        type: "website",
+        url: canonical,
         title: business.name,
-        description: business.description ?? "Khám phá địa điểm ăn uống tại Ocean Park trên Quanh Đây.",
+        description,
+        images: business.images[0]?.image_url ? [business.images[0].image_url] : undefined,
+      },
+      twitter: {
+        card: "summary_large_image",
+        title: business.name,
+        description,
         images: business.images[0]?.image_url ? [business.images[0].image_url] : undefined,
       },
     };
@@ -111,11 +127,25 @@ export default async function BusinessDetailPage({ params }: PageProps) {
     ));
   const structuredData = {
     "@context": "https://schema.org",
-    "@type": "Restaurant",
+    "@type":
+      business.category_slug === "quan-an" || business.category_slug === "nha-hang"
+        ? "Restaurant"
+        : "LocalBusiness",
     name: business.name,
     description: business.description ?? undefined,
     telephone: business.phone ?? undefined,
-    url: business.website ? externalUrl(business.website) : undefined,
+    url: new URL(`/businesses/${business.slug}`, SITE_URL).toString(),
+    image: business.images[0]?.image_url
+      ? new URL(business.images[0].image_url, SITE_URL).toString()
+      : undefined,
+    priceRange:
+      business.menu_min_price !== null &&
+      business.menu_min_price !== undefined &&
+      business.menu_max_price !== null &&
+      business.menu_max_price !== undefined
+        ? `${formatPrice(business.menu_min_price)} - ${formatPrice(business.menu_max_price)}`
+        : undefined,
+    sameAs: (business.links ?? []).map((link) => externalUrl(link.url)),
     address: business.address
       ? { "@type": "PostalAddress", streetAddress: business.address, addressLocality: "Gia Lâm", addressRegion: "Hà Nội", addressCountry: "VN" }
       : undefined,
@@ -213,9 +243,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
               </div>
               <p className="mt-2 text-sm text-muted-foreground">
                 {business.delivery_available === true
-                  ? `Có ship${business.delivery_fee !== null && business.delivery_fee !== undefined
-                    ? ` · Phí ship ${formatPrice(business.delivery_fee)}`
-                    : " · Chưa cập nhật phí ship"}`
+                  ? `Giao hàng: ${business.delivery_info || "Có nhận giao hàng"}`
                   : business.delivery_available === false
                     ? "Không nhận ship"
                     : "Chưa cập nhật thông tin ship"}

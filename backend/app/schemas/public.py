@@ -86,7 +86,7 @@ class BusinessProposalCreateIn(ProposalMeta):
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
     service_modes: list[ServiceMode] = Field(default_factory=list)
     delivery_available: Optional[bool] = None
-    delivery_fee: Optional[int] = Field(default=None, ge=0)
+    delivery_info: Optional[str] = Field(default=None, max_length=500)
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
     links: list[BusinessLinkIn] = Field(default_factory=list, max_length=30)
@@ -110,9 +110,9 @@ class BusinessProposalCreateIn(ProposalMeta):
         return modes
 
     @model_validator(mode="after")
-    def validate_delivery_fee(self):
-        if self.delivery_fee is not None and self.delivery_available is not True:
-            raise ValueError("Chỉ nhập phí ship khi xác nhận có ship.")
+    def validate_delivery_info(self):
+        if self.delivery_info is not None and self.delivery_available is not True:
+            raise ValueError("Chỉ nhập thông tin giao hàng khi xác nhận có ship.")
         return self
 
     @model_validator(mode="after")
@@ -135,7 +135,7 @@ class BusinessEditProposalIn(ProposalMeta):
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
     service_modes: Optional[list[ServiceMode]] = None
     delivery_available: Optional[bool] = None
-    delivery_fee: Optional[int] = Field(default=None, ge=0)
+    delivery_info: Optional[str] = Field(default=None, max_length=500)
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
     links: Optional[list[BusinessLinkIn]] = Field(default=None, max_length=30)
@@ -173,8 +173,8 @@ class BusinessEditProposalIn(ProposalMeta):
             raise ValueError("lat và lng phải được truyền cùng nhau.")
         if self.lat == 0 and self.lng == 0:
             raise ValueError("Tọa độ 0,0 không hợp lệ.")
-        if self.delivery_fee is not None and self.delivery_available is not True:
-            raise ValueError("Chỉ nhập phí ship khi xác nhận có ship.")
+        if self.delivery_info is not None and self.delivery_available is not True:
+            raise ValueError("Chỉ nhập thông tin giao hàng khi xác nhận có ship.")
         return self
 
 
@@ -249,9 +249,11 @@ class BusinessOut(BaseModel):
     facebook: Optional[str]
     website: Optional[str]
     price_level: Optional[int]
+    menu_min_price: Optional[int] = None
+    menu_max_price: Optional[int] = None
     service_modes: list[ServiceMode] = Field(default_factory=list)
     delivery_available: Optional[bool] = None
-    delivery_fee: Optional[int] = None
+    delivery_info: Optional[str] = None
     permanently_closed: bool = False
     links: list[BusinessLinkOut] = Field(default_factory=list)
     is_open_now: Optional[bool] = None

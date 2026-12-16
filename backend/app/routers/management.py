@@ -25,6 +25,7 @@ from app.models import (
     BusinessSuggestion,
     Category,
     MenuItem,
+    OcrVocabularyTerm,
     RefreshToken,
     User,
 )
@@ -44,6 +45,8 @@ from app.schemas.management import (
     LocationUpdateIn,
     LocationUpdateOut,
     MenuItemIn,
+    OcrVocabularyTermOut,
+    OcrVocabularyTermsIn,
     UserAdminOut,
     UserAdminUpdateIn,
 )
@@ -64,6 +67,7 @@ from app.services.management import (
     replace_links,
 )
 from app.services.business_media import delete_business_media
+from app.services.menu_vocabulary import normalize_service_name
 from app.services.seed_import import is_outside_ocean_park
 
 owner_router = APIRouter(prefix="/owner", tags=["owner"])
@@ -203,7 +207,7 @@ async def create_business(
         price_level=payload.price_level,
         service_modes=payload.service_modes,
         delivery_available=payload.delivery_available,
-        delivery_fee=payload.delivery_fee,
+        delivery_info=payload.delivery_info,
         status="pending",
         location=location_point(payload.lat, payload.lng),
     )
@@ -243,7 +247,7 @@ async def update_business(
     if not changes:
         raise HTTPException(status_code=422, detail="Cần cung cấp ít nhất một trường để cập nhật.")
     if "delivery_available" in changes and changes["delivery_available"] is not True:
-        changes["delivery_fee"] = None
+        changes["delivery_info"] = None
     if "parent_id" in changes:
         await _validate_tree_parent(session, Category, changes["parent_id"], category.id)
     if "category_id" in changes or "area_id" in changes:
@@ -267,7 +271,7 @@ async def update_business(
         "price_level": "price_level",
         "service_modes": "service_modes",
         "delivery_available": "delivery_available",
-        "delivery_fee": "delivery_fee",
+        "delivery_info": "delivery_info",
     }
     for field, column in field_map.items():
         if field in changes:
@@ -442,7 +446,7 @@ async def review_suggestion(
                 price_level=data.get("price_level"),
                 service_modes=data.get("service_modes") or [],
                 delivery_available=data.get("delivery_available"),
-                delivery_fee=data.get("delivery_fee"),
+                delivery_info=data.get("delivery_info"),
                 status="approved",
                 location=location_point(data.get("lat"), data.get("lng")),
             )
@@ -492,7 +496,7 @@ async def review_suggestion(
                 "price_level": "price_level",
                 "service_modes": "service_modes",
                 "delivery_available": "delivery_available",
-                "delivery_fee": "delivery_fee",
+                "delivery_info": "delivery_info",
             }
             for field, column in field_map.items():
                 if field in data:
@@ -503,7 +507,7 @@ async def review_suggestion(
                         value = value.strip()
                     setattr(business, column, value)
             if "delivery_available" in data and data["delivery_available"] is not True:
-                business.delivery_fee = None
+                business.delivery_info = None
             if "lat" in data and "lng" in data:
                 business.location = location_point(data["lat"], data["lng"])
             if "links" in data:
@@ -648,6 +652,64 @@ async def admin_areas(
     session: AsyncSession = Depends(get_session),
 ):
     return list(await session.scalars(select(Area).order_by(Area.name)))
+
+
+@admin_router.get("/ocr-vocabulary", response_model=list[OcrVocabularyTermOut])
+async def admin_ocr_vocabulary(
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    return list(
+        await session.scalars(
+            select(OcrVocabularyTerm).order_by(OcrVocabularyTerm.normalized_term)
+        )
+    )
+
+
+@admin_router.post(
+    "/ocr-vocabulary",
+    response_model=list[OcrVocabularyTermOut],
+    status_code=status.HTTP_201_CREATED,
+)
+async def add_ocr_vocabulary(
+    payload: OcrVocabularyTermsIn,
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    normalized_terms: dict[str, str] = {}
+    for term in payload.terms:
+        normalized_terms.setdefault(normalize_service_name(term), term.strip())
+    existing = set(
+        await session.scalars(
+            select(OcrVocabularyTerm.normalized_term).where(
+                OcrVocabularyTerm.normalized_term.in_(normalized_terms)
+            )
+        )
+    )
+    session.add_all(
+        OcrVocabularyTerm(term=term, normalized_term=normalized_term)
+        for normalized_term, term in normalized_terms.items()
+        if normalized_term not in existing
+    )
+    await _commit_or_conflict(session, "Một hoặc nhiều cụm từ đã được thêm.")
+    return list(
+        await session.scalars(
+            select(OcrVocabularyTerm).order_by(OcrVocabularyTerm.normalized_term)
+        )
+    )
+
+
+@admin_router.delete("/ocr-vocabulary/{term_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_ocr_vocabulary_term(
+    term_id: uuid.UUID,
+    _: User = Depends(get_admin_user),
+    session: AsyncSession = Depends(get_session),
+):
+    term = await session.get(OcrVocabularyTerm, term_id)
+    if term is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cụm từ.")
+    await session.delete(term)
+    await session.commit()
 
 
 @admin_router.patch("/users/{user_id}", response_model=UserAdminOut)

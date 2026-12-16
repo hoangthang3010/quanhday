@@ -11,6 +11,7 @@ from app.schemas.public import (
     BusinessProposalCreateIn,
 )
 from app.services.management import location_point
+from app.services.menu_vocabulary import correct_service_name
 
 
 def test_location_inputs_require_a_valid_coordinate_pair():
@@ -54,6 +55,14 @@ def test_public_business_proposals_allow_missing_coordinates_and_validate_links(
     assert payload.lng is None
     assert payload.links[0].kind == "review"
     assert payload.menu[0].price == 55000
+    delivery = BusinessProposalCreateIn(
+        name="Quán giao hàng",
+        category_id=uuid.uuid4(),
+        area_id=uuid.uuid4(),
+        delivery_available=True,
+        delivery_info="Giao trong khu vực Ocean Park",
+    )
+    assert delivery.delivery_info == "Giao trong khu vực Ocean Park"
 
     with pytest.raises(ValidationError, match="http hoặc https"):
         BusinessLinkIn(kind="social", label="Trang lạ", url="javascript:alert(1)")
@@ -69,6 +78,14 @@ def test_public_business_proposals_allow_missing_coordinates_and_validate_links(
             name="   ",
             category_id=uuid.uuid4(),
             area_id=uuid.uuid4(),
+        )
+    with pytest.raises(ValidationError, match="thông tin giao hàng"):
+        BusinessProposalCreateIn(
+            name="Quán mẫu",
+            category_id=uuid.uuid4(),
+            area_id=uuid.uuid4(),
+            delivery_available=False,
+            delivery_info="Giao toàn khu vực",
         )
 
 
@@ -88,3 +105,7 @@ def test_postgis_point_uses_longitude_then_latitude_and_slug_handles_vietnamese(
     assert point.data == "POINT(105.9455 20.9955)"
     assert point.srid == 4326
     assert _slugify("Bánh Mì Đặc Biệt") == "banh-mi-dac-biet"
+
+
+def test_ocr_vocabulary_corrects_names_using_admin_terms():
+    assert correct_service_name("Bun ca cham", ["bún cá chấm"]) == "Bún cá chấm"

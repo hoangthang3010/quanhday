@@ -4,30 +4,52 @@ import { getLocale, getMessages } from "next-intl/server";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/components/auth-provider";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
+  metadataBase: SITE_URL,
   title: {
-    default: "Quanh Đây — Khám phá địa điểm quanh bạn",
+    default: "Quanh Đây — Quán ngon và dịch vụ quanh bạn",
     template: "%s | Quanh Đây",
   },
-  description: "Tìm quán ăn, cà phê và dịch vụ địa phương tại Ocean Park, Gia Lâm.",
-  applicationName: "Quanh Đây",
+  description:
+    "Khám phá quán ăn, cà phê, cửa hàng và dịch vụ gần bạn tại Vinhomes Ocean Park, Gia Lâm. Xem menu, giá, giờ mở cửa và chỉ đường.",
+  applicationName: SITE_NAME,
+  category: "local business discovery",
+  keywords: [
+    "quán ăn Ocean Park",
+    "quán ngon Gia Lâm",
+    "cà phê Vinhomes Ocean Park",
+    "dịch vụ quanh đây",
+    "menu quán ăn",
+  ],
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+    shortcut: ["/icon.svg"],
+  },
   openGraph: {
     type: "website",
     locale: "vi_VN",
-    siteName: "Quanh Đây",
-    title: "Quanh Đây — Khám phá địa điểm quanh bạn",
-    description: "Tìm quán ngon và địa điểm địa phương tại Ocean Park, Gia Lâm.",
+    siteName: SITE_NAME,
+    title: "Quanh Đây — Quán ngon và dịch vụ quanh bạn",
+    description:
+      "Khám phá quán ăn, cà phê và dịch vụ tại Vinhomes Ocean Park, Gia Lâm. Xem menu, giá và chỉ đường.",
+    url: SITE_URL,
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Quanh Đây" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Quanh Đây — Quán ngon và dịch vụ quanh bạn",
+    description: "Khám phá địa điểm, xem menu và tìm đường tại Ocean Park, Gia Lâm.",
+    images: ["/opengraph-image"],
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  themeColor: "#f26a21",
 };
 
 export default async function RootLayout({

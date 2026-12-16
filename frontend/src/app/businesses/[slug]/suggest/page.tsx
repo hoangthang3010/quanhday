@@ -11,6 +11,7 @@ import type { Business } from "@/lib/types";
 export const metadata: Metadata = {
   title: "Góp ý chỉnh sửa thông tin",
   description: "Gửi thông tin cập nhật về địa điểm để admin xem xét.",
+  robots: { index: false, follow: false },
 };
 
 export default async function SuggestBusinessEditPage({

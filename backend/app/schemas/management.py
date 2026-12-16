@@ -50,7 +50,7 @@ class BusinessCreateIn(BaseModel):
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
     service_modes: list[ServiceMode] = Field(default_factory=list)
     delivery_available: Optional[bool] = None
-    delivery_fee: Optional[int] = Field(default=None, ge=0)
+    delivery_info: Optional[str] = Field(default=None, max_length=500)
     links: list[BusinessLinkIn] = Field(default_factory=list, max_length=30)
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
@@ -71,8 +71,8 @@ class BusinessCreateIn(BaseModel):
             raise ValueError("Tọa độ 0,0 không hợp lệ.")
         if len({hour.weekday for hour in self.hours}) != len(self.hours):
             raise ValueError("Mỗi ngày trong tuần chỉ được khai báo một lần.")
-        if self.delivery_fee is not None and self.delivery_available is not True:
-            raise ValueError("Chỉ nhập phí ship khi xác nhận có ship.")
+        if self.delivery_info is not None and self.delivery_available is not True:
+            raise ValueError("Chỉ nhập thông tin giao hàng khi xác nhận có ship.")
         return self
 
 
@@ -90,7 +90,7 @@ class BusinessUpdateIn(BaseModel):
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
     service_modes: list[ServiceMode] = Field(default_factory=list)
     delivery_available: Optional[bool] = None
-    delivery_fee: Optional[int] = Field(default=None, ge=0)
+    delivery_info: Optional[str] = Field(default=None, max_length=500)
     links: Optional[list[BusinessLinkIn]] = Field(default=None, max_length=30)
     lat: Optional[float] = Field(default=None, ge=-90, le=90)
     lng: Optional[float] = Field(default=None, ge=-180, le=180)
@@ -110,9 +110,9 @@ class BusinessUpdateIn(BaseModel):
             raise ValueError("Tọa độ 0,0 không hợp lệ.")
         if self.hours is not None and len({hour.weekday for hour in self.hours}) != len(self.hours):
             raise ValueError("Mỗi ngày trong tuần chỉ được khai báo một lần.")
-        if "delivery_fee" in self.model_fields_set and self.delivery_fee is not None:
+        if "delivery_info" in self.model_fields_set and self.delivery_info is not None:
             if self.delivery_available is not True:
-                raise ValueError("Chỉ nhập phí ship khi xác nhận có ship.")
+                raise ValueError("Chỉ nhập thông tin giao hàng khi xác nhận có ship.")
         return self
 
 
@@ -136,7 +136,7 @@ class BusinessManageOut(BaseModel):
     price_level: Optional[int]
     service_modes: list[ServiceMode] = Field(default_factory=list)
     delivery_available: Optional[bool] = None
-    delivery_fee: Optional[int] = None
+    delivery_info: Optional[str] = None
     permanently_closed: bool = False
     links: list[BusinessLinkOut] = Field(default_factory=list)
     status: str
@@ -179,6 +179,25 @@ class LocationUpdateOut(BaseModel):
 class BusinessSuggestionReviewIn(BaseModel):
     status: Literal["approved", "rejected"]
     review_note: Optional[str] = Field(default=None, max_length=3000)
+
+
+class OcrVocabularyTermOut(BaseModel):
+    id: uuid.UUID
+    term: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class OcrVocabularyTermsIn(BaseModel):
+    terms: list[str] = Field(min_length=1, max_length=500)
+
+    @field_validator("terms")
+    @classmethod
+    def normalize_terms(cls, terms: list[str]) -> list[str]:
+        normalized = [term.strip() for term in terms]
+        if any(not term or len(term) > 120 for term in normalized):
+            raise ValueError("Mỗi cụm từ phải có từ 1 đến 120 ký tự.")
+        return list(dict.fromkeys(normalized))
 
 
 class BusinessSuggestionOut(BaseModel):

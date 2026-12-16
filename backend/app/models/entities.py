@@ -100,6 +100,14 @@ class Area(TimestampMixin, Base):
     __table_args__ = (Index("ix_areas_parent_id", "parent_id"),)
 
 
+class OcrVocabularyTerm(TimestampMixin, Base):
+    __tablename__ = "ocr_vocabulary_terms"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    term: Mapped[str] = mapped_column(String(120), nullable=False)
+    normalized_term: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
+
+
 class Business(TimestampMixin, Base):
     __tablename__ = "businesses"
 
@@ -127,7 +135,7 @@ class Business(TimestampMixin, Base):
         JSON, nullable=False, default=list, server_default=text("'[]'")
     )
     delivery_available: Mapped[Optional[bool]] = mapped_column(Boolean)
-    delivery_fee: Mapped[Optional[int]] = mapped_column(Integer)
+    delivery_info: Mapped[Optional[str]] = mapped_column(String(500))
     permanently_closed: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")
     )
@@ -158,10 +166,6 @@ class Business(TimestampMixin, Base):
             "status IN ('pending', 'approved', 'hidden')", name="ck_businesses_status"
         ),
         CheckConstraint("price_level IS NULL OR price_level BETWEEN 1 AND 4", name="ck_businesses_price_level"),
-        CheckConstraint(
-            "delivery_fee IS NULL OR (delivery_available IS TRUE AND delivery_fee >= 0)",
-            name="ck_businesses_delivery_fee",
-        ),
         Index("ix_businesses_category_status", "category_id", "status"),
         Index("ix_businesses_area_status", "area_id", "status"),
         Index("ix_businesses_owner_id", "owner_id"),

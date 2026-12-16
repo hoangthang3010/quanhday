@@ -61,7 +61,7 @@ def serialize_managed_business(row: Any) -> BusinessManageOut:
         price_level=business.price_level,
         service_modes=business.service_modes or [],
         delivery_available=business.delivery_available,
-        delivery_fee=business.delivery_fee,
+        delivery_info=business.delivery_info,
         permanently_closed=business.permanently_closed,
         links=business.links,
         status=business.status,

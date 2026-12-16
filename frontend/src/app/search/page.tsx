@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/site-header";
 export const metadata: Metadata = {
   title: "Tìm địa điểm ăn uống tại Ocean Park",
   description: "Tìm quán ăn, cà phê và địa điểm ăn uống tại Vinhomes Ocean Park, Gia Lâm.",
+  alternates: { canonical: "/search" },
 };
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;

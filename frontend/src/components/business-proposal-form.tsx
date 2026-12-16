@@ -55,7 +55,7 @@ type FormValues = {
   priceLevel: number | null;
   serviceModes: ServiceMode[];
   deliveryAvailable: boolean | null;
-  deliveryFee: number | null;
+  deliveryInfo: string;
   submitterName: string;
   submitterContact: string;
   note: string;
@@ -76,7 +76,7 @@ const emptyValues: FormValues = {
   priceLevel: null,
   serviceModes: [],
   deliveryAvailable: null,
-  deliveryFee: null,
+  deliveryInfo: "",
   submitterName: "",
   submitterContact: "",
   note: "",
@@ -149,7 +149,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
       priceLevel: business.price_level,
       serviceModes: business.service_modes ?? [],
       deliveryAvailable: business.delivery_available ?? null,
-      deliveryFee: business.delivery_fee ?? null,
+      deliveryInfo: business.delivery_info ?? "",
       submitterName: "",
       submitterContact: "",
       note: "",
@@ -303,7 +303,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         price_level: values.priceLevel,
         service_modes: values.serviceModes,
         delivery_available: values.deliveryAvailable,
-        delivery_fee: values.deliveryAvailable ? values.deliveryFee : null,
+        delivery_info: values.deliveryAvailable ? values.deliveryInfo.trim() || null : null,
         links: values.links.filter((link) => link.label.trim() && link.url.trim()),
         ...(!business && values.menu.some((item) => item.name.trim())
           ? {
@@ -555,7 +555,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                   setValues((current) => ({
                     ...current,
                     deliveryAvailable: value === "yes" ? true : value === "no" ? false : null,
-                    deliveryFee: value === "yes" ? current.deliveryFee : null,
+                    deliveryInfo: value === "yes" ? current.deliveryInfo : "",
                   }))
                 }
                 options={[
@@ -573,12 +573,15 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
               />
             </label>
             {values.deliveryAvailable === true && (
-              <MenuPriceInput
-                label="Phí ship"
-                onChange={(deliveryFee) => setField("deliveryFee", deliveryFee)}
-                placeholder="Phí ship (đ)"
-                value={values.deliveryFee}
-              />
+              <label className="space-y-1.5 text-sm font-medium">
+                Thông tin giao hàng
+                <Input
+                  maxLength={500}
+                  onChange={(event) => setField("deliveryInfo", event.target.value)}
+                  placeholder="Ví dụ: Giao trong khu vực Ocean Park"
+                  value={values.deliveryInfo}
+                />
+              </label>
             )}
           </div>
         </CardContent>

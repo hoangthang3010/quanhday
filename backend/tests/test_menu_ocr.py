@@ -4,6 +4,7 @@ import pytest
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from fastapi.testclient import TestClient
 
+from app.db.session import get_session
 from app.main import app
 from app.routers import public
 from app.services import menu_ocr
@@ -112,7 +113,18 @@ def test_menu_ocr_endpoint_returns_recognized_values(monkeypatch):
         "phone": None,
         "menu": [{"name": "Phở bò", "category_name": "Món chính", "price": 55000}],
     }
-    monkeypatch.setattr(public, "extract_menu_from_image", lambda _content: recognized)
+    class FakeSession:
+        async def scalars(self, _statement):
+            return ["bún cá chấm"]
+
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: FakeSession())
+    monkeypatch.setattr(
+        public,
+        "extract_menu_from_image",
+        lambda _content, service_names: (
+            recognized if service_names == ("bún cá chấm",) else pytest.fail("Custom OCR bank missing")
+        ),
+    )
 
     response = client.post(
         "/api/v1/menu-ocr",
@@ -124,7 +136,13 @@ def test_menu_ocr_endpoint_returns_recognized_values(monkeypatch):
 
 
 def test_menu_ocr_endpoint_reports_blurry_image(monkeypatch):
-    def reject_blurry_image(_content):
+    class FakeSession:
+        async def scalars(self, _statement):
+            return []
+
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: FakeSession())
+
+    def reject_blurry_image(_content, _service_names):
         raise InvalidMenuImageError("Ảnh menu quá mờ, không thể nhận diện.")
 
     monkeypatch.setattr(public, "extract_menu_from_image", reject_blurry_image)

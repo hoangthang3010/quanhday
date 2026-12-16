@@ -204,6 +204,14 @@ async def list_businesses(
         Area.slug.label("area_slug"),
         latitude,
         longitude,
+        select(func.min(MenuItem.price))
+        .where(MenuItem.business_id == Business.id, MenuItem.is_active.is_(True))
+        .scalar_subquery()
+        .label("menu_min_price"),
+        select(func.max(MenuItem.price))
+        .where(MenuItem.business_id == Business.id, MenuItem.is_active.is_(True))
+        .scalar_subquery()
+        .label("menu_max_price"),
     )
     statement = (
         select(*columns)
@@ -234,7 +242,16 @@ async def list_businesses(
 
     rows = (await session.execute(statement.offset((page - 1) * page_size).limit(page_size))).all()
     output = []
-    for business, category_slug, category_name, area_slug, lat_value, lng_value in rows:
+    for (
+        business,
+        category_slug,
+        category_name,
+        area_slug,
+        lat_value,
+        lng_value,
+        menu_min_price,
+        menu_max_price,
+    ) in rows:
         output.append(
             BusinessOut(
                 id=business.id,
@@ -251,9 +268,11 @@ async def list_businesses(
                 facebook=business.facebook,
                 website=business.website,
                 price_level=business.price_level,
+                menu_min_price=menu_min_price,
+                menu_max_price=menu_max_price,
                 service_modes=business.service_modes or [],
                 delivery_available=business.delivery_available,
-                delivery_fee=business.delivery_fee,
+                delivery_info=business.delivery_info,
                 permanently_closed=business.permanently_closed,
                 links=business.links,
                 is_open_now=(
@@ -292,6 +311,14 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
                 Area.slug.label("area_slug"),
                 func.ST_Y(location_geometry).label("lat"),
                 func.ST_X(location_geometry).label("lng"),
+                select(func.min(MenuItem.price))
+                .where(MenuItem.business_id == Business.id, MenuItem.is_active.is_(True))
+                .scalar_subquery()
+                .label("menu_min_price"),
+                select(func.max(MenuItem.price))
+                .where(MenuItem.business_id == Business.id, MenuItem.is_active.is_(True))
+                .scalar_subquery()
+                .label("menu_max_price"),
             )
             .options(
                 selectinload(Business.hours),
@@ -310,7 +337,16 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
     if row is None:
         return None
 
-    business, category_slug, category_name, area_slug, lat, lng = row
+    (
+        business,
+        category_slug,
+        category_name,
+        area_slug,
+        lat,
+        lng,
+        menu_min_price,
+        menu_max_price,
+    ) = row
     now = datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
     return BusinessOut(
         id=business.id,
@@ -327,9 +363,11 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
         facebook=business.facebook,
         website=business.website,
         price_level=business.price_level,
+        menu_min_price=menu_min_price,
+        menu_max_price=menu_max_price,
         service_modes=business.service_modes or [],
         delivery_available=business.delivery_available,
-        delivery_fee=business.delivery_fee,
+        delivery_info=business.delivery_info,
         permanently_closed=business.permanently_closed,
         links=business.links,
         is_open_now=(

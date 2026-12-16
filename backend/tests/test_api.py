@@ -1,3 +1,4 @@
+import uuid
 from types import SimpleNamespace
 
 import pytest
@@ -22,6 +23,7 @@ def test_health_and_openapi_are_available():
     assert "/api/v1/businesses/{slug}/suggestions" in schema["paths"]
     assert "/api/v1/business-suggestions" in schema["paths"]
     assert "/api/v1/admin/suggestions" in schema["paths"]
+    assert "/api/v1/admin/ocr-vocabulary" in schema["paths"]
     assert "delete" in schema["paths"]["/api/v1/admin/businesses/{business_id}"]
     assert "/api/v1/geocoding/suggest" in schema["paths"]
     assert "/api/v1/menu-ocr" in schema["paths"]
@@ -145,6 +147,41 @@ def test_admin_delete_soft_deletes_business(monkeypatch):
     assert business.deleted_at is not None
     assert business.status == "hidden"
     assert session.committed
+
+
+def test_admin_can_add_many_ocr_vocabulary_terms(monkeypatch):
+    class FakeSession:
+        terms = []
+
+        async def scalars(self, _statement):
+            return self.terms
+
+        def add_all(self, terms):
+            for term in terms:
+                term.id = uuid.uuid4()
+                self.terms.append(term)
+
+        async def commit(self):
+            return None
+
+    session = FakeSession()
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_admin_user,
+        lambda: SimpleNamespace(role="admin", is_active=True),
+    )
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: session)
+
+    response = client.post(
+        "/api/v1/admin/ocr-vocabulary",
+        json={"terms": ["Bún cá chấm", "bun ca cham", "Gội đầu dưỡng sinh"]},
+    )
+
+    assert response.status_code == 201
+    assert [term["term"] for term in response.json()] == [
+        "Bún cá chấm",
+        "Gội đầu dưỡng sinh",
+    ]
 
 
 def test_business_schema_keeps_absent_coordinates_null():

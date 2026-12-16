@@ -175,72 +175,84 @@ export function LocationEditor({
         <label className="block text-sm font-medium" htmlFor={addressInputId}>
           Địa chỉ
         </label>
-        <div className="relative">
-          <Input
-            aria-autocomplete="list"
-            aria-expanded={suggestions.length > 0}
-            aria-label="Địa chỉ hoặc tìm địa điểm"
-            aria-controls={suggestions.length > 0 ? suggestionsId : undefined}
-            autoComplete="street-address"
-            className={suggestionLoading ? "pr-10" : undefined}
-            id={addressInputId}
-            maxLength={2000}
-            onChange={(event) => {
-              selectedAddressRef.current = null;
-              setIsTypingAddress(true);
-              setQuery(event.target.value);
-              setResults([]);
-              setSuggestions([]);
-              setSuggestionError(null);
-              setSuggestionLoaded(false);
-              setSuggestionLoading(false);
-              onAddressChange?.(event.target.value);
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                void search();
-              }
-            }}
-            placeholder="Nhập địa chỉ để xem gợi ý"
-            value={query}
-          />
-          {suggestionLoading && (
-            <LoaderCircle className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
-          )}
-          {suggestions.length > 0 && (
-            <ul
-              aria-label="Gợi ý địa chỉ"
-              className="absolute left-0 right-0 top-full z-[2100] mt-1 max-h-56 space-y-1 overflow-y-auto rounded-xl border border-border bg-card p-2 shadow-xl"
-              id={suggestionsId}
-              role="listbox"
-            >
-              {suggestions.map((suggestion) => (
-                <li key={`${suggestion.lat},${suggestion.lng}`}>
-                  <Button
-                    aria-selected={false}
-                    className="h-auto w-full justify-start whitespace-normal px-3 py-2 text-left font-normal leading-relaxed"
-                    onClick={() => {
-                      selectedAddressRef.current = suggestion.display_name;
-                      setIsTypingAddress(false);
-                      onChange(suggestion.lat, suggestion.lng);
-                      focusMap();
-                      onAddressChange?.(suggestion.display_name);
-                      setQuery(suggestion.display_name);
-                      setSuggestions([]);
-                      setSuggestionError(null);
-                      setSuggestionLoaded(false);
-                    }}
-                    role="option"
-                    type="button"
-                    variant="ghost"
-                  >
-                    {suggestion.display_name}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          )}
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="relative min-w-0 flex-1">
+            <Input
+              aria-autocomplete="list"
+              aria-expanded={suggestions.length > 0}
+              aria-label="Địa chỉ hoặc tìm địa điểm"
+              aria-controls={suggestions.length > 0 ? suggestionsId : undefined}
+              autoComplete="street-address"
+              className={suggestionLoading ? "pr-10" : undefined}
+              id={addressInputId}
+              maxLength={2000}
+              onChange={(event) => {
+                selectedAddressRef.current = null;
+                setIsTypingAddress(true);
+                setQuery(event.target.value);
+                setResults([]);
+                setSuggestions([]);
+                setSuggestionError(null);
+                setSuggestionLoaded(false);
+                setSuggestionLoading(false);
+                onAddressChange?.(event.target.value);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  void search();
+                }
+              }}
+              placeholder="Nhập địa chỉ để xem gợi ý"
+              value={query}
+            />
+            {suggestionLoading && (
+              <LoaderCircle className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+            )}
+            {suggestions.length > 0 && (
+              <ul
+                aria-label="Gợi ý địa chỉ"
+                className="absolute left-0 right-0 top-full z-[2100] mt-1 max-h-56 space-y-1 overflow-y-auto rounded-xl border border-border bg-card p-2 shadow-xl"
+                id={suggestionsId}
+                role="listbox"
+              >
+                {suggestions.map((suggestion) => (
+                  <li key={`${suggestion.lat},${suggestion.lng}`}>
+                    <Button
+                      aria-selected={false}
+                      className="h-auto w-full justify-start whitespace-normal px-3 py-2 text-left font-normal leading-relaxed"
+                      onClick={() => {
+                        selectedAddressRef.current = suggestion.display_name;
+                        setIsTypingAddress(false);
+                        onChange(suggestion.lat, suggestion.lng);
+                        focusMap();
+                        onAddressChange?.(suggestion.display_name);
+                        setQuery(suggestion.display_name);
+                        setSuggestions([]);
+                        setSuggestionError(null);
+                        setSuggestionLoaded(false);
+                      }}
+                      role="option"
+                      type="button"
+                      variant="ghost"
+                    >
+                      {suggestion.display_name}
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+          <Button
+            className="shrink-0"
+            disabled={searching}
+            onClick={() => void search()}
+            type="button"
+            variant="outline"
+          >
+            <Search className="size-4" />
+            {searching ? "Đang tìm..." : "Tìm địa chỉ"}
+          </Button>
         </div>
       </div>
       {suggestionError && (
@@ -253,21 +265,6 @@ export function LocationEditor({
           Chưa có gợi ý phù hợp. Hãy thử “Tìm địa chỉ” để tìm chính xác hơn.
         </p>
       )}
-      <div className="flex flex-wrap gap-2">
-        <Button disabled={searching} onClick={() => void search()} type="button" variant="outline">
-          <Search className="size-4" />
-          {searching ? "Đang tìm..." : "Tìm địa chỉ"}
-        </Button>
-        <Button
-          disabled={locating}
-          onClick={locateCurrentPosition}
-          type="button"
-          variant="outline"
-        >
-          <LocateFixed className={`size-4 ${locating ? "animate-pulse" : ""}`} />
-          {locating ? "Đang xác định..." : "Vị trí hiện tại"}
-        </Button>
-      </div>
       {results.length > 0 && (
         <ul className="max-h-56 space-y-1 overflow-y-auto rounded-xl border border-border bg-card p-2">
           <li className="px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
@@ -301,7 +298,7 @@ export function LocationEditor({
       <div className="flex flex-col gap-2 sm:flex-row">
         <Input
           aria-label="Dán tọa độ lat, lng"
-          className="sm:flex-1"
+          className="min-w-0 sm:flex-1"
           onChange={(event) => setPastedCoordinates(event.target.value)}
           onKeyDown={(event) => {
             if (event.key === "Enter") {
@@ -315,6 +312,15 @@ export function LocationEditor({
         <Button onClick={pasteCoordinates} type="button" variant="outline">
           <MapPin className="size-4" />
           Dùng tọa độ
+        </Button>
+        <Button
+          disabled={locating}
+          onClick={locateCurrentPosition}
+          type="button"
+          variant="outline"
+        >
+          <LocateFixed className={`size-4 ${locating ? "animate-pulse" : ""}`} />
+          {locating ? "Đang xác định..." : "Vị trí hiện tại"}
         </Button>
       </div>
       <LocationPickerMap

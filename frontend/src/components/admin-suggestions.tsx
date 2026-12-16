@@ -23,7 +23,7 @@ const fieldLabels: Record<string, string> = {
   price_level: "Mức giá",
   service_modes: "Hình thức phục vụ",
   delivery_available: "Có ship",
-  delivery_fee: "Phí ship (đ)",
+  delivery_info: "Thông tin giao hàng",
   images: "Ảnh cửa hàng",
   menu: "Menu món ăn",
   lat: "Vĩ độ",

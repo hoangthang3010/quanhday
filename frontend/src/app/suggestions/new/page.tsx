@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "Đề xuất thêm quán",
   description: "Gửi thông tin địa điểm mới để Quanh Đây xem xét và phê duyệt.",
+  robots: { index: false, follow: false },
 };
 
 export default function NewBusinessSuggestionPage() {

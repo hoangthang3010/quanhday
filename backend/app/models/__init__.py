@@ -7,6 +7,7 @@ from app.models.entities import (
     BusinessSuggestion,
     Category,
     MenuItem,
+    OcrVocabularyTerm,
     RefreshToken,
     User,
 )
@@ -20,6 +21,7 @@ __all__ = [
     "BusinessSuggestion",
     "Category",
     "MenuItem",
+    "OcrVocabularyTerm",
     "RefreshToken",
     "User",
 ]

@@ -9,7 +9,7 @@ import pytesseract
 from PIL import Image, ImageFilter, ImageOps, ImageStat, UnidentifiedImageError
 from pytesseract import Output
 
-from app.services.menu_vocabulary import correct_service_name
+from app.services.menu_vocabulary import SERVICE_NAME_BANK, correct_service_name
 
 MAX_IMAGE_PIXELS = 12_000_000
 MIN_MENU_SHARPNESS = 800
@@ -341,7 +341,11 @@ def _heading_text(words: list[OcrWord]) -> Optional[str]:
     return text
 
 
-def _item_name(words: list[OcrWord], price_word: OcrWord) -> Optional[str]:
+def _item_name(
+    words: list[OcrWord],
+    price_word: OcrWord,
+    service_names: tuple[str, ...],
+) -> Optional[str]:
     name = " ".join(
         word.text
         for word in sorted(words, key=lambda item: item.left)
@@ -350,10 +354,15 @@ def _item_name(words: list[OcrWord], price_word: OcrWord) -> Optional[str]:
     )
     name = re.sub(r"^\s*\d{1,2}\s*[.)-]?\s*", "", name)
     name = re.sub(r"^[\W_]+|[\W_]+$", "", name).strip()
-    return correct_service_name(name[:200]) or None
+    return correct_service_name(name[:200], service_names) or None
 
 
-def parse_menu_data(data: OcrData, image_width: int, image_height: int) -> dict[str, object]:
+def parse_menu_data(
+    data: OcrData,
+    image_width: int,
+    image_height: int,
+    service_names: tuple[str, ...] = SERVICE_NAME_BANK,
+) -> dict[str, object]:
     words = _words_from_data(data)
     if not words:
         raise InvalidMenuImageError("Không nhận diện được chữ trong ảnh menu.")
@@ -394,7 +403,7 @@ def parse_menu_data(data: OcrData, image_width: int, image_height: int) -> dict[
                 if _price_value(word.text) is not None
             ]
             for price_word, price in price_words:
-                name = _item_name(column_words, price_word)
+                name = _item_name(column_words, price_word, service_names)
                 if not name or price is None:
                     continue
                 menu.append(
@@ -479,7 +488,10 @@ def _recognize_menu(image: Image.Image, config: str) -> OcrData:
     )
 
 
-def extract_menu_from_image(content: bytes) -> dict[str, object]:
+def extract_menu_from_image(
+    content: bytes,
+    service_names: tuple[str, ...] = SERVICE_NAME_BANK,
+) -> dict[str, object]:
     try:
         with Image.open(BytesIO(content)) as source:
             if source.format not in {"JPEG", "PNG", "WEBP"}:
@@ -495,14 +507,16 @@ def extract_menu_from_image(content: bytes) -> dict[str, object]:
     _validate_image_sharpness(image)
     prepared = _prepare_image(image)
     primary_data = _recognize_menu(prepared, "--oem 1 --psm 6")
-    result = parse_menu_data(primary_data, prepared.width, prepared.height)
+    result = parse_menu_data(primary_data, prepared.width, prepared.height, service_names)
     if _mean_confidence(primary_data) >= 80 and result["menu"]:
         return result
 
     alternate_data = _recognize_menu(prepared, "--oem 1 --psm 11")
     if not _words_from_data(alternate_data):
         return result
-    alternate_result = parse_menu_data(alternate_data, prepared.width, prepared.height)
+    alternate_result = parse_menu_data(
+        alternate_data, prepared.width, prepared.height, service_names
+    )
     return (
         alternate_result
         if _ocr_score(alternate_data, alternate_result) > _ocr_score(primary_data, result)

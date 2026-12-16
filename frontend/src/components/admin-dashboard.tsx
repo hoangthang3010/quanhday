@@ -26,7 +26,8 @@ type AdminUser = {
 };
 
 type AdminCategory = Category & { is_active: boolean };
-type Tab = "businesses" | "suggestions" | "users" | "taxonomy";
+type OcrVocabularyTerm = { id: string; term: string };
+type Tab = "businesses" | "suggestions" | "users" | "taxonomy" | "ocr-vocabulary";
 type BusinessFilter = "missing" | "pending" | "all";
 
 export function AdminDashboard() {
@@ -54,6 +55,9 @@ export function AdminDashboard() {
   const [categorySlug, setCategorySlug] = useState("");
   const [areaName, setAreaName] = useState("");
   const [areaSlug, setAreaSlug] = useState("");
+  const [ocrTerms, setOcrTerms] = useState<OcrVocabularyTerm[]>([]);
+  const [newOcrTerms, setNewOcrTerms] = useState("");
+  const [savingOcrTerms, setSavingOcrTerms] = useState(false);
 
   const loadBusinesses = useCallback(async () => {
     const params = new URLSearchParams();
@@ -85,6 +89,10 @@ export function AdminDashboard() {
     setUsers(await api<AdminUser[]>(`/admin/users?${query.toString()}`));
   }, [api, userSearch]);
 
+  const loadOcrVocabulary = useCallback(async () => {
+    setOcrTerms(await api<OcrVocabularyTerm[]>("/admin/ocr-vocabulary"));
+  }, [api]);
+
   useEffect(() => {
     if (isLoading) return;
     if (!user) {
@@ -96,12 +104,14 @@ export function AdminDashboard() {
       return;
     }
     Promise.resolve()
-      .then(() => Promise.all([loadBusinesses(), loadTaxonomy(), loadUsers()]))
+      .then(() =>
+        Promise.all([loadBusinesses(), loadTaxonomy(), loadUsers(), loadOcrVocabulary()]),
+      )
       .catch((error: unknown) =>
         toast.error(error instanceof Error ? error.message : "Không tải được dữ liệu quản trị."),
       )
       .finally(() => setLoading(false));
-  }, [isLoading, loadBusinesses, loadTaxonomy, loadUsers, router, user]);
+  }, [isLoading, loadBusinesses, loadOcrVocabulary, loadTaxonomy, loadUsers, router, user]);
 
   const selected = businesses.find((business) => business.id === selectedId) ?? null;
 
@@ -258,6 +268,40 @@ export function AdminDashboard() {
     }
   };
 
+  const addOcrVocabulary = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const terms = newOcrTerms
+      .split(/[\n,;]+/)
+      .map((term) => term.trim())
+      .filter(Boolean);
+    if (!terms.length) return;
+    setSavingOcrTerms(true);
+    try {
+      const updated = await api<OcrVocabularyTerm[]>("/admin/ocr-vocabulary", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ terms }),
+      });
+      setOcrTerms(updated);
+      setNewOcrTerms("");
+      toast.success(`Đã lưu từ điển OCR (${terms.length} cụm từ gửi lên).`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể lưu từ điển OCR.");
+    } finally {
+      setSavingOcrTerms(false);
+    }
+  };
+
+  const deleteOcrTerm = async (item: OcrVocabularyTerm) => {
+    try {
+      await api(`/admin/ocr-vocabulary/${item.id}`, { method: "DELETE" });
+      setOcrTerms((current) => current.filter((term) => term.id !== item.id));
+      toast.success(`Đã xóa “${item.term}” khỏi từ điển OCR.`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Không thể xóa cụm từ.");
+    }
+  };
+
   if (isLoading || loading) {
     return (
       <>
@@ -287,6 +331,7 @@ export function AdminDashboard() {
               ["suggestions", "Đề xuất"],
               ["users", "Người dùng"],
               ["taxonomy", "Danh mục & khu vực"],
+              ["ocr-vocabulary", "Từ điển OCR"],
             ] as const).map(([key, label]) => (
               <Button key={key} onClick={() => setTab(key)} variant={tab === key ? "default" : "outline"}>
                 {label}
@@ -528,6 +573,69 @@ export function AdminDashboard() {
                         <span className="text-xs text-muted-foreground">{area.slug}</span>
                       </span>
                       <Button onClick={() => void editArea(area)} size="sm" variant="outline">Đổi tên</Button>
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          </section>
+        )}
+
+        {tab === "ocr-vocabulary" && (
+          <section className="mt-7 grid gap-6 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.2fr)]">
+            <Card>
+              <CardContent className="space-y-4 p-5">
+                <div>
+                  <h2 className="text-xl font-bold">Thêm cụm từ nhận diện</h2>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Nhập mỗi món ăn, dịch vụ hoặc tên gọi trên một dòng. OCR sẽ dùng danh sách này
+                    để hiệu chỉnh các kết quả gần giống.
+                  </p>
+                </div>
+                <form className="space-y-3" onSubmit={addOcrVocabulary}>
+                  <textarea
+                    aria-label="Các cụm từ OCR mới"
+                    className="min-h-48 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-4 focus-visible:ring-primary/10"
+                    maxLength={60000}
+                    onChange={(event) => setNewOcrTerms(event.target.value)}
+                    placeholder={"bún cá chấm\ncơm bình dân\ngội đầu dưỡng sinh"}
+                    value={newOcrTerms}
+                  />
+                  <Button disabled={savingOcrTerms} type="submit">
+                    {savingOcrTerms ? "Đang lưu..." : "Thêm cụm từ"}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-5">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-xl font-bold">Ngân hàng tên món & dịch vụ</h2>
+                    <p className="text-sm text-muted-foreground">
+                      {ocrTerms.length} cụm từ đang được dùng cho OCR
+                    </p>
+                  </div>
+                  <Button onClick={() => void loadOcrVocabulary()} variant="outline">
+                    Làm mới
+                  </Button>
+                </div>
+                <ul className="mt-4 grid max-h-[560px] gap-2 overflow-y-auto sm:grid-cols-2">
+                  {ocrTerms.map((item) => (
+                    <li
+                      className="flex items-center justify-between gap-2 rounded-xl border border-border px-3 py-2 text-sm"
+                      key={item.id}
+                    >
+                      <span className="min-w-0 break-words">{item.term}</span>
+                      <Button
+                        aria-label={`Xóa ${item.term}`}
+                        className="shrink-0"
+                        onClick={() => void deleteOcrTerm(item)}
+                        size="sm"
+                        variant="ghost"
+                      >
+                        Xóa
+                      </Button>
                     </li>
                   ))}
                 </ul>

@@ -15,7 +15,7 @@ from starlette.responses import FileResponse
 from starlette.concurrency import run_in_threadpool
 
 from app.db.session import get_session
-from app.models import Area, Business, BusinessSuggestion, Category
+from app.models import Area, Business, BusinessSuggestion, Category, OcrVocabularyTerm
 from app.schemas.public import (
     AreaOut,
     BusinessClosedReportIn,
@@ -121,7 +121,10 @@ async def _store_proposal_images_async(
 
 
 @router.post("/menu-ocr")
-async def menu_ocr(image: UploadFile = File(...)):
+async def menu_ocr(
+    image: UploadFile = File(...),
+    session: AsyncSession = Depends(get_session),
+):
     if image.content_type not in {"image/jpeg", "image/png", "image/webp"}:
         raise HTTPException(status_code=415, detail="Chỉ hỗ trợ ảnh JPEG, PNG hoặc WebP.")
     if image.size is not None and image.size > MAX_MENU_IMAGE_BYTES:
@@ -132,11 +135,17 @@ async def menu_ocr(image: UploadFile = File(...)):
     if not content:
         raise HTTPException(status_code=422, detail="Ảnh menu không có dữ liệu.")
 
+    service_names = tuple(
+        await session.scalars(
+            select(OcrVocabularyTerm.term).order_by(OcrVocabularyTerm.normalized_term)
+        )
+    )
+
     if _menu_ocr_lock.locked():
         raise HTTPException(status_code=503, detail="OCR đang bận. Vui lòng thử lại sau.")
     try:
         async with _menu_ocr_lock:
-            return await run_in_threadpool(extract_menu_from_image, content)
+            return await run_in_threadpool(extract_menu_from_image, content, service_names)
     except InvalidMenuImageError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
     except TesseractNotFoundError as error:
@@ -252,7 +261,7 @@ async def suggest_business_edit(
         raise HTTPException(status_code=422, detail="Danh mục và khu vực không được để trống.")
     await _validate_proposal_taxonomy(session, uuid.UUID(str(category_id)), uuid.UUID(str(area_id)))
     if "delivery_available" in changes and changes["delivery_available"] is not True:
-        changes["delivery_fee"] = None
+        changes["delivery_info"] = None
     stored_images = await _store_proposal_images_async(image_uploads)
     if stored_images:
         changes["images"] = [

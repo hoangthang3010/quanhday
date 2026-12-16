@@ -10,10 +10,12 @@ export function DirectionsButton({
   lat,
   lng,
   size,
+  className,
 }: {
   lat: number;
   lng: number;
   size?: "default" | "sm";
+  className?: string;
 }) {
   const [locating, setLocating] = useState(false);
 
@@ -47,7 +49,7 @@ export function DirectionsButton({
   };
 
   return (
-    <Button onClick={openDirections} size={size} type="button">
+    <Button className={className} onClick={openDirections} size={size} type="button">
       {locating ? "Đang lấy vị trí..." : "Chỉ đường"}
     </Button>
   );
