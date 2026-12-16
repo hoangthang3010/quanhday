@@ -75,7 +75,7 @@ gtag('js', new Date());`}
           src="https://www.googletagmanager.com/gtm.js?id=GTM-WSCKFSM7"
           strategy="afterInteractive"
         />
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="light">
           <NextIntlClientProvider locale={locale} messages={messages}>
             <AuthProvider>
               {children}

@@ -69,10 +69,10 @@ export default async function HomePage() {
               </Badge>
               <h1 className="mt-6 max-w-2xl text-4xl font-black leading-[1.08] tracking-tight sm:text-6xl">
                 Tìm đúng chỗ,
-                <span className="block text-primary">đúng vị quanh nhà.</span>
+                <span className="block text-primary">ở quanh nhà.</span>
               </h1>
               <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-                Từ bữa sáng vội vàng đến ly cà phê cuối ngày — khám phá những địa điểm đáng thử ngay tại Ocean Park.
+                Từ ly cà phê buổi sáng đến bữa cơm gia đình cuối ngày — khám phá những địa điểm đáng thử ngay tại Ocean Park.
               </p>
 
               <form action="/search" className="mt-8 flex max-w-2xl flex-col gap-2 rounded-2xl border border-border bg-card p-2 shadow-lg shadow-primary/5 sm:flex-row">
@@ -98,7 +98,7 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="relative mx-auto w-full max-w-xl">
+            <div className="relative mx-auto hidden w-full max-w-xl md:block">
               <div className="relative overflow-hidden rounded-[2rem] border border-orange-200/70 bg-gradient-to-br from-orange-100 via-amber-50 to-rose-100 p-6 shadow-2xl shadow-orange-900/10 dark:border-orange-900/40 dark:from-orange-950 dark:via-amber-950 dark:to-rose-950 sm:p-8">
                 <div className="absolute -right-8 -top-8 size-36 rounded-full border-[18px] border-white/40 dark:border-white/5" />
                 <div className="relative grid aspect-[1.15] place-items-center overflow-hidden rounded-[1.5rem] bg-white/45 dark:bg-black/15">
