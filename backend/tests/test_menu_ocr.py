@@ -296,6 +296,25 @@ def test_parse_menu_data_detects_two_columns_with_few_items():
     ]
 
 
+def test_parse_menu_data_keeps_unpriced_items_and_skips_translation_subtitles():
+    data = make_ocr_data(
+        [
+            ("MÓN CHÍNH", 52, 390),
+            ("Canh rau", 52, 440),
+            ("Vegetable soup", 74, 466),
+            ("Phở bò", 52, 535),
+            ("55K", 292, 535),
+        ]
+    )
+
+    result = parse_menu_data(data, image_width=768, image_height=1088)
+
+    assert result["menu"] == [
+        {"name": "Canh rau", "category_name": "MÓN CHÍNH", "price": None},
+        {"name": "Phở bò", "category_name": "MÓN CHÍNH", "price": 55000},
+    ]
+
+
 def test_extract_menu_from_image_rejects_non_image_data():
     with pytest.raises(InvalidMenuImageError, match="không phải ảnh hợp lệ"):
         extract_menu_from_image(b"not an image")

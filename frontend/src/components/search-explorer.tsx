@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, LocateFixed, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react";
+import { AlertCircle, ChevronDown, LocateFixed, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 
@@ -52,6 +52,7 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
   const [results, setResults] = useState<BusinessPage | null>(null);
   const [mapBusinesses, setMapBusinesses] = useState<BusinessPage["items"]>([]);
   const [view, setView] = useState<"list" | "map">("map");
+  const [showAdditionalFilters, setShowAdditionalFilters] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [metadataError, setMetadataError] = useState<string | null>(null);
@@ -237,8 +238,8 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
         <p className="mt-2 text-muted-foreground">Khám phá quán ăn, cà phê và những địa điểm quanh bạn.</p>
       </div>
 
-      <div className="mt-7 grid gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm md:grid-cols-2 xl:grid-cols-5">
-        <label className="relative xl:col-span-2">
+      <div className="mt-7 grid min-w-0 gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm md:grid-cols-2 xl:grid-cols-5">
+        <label className="relative min-w-0 xl:col-span-2">
           <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             aria-label="Tìm theo tên hoặc địa chỉ"
@@ -249,15 +250,6 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
           />
         </label>
         <Select
-          aria-label="Danh mục"
-          onValueChange={(value) => updateFilter("category", value || undefined)}
-          options={[
-            { value: "", label: "Tất cả ăn uống" },
-            ...foodSubcategories.map((category) => ({ value: category.slug, label: category.name })),
-          ]}
-          value={filters.category ?? ""}
-        />
-        <Select
           aria-label="Khu vực"
           onValueChange={(value) => updateFilter("area", value || undefined)}
           options={[
@@ -266,21 +258,49 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
           ]}
           value={filters.area ?? ""}
         />
-        <Input
-          aria-label="Tòa nhà hoặc phân khu"
-          onChange={(event) => updateFilter("sub_area", event.target.value || undefined)}
-          placeholder="Tòa / phân khu"
-          value={filters.sub_area ?? ""}
-        />
-        <label className="flex h-12 cursor-pointer items-center gap-2 rounded-xl border border-input bg-background px-4 text-sm shadow-sm transition-colors hover:border-primary/35">
-          <input
-            checked={filters.open_now ?? false}
-            className="size-4 cursor-pointer accent-primary"
-            onChange={(event) => updateFilter("open_now", event.target.checked ? true : undefined)}
-            type="checkbox"
+        <Button
+          aria-controls="additional-search-filters"
+          aria-expanded={showAdditionalFilters}
+          className="justify-between xl:col-span-2"
+          onClick={() => setShowAdditionalFilters((current) => !current)}
+          type="button"
+          variant="outline"
+        >
+          Bộ lọc khác
+          <ChevronDown
+            aria-hidden="true"
+            className={`size-4 transition-transform ${showAdditionalFilters ? "rotate-180" : ""}`}
           />
-          Đang mở cửa
-        </label>
+        </Button>
+        <div
+          className={showAdditionalFilters ? "col-span-full grid gap-3 md:grid-cols-2 xl:grid-cols-5" : "hidden"}
+          id="additional-search-filters"
+        >
+          <Select
+            aria-label="Danh mục"
+            onValueChange={(value) => updateFilter("category", value || undefined)}
+            options={[
+              { value: "", label: "Tất cả ăn uống" },
+              ...foodSubcategories.map((category) => ({ value: category.slug, label: category.name })),
+            ]}
+            value={filters.category ?? ""}
+          />
+          <Input
+            aria-label="Tòa nhà hoặc phân khu"
+            onChange={(event) => updateFilter("sub_area", event.target.value || undefined)}
+            placeholder="Tòa / phân khu"
+            value={filters.sub_area ?? ""}
+          />
+          <label className="flex h-12 cursor-pointer items-center gap-2 rounded-xl border border-input bg-background px-4 text-sm shadow-sm transition-colors hover:border-primary/35">
+            <input
+              checked={filters.open_now ?? false}
+              className="size-4 cursor-pointer accent-primary"
+              onChange={(event) => updateFilter("open_now", event.target.checked ? true : undefined)}
+              type="checkbox"
+            />
+            Đang mở cửa
+          </label>
+        </div>
         <div className="flex gap-2 xl:col-span-2">
           <label className="min-w-0 flex-1">
             <span className="sr-only">Giá từ</span>

@@ -5,7 +5,6 @@ import { ArrowLeft, Clock3, ExternalLink, MapPin, MapPinned, Phone } from "lucid
 import { notFound } from "next/navigation";
 
 import { ClosedBusinessReport } from "@/components/closed-business-report";
-import { DirectionsButton } from "@/components/directions-button";
 import { MapShell } from "@/components/map-shell";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -20,7 +19,6 @@ import {
   formatPrice,
   getCategoryLabel,
   getOpeningStatus,
-  googleMapsSearchUrl,
   openingStatusBadgeClasses,
   openingStatusLabels,
   serviceModeLabels,
@@ -93,7 +91,6 @@ function openingHours(business: Business) {
 export default async function BusinessDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const { business, menu } = await loadBusiness(slug);
-  const mapSearchUrl = googleMapsSearchUrl(business);
   const openingStatus = getOpeningStatus(business.opening_status, business.is_open_now);
   const businessPrice = formatBusinessPrice(business);
   const menuGroups = menu.reduce<Record<string, MenuItem[]>>((groups, item) => {
@@ -104,8 +101,8 @@ export default async function BusinessDetailPage({ params }: PageProps) {
   const hasMenuCategories = menu.some((item) => item.category_name?.trim());
   const renderMenuItems = (items: MenuItem[]) =>
     items.map((item) => (
-      <Card key={item.id}>
-        <CardContent className="flex items-start justify-between gap-3 p-4">
+      <Card className="min-w-0" key={item.id}>
+        <CardContent className="flex min-w-0 flex-col gap-2 p-4 sm:flex-row sm:items-start sm:justify-between">
           {item.image_url && (
             <Image
               alt={item.name}
@@ -116,11 +113,11 @@ export default async function BusinessDetailPage({ params }: PageProps) {
               width={64}
             />
           )}
-          <div>
-            <h3 className="font-bold">{item.name}</h3>
-            {item.description && <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>}
+          <div className="min-w-0 flex-1">
+            <h3 className="break-words font-bold">{item.name}</h3>
+            {item.description && <p className="mt-1 break-words text-sm text-muted-foreground">{item.description}</p>}
           </div>
-          <span className="shrink-0 font-bold text-primary">
+          <span className="font-bold text-primary sm:shrink-0 sm:text-right">
             {item.price !== null ? formatPrice(item.price) : "Chưa cập nhật giá"}
           </span>
         </CardContent>
@@ -153,13 +150,13 @@ export default async function BusinessDetailPage({ params }: PageProps) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto max-w-7xl px-4 pb-14 pt-7 sm:px-6 sm:pt-10">
+      <main className="mx-auto min-w-0 max-w-7xl px-4 pb-14 pt-7 sm:px-6 sm:pt-10">
         <Link className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground" href="/search">
           <ArrowLeft className="size-4" /> Quay lại danh sách
         </Link>
 
-        <section className="mt-5 grid gap-6 lg:grid-cols-[1fr_0.85fr]">
-          <div className="space-y-3">
+        <section className="mt-5 grid min-w-0 gap-6 lg:grid-cols-[1fr_0.85fr]">
+          <div className="min-w-0 space-y-3">
             <div className="relative min-h-64 overflow-hidden rounded-3xl bg-gradient-to-br from-orange-100 via-amber-50 to-rose-100 dark:from-orange-950 dark:via-amber-950 dark:to-rose-950 sm:min-h-80">
               {business.images[0]?.image_url ? (
                 <Image
@@ -180,9 +177,9 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                 <Badge className="border border-white/30 bg-white/15 text-white backdrop-blur">
                   {getCategoryLabel(business)}
                 </Badge>
-                <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">{business.name}</h1>
-                <p className="mt-2 flex items-center gap-1.5 text-sm text-white/85">
-                  <MapPin className="size-4 shrink-0" /> {business.sub_area || business.address || "Ocean Park, Gia Lâm"}
+                <h1 className="mt-3 break-words text-3xl font-extrabold tracking-tight sm:text-4xl">{business.name}</h1>
+                <p className="mt-2 flex min-w-0 items-center gap-1.5 text-sm text-white/85">
+                  <MapPin className="size-4 shrink-0" /> <span className="break-words">{business.sub_area || business.address || "Ocean Park, Gia Lâm"}</span>
                 </p>
               </div>
             </div>
@@ -203,7 +200,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
             )}
           </div>
 
-          <Card className="self-stretch">
+          <Card className="min-w-0 self-stretch">
             <CardContent className="flex h-full flex-col p-5 sm:p-7">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
@@ -252,20 +249,20 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                   </a>
                 )}
                 {business.address && (
-                  <p className="flex items-start gap-3">
+                  <p className="flex min-w-0 items-start gap-3">
                     <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-secondary text-primary"><MapPin className="size-4" /></span>
-                    <span className="pt-2">{business.address}</span>
+                    <span className="min-w-0 break-words pt-2">{business.address}</span>
                   </p>
                 )}
                 {business.zalo && <a className="flex items-center gap-3 hover:text-primary" href={getZaloUrl(business.zalo)} rel="noreferrer" target="_blank"><span className="grid size-9 place-items-center rounded-xl bg-secondary font-bold text-primary">Z</span> Zalo</a>}
                 {business.facebook && <a className="flex items-center gap-3 hover:text-primary" href={externalUrl(business.facebook)} rel="noreferrer" target="_blank"><span className="grid size-9 place-items-center rounded-xl bg-secondary font-bold text-primary">f</span> Facebook</a>}
                 {business.website && <a className="flex items-center gap-3 hover:text-primary" href={externalUrl(business.website)} rel="noreferrer" target="_blank"><span className="grid size-9 place-items-center rounded-xl bg-secondary text-primary"><ExternalLink className="size-4" /></span> Website</a>}
                 {(business.links ?? []).length > 0 && (
-                  <div className="space-y-2 border-t border-border pt-4">
+                  <div className="min-w-0 space-y-2 border-t border-border pt-4">
                     <p className="font-semibold">Mạng xã hội & bài review</p>
                     {(business.links ?? []).map((link) => (
                       <a
-                        className="flex items-center gap-3 hover:text-primary"
+                        className="flex min-w-0 items-center gap-3 hover:text-primary"
                         href={externalUrl(link.url)}
                         key={link.id}
                         rel="noreferrer"
@@ -274,7 +271,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                         <span className="grid size-9 place-items-center rounded-xl bg-secondary text-primary">
                           <ExternalLink className="size-4" />
                         </span>
-                        <span>
+                        <span className="min-w-0 break-words">
                           {link.label}
                           <span className="ml-2 text-xs text-muted-foreground">
                             {link.kind === "review" ? "Bài review" : "Mạng xã hội"}
@@ -290,7 +287,6 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                 <div className="flex flex-wrap gap-2">
                   <Button
                     asChild
-                    className="bg-white text-gray-800 hover:bg-gray-100 dark:bg-white dark:text-gray-800 dark:hover:bg-gray-100"
                     size="sm"
                     variant="outline"
                   >
@@ -299,14 +295,17 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                   {!business.permanently_closed && <ClosedBusinessReport slug={business.slug} />}
                 </div>
                 {business.has_location && business.lat !== null && business.lng !== null && (
-                  <div className="flex flex-nowrap gap-2">
-                    <Button asChild size="sm" variant="outline">
-                      <a href={mapSearchUrl ?? `https://www.google.com/maps/search/?api=1&query=${business.lat},${business.lng}`} rel="noreferrer" target="_blank">
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="outline"
+                    >
+                      <Link href="#location">
                         <MapPinned aria-hidden="true" className="size-4" />
-                        Xem trên Google Maps
-                      </a>
+                        Hiển thị trên bản đồ
+                      </Link>
                     </Button>
-                    <DirectionsButton lat={business.lat} lng={business.lng} size="sm" />
                   </div>
                 )}
               </div>
@@ -314,15 +313,15 @@ export default async function BusinessDetailPage({ params }: PageProps) {
           </Card>
         </section>
 
-        <section className="mt-8 grid gap-6 lg:grid-cols-[1fr_0.85fr]">
-          <Card>
+        <section className="mt-8 grid min-w-0 gap-6 lg:grid-cols-[1fr_0.85fr]">
+          <Card className="min-w-0">
             <CardContent className="p-5 sm:p-7">
               <h2 className="flex items-center gap-2 text-xl font-extrabold"><Clock3 className="size-5 text-primary" /> Giờ mở cửa</h2>
               <div className="mt-5 divide-y divide-border">
                 {openingHours(business).map(({ day, intervals }) => (
-                  <div className="flex items-center justify-between gap-4 py-3 text-sm" key={day}>
-                    <span className="font-medium">{day}</span>
-                    <span className={intervals.length ? "text-muted-foreground" : "text-muted-foreground/70"}>
+                  <div className="flex min-w-0 items-center justify-between gap-4 py-3 text-sm" key={day}>
+                    <span className="shrink-0 font-medium">{day}</span>
+                    <span className={`min-w-0 text-right ${intervals.length ? "text-muted-foreground" : "text-muted-foreground/70"}`}>
                       {intervals.length
                         ? intervals.map((hour) => `${hour.opens_at.slice(0, 5)} – ${hour.closes_at.slice(0, 5)}`).join(", ")
                         : "Chưa cập nhật"}
@@ -333,7 +332,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
             </CardContent>
           </Card>
 
-          <section aria-labelledby="location-heading">
+          <section aria-labelledby="location-heading" className="min-w-0" id="location">
             <h2 className="mb-3 text-xl font-extrabold" id="location-heading">Vị trí</h2>
             {business.has_location && business.lat !== null && business.lng !== null ? (
               <MapShell
@@ -348,28 +347,15 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                   <p className="mt-1 max-w-sm text-sm text-muted-foreground">
                     {business.address ? `Địa chỉ: ${business.address}` : "Vị trí bản đồ chưa được cập nhật."}
                   </p>
-                  {mapSearchUrl && (
-                    <Button
-                      asChild
-                      className="mt-4 bg-white text-gray-800 hover:bg-gray-100 dark:bg-white dark:text-gray-800 dark:hover:bg-gray-100"
-                      size="sm"
-                      variant="outline"
-                    >
-                      <a href={mapSearchUrl} rel="noreferrer" target="_blank">
-                        <MapPinned aria-hidden="true" className="size-4" />
-                        Tìm theo địa chỉ trên Google Maps
-                      </a>
-                    </Button>
-                  )}
                 </div>
               </div>
             )}
           </section>
         </section>
 
-        <section className="mt-10" id="menu">
+        <section className="mt-10 min-w-0" id="menu">
           <div className="flex items-end justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <p className="text-sm font-semibold text-primary">THỰC ĐƠN</p>
               <h2 className="mt-1 text-2xl font-extrabold">Menu & bảng giá</h2>
             </div>

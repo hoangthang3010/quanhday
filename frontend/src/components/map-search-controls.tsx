@@ -43,8 +43,8 @@ export function MapSearchControls({
         <span className="text-[11px] font-medium text-muted-foreground">Loại</span>
         <Select
           aria-label="Danh mục trên bản đồ"
-          className="h-7 w-28 border-0 bg-transparent px-1 text-xs shadow-none"
-          containerClassName="w-28"
+          className="h-7 w-36 border-0 bg-transparent px-1 text-xs shadow-none"
+          containerClassName="w-36"
           centered
           keepOpenOnMapInteraction
           onValueChange={(value) => onChange("category", value || undefined)}

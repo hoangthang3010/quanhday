@@ -230,3 +230,11 @@ body {
 .leaflet-marker-icon:hover .quanh-day-map-name {
   display: block;
 }
+
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

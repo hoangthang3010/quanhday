@@ -357,6 +357,20 @@ def _item_name(
     return correct_service_name(name[:200], service_names) or None
 
 
+def _unpriced_item_name(
+    words: list[OcrWord],
+    service_names: tuple[str, ...],
+) -> Optional[str]:
+    name = " ".join(word.text for word in sorted(words, key=lambda item: item.left))
+    name = re.sub(r"^\s*\d{1,2}\s*[.)-]?\s*", "", name)
+    name = re.sub(r"^[\W_]+|[\W_]+$", "", name).strip()
+    name = name[:200]
+    corrected = correct_service_name(name, service_names)
+    if corrected.casefold() in {term.casefold() for term in service_names}:
+        return corrected
+    return name or None
+
+
 def parse_menu_data(
     data: OcrData,
     image_width: int,
@@ -376,6 +390,7 @@ def parse_menu_data(
     divider = _detect_column_divider(words, image_width, image_height)
     categories: list[Optional[str]] = [None, None]
     last_item_y: list[Optional[float]] = [None, None]
+    last_item_left: list[Optional[int]] = [None, None]
     menu: list[dict[str, object]] = []
 
     for row in rows:
@@ -414,8 +429,37 @@ def parse_menu_data(
                     }
                 )
                 last_item_y[column_index] = row_y
+                last_item_left[column_index] = min(word.left for word in column_words)
                 if len(menu) >= 500:
                     break
+            if price_words:
+                continue
+
+            if categories[column_index] is None:
+                continue
+            name = _unpriced_item_name(column_words, service_names)
+            if not name:
+                continue
+            row_height = median(word.height for word in column_words)
+            row_left = min(word.left for word in column_words)
+            previous_item_y = last_item_y[column_index]
+            previous_item_left = last_item_left[column_index]
+            if (
+                previous_item_y is not None
+                and previous_item_left is not None
+                and row_y - previous_item_y <= row_height * 2
+                and row_left >= previous_item_left + 8
+            ):
+                continue
+            menu.append(
+                {
+                    "name": name,
+                    "category_name": categories[column_index],
+                    "price": None,
+                }
+            )
+            last_item_y[column_index] = row_y
+            last_item_left[column_index] = row_left
             if len(menu) >= 500:
                 break
         if len(menu) >= 500:

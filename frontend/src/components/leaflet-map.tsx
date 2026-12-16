@@ -13,7 +13,6 @@ import {
   Utensils,
 } from "lucide-react";
 import { toast } from "sonner";
-import { DirectionsButton } from "@/components/directions-button";
 import { Button } from "@/components/ui/button";
 import {
   AttributionControl,
@@ -368,29 +367,12 @@ export function LeafletMap({
                       </Link>
                     </Button>
                   </div>
-                  <div className="flex flex-nowrap gap-2">
-                    <Button
-                      asChild
-                      className="h-8 min-w-0 flex-1 gap-1 whitespace-nowrap bg-white px-1 text-[11px] text-gray-800 hover:bg-gray-100 dark:bg-white dark:text-gray-800 dark:hover:bg-gray-100"
-                      size="sm"
-                      variant="outline"
-                    >
-                      <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${business.lat},${business.lng}`}
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        <MapPinned aria-hidden="true" className="size-3.5" />
-                        Xem trên Google Maps
-                      </a>
-                    </Button>
-                    <DirectionsButton
-                      className="h-8 min-w-0 flex-1 gap-1 px-1 text-[11px]"
-                      lat={business.lat}
-                      lng={business.lng}
-                      size="sm"
-                    />
-                  </div>
+                  <Button asChild className="h-8 w-full gap-1" size="sm" variant="outline">
+                    <Link href={`/businesses/${business.slug}#location`}>
+                      <MapPinned aria-hidden="true" className="size-3.5" />
+                      Hiển thị trên bản đồ
+                    </Link>
+                  </Button>
                 </>
               )}
             </div>
