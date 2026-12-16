@@ -13,6 +13,7 @@ import {
   Utensils,
 } from "lucide-react";
 import { toast } from "sonner";
+import { DirectionsButton } from "@/components/directions-button";
 import { Button } from "@/components/ui/button";
 import {
   AttributionControl,
@@ -338,7 +339,7 @@ export function LeafletMap({
               </p>
               <p className="text-xs text-gray-700">
                 <span className="font-semibold">Giá:</span>{" "}
-                {formatBusinessPrice(business)}
+                {formatPopupBusinessPrice(business)}
               </p>
               {business.delivery_available === true && (
                 <p className="text-xs leading-relaxed text-gray-700">
@@ -367,12 +368,29 @@ export function LeafletMap({
                       </Link>
                     </Button>
                   </div>
-                  <Button asChild className="h-8 w-full gap-1" size="sm" variant="outline">
-                    <Link href={`/businesses/${business.slug}#location`}>
-                      <MapPinned aria-hidden="true" className="size-3.5" />
-                      Hiển thị trên bản đồ
-                    </Link>
-                  </Button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Button
+                      asChild
+                      className="h-8 min-w-0 gap-1 whitespace-nowrap bg-white px-1 text-[10px] text-gray-800 hover:bg-gray-100 dark:bg-white dark:text-gray-800 dark:hover:bg-gray-100"
+                      size="sm"
+                      variant="outline"
+                    >
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${business.lat},${business.lng}`}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        <MapPinned aria-hidden="true" className="size-3.5 shrink-0" />
+                        Xem trên Google Maps
+                      </a>
+                    </Button>
+                    <DirectionsButton
+                      className="h-8 min-w-0 gap-1 whitespace-nowrap px-1 text-[10px]"
+                      lat={business.lat}
+                      lng={business.lng}
+                      size="sm"
+                    />
+                  </div>
                 </>
               )}
             </div>
@@ -396,4 +414,17 @@ function escapeHtml(value: string) {
 
 function hasCoordinates(business: Business): business is Business & { lat: number; lng: number } {
   return business.has_location && business.lat !== null && business.lng !== null;
+}
+
+function formatPopupBusinessPrice(business: Business) {
+  if (
+    business.price_level == null &&
+    business.price_min == null &&
+    business.price_max == null &&
+    business.menu_min_price == null &&
+    business.menu_max_price == null
+  ) {
+    return "Giá chưa cập nhật";
+  }
+  return formatBusinessPrice(business);
 }

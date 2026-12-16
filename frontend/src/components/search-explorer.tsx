@@ -239,29 +239,31 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
       </div>
 
       <div className="mt-7 grid min-w-0 gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm md:grid-cols-2 xl:grid-cols-5">
-        <label className="relative min-w-0 xl:col-span-2">
-          <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            aria-label="Tìm theo tên hoặc địa chỉ"
-            className="pl-11"
-            onChange={(event) => updateFilter("q", event.target.value || undefined)}
-            placeholder="Tên quán, món ăn, địa chỉ..."
-            value={filters.q ?? ""}
-          />
-        </label>
-        <Select
-          aria-label="Khu vực"
-          onValueChange={(value) => updateFilter("area", value || undefined)}
-          options={[
-            { value: "", label: "Ocean Park" },
-            ...areas.map((area) => ({ value: area.slug, label: area.name })),
-          ]}
-          value={filters.area ?? ""}
-        />
+        <div className="flex min-w-0 items-center gap-2 md:col-span-2 xl:col-span-3">
+          <label className="relative min-w-0 flex-1">
+            <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              aria-label="Tìm theo tên hoặc địa chỉ"
+              className="pl-11"
+              onChange={(event) => updateFilter("q", event.target.value || undefined)}
+              placeholder="Tên quán, món ăn, địa chỉ..."
+              value={filters.q ?? ""}
+            />
+          </label>
+          <Button
+            className="shrink-0"
+            onClick={useMyLocation}
+            type="button"
+            variant={filters.lat !== undefined ? "default" : "outline"}
+          >
+            <LocateFixed className="size-4" />
+            {filters.lat !== undefined ? "Đang tìm gần bạn" : "Gần tôi"}
+          </Button>
+        </div>
         <Button
           aria-controls="additional-search-filters"
           aria-expanded={showAdditionalFilters}
-          className="justify-between xl:col-span-2"
+          className="justify-between md:col-span-2 xl:col-span-2"
           onClick={() => setShowAdditionalFilters((current) => !current)}
           type="button"
           variant="outline"
@@ -300,6 +302,15 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             />
             Đang mở cửa
           </label>
+          <Select
+            aria-label="Khu vực"
+            onValueChange={(value) => updateFilter("area", value || undefined)}
+            options={[
+              { value: "", label: "Ocean Park" },
+              ...areas.map((area) => ({ value: area.slug, label: area.name })),
+            ]}
+            value={filters.area ?? ""}
+          />
         </div>
         <div className="flex gap-2 xl:col-span-2">
           <label className="min-w-0 flex-1">
@@ -325,33 +336,28 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             />
           </label>
         </div>
-        <div className="flex flex-wrap gap-2 xl:col-span-3">
-          <Button onClick={useMyLocation} type="button" variant={filters.lat !== undefined ? "default" : "outline"}>
-            <LocateFixed className="size-4" /> {filters.lat !== undefined ? "Đang tìm gần bạn" : "Gần tôi"}
-          </Button>
-          {filters.lat !== undefined && (
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              Bán kính
-              <Select
-                aria-label="Bán kính tìm kiếm"
-                className="h-10 w-auto min-w-28"
-                containerClassName="w-auto"
-                clearable={false}
-                onValueChange={(value) => updateFilter("radius_m", Number(value))}
-                options={[
-                  { value: "500", label: "500 m" },
-                  { value: "1000", label: "1 km" },
-                  { value: "3000", label: "3 km" },
-                ]}
-                value={String(filters.radius_m ?? 500)}
-              />
-            </div>
-          )}
-          {filters.lat !== undefined && (
-            <Button onClick={clearMyLocation} type="button" variant="ghost"><X className="size-4" /> Bỏ vị trí</Button>
-          )}
-          {locationError && <p className="self-center text-sm text-destructive">{locationError}</p>}
-        </div>
+        {filters.lat !== undefined && (
+          <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-5">
+            <span className="text-sm text-muted-foreground">Bán kính</span>
+            <Select
+              aria-label="Bán kính tìm kiếm"
+              className="h-10 w-auto min-w-28"
+              containerClassName="w-auto"
+              clearable={false}
+              onValueChange={(value) => updateFilter("radius_m", Number(value))}
+              options={[
+                { value: "500", label: "500 m" },
+                { value: "1000", label: "1 km" },
+                { value: "3000", label: "3 km" },
+              ]}
+              value={String(filters.radius_m ?? 500)}
+            />
+            <Button onClick={clearMyLocation} type="button" variant="ghost">
+              <X className="size-4" /> Bỏ vị trí
+            </Button>
+          </div>
+        )}
+        {locationError && <p className="text-sm text-destructive md:col-span-2 xl:col-span-5">{locationError}</p>}
       </div>
 
       {metadataError && (
@@ -366,13 +372,17 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
         </div>
       )}
       {results && view === "map" && results.missing_location_count > 0 && filters.has_location !== false && (
-        <div className="mt-4 flex flex-col gap-3 rounded-xl border border-amber-300/70 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 rounded-xl border border-amber-300/70 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
           <p>
             Có thêm <strong>{results.missing_location_count} quán chưa có tọa độ</strong>, nên chưa hiển thị trên bản đồ.
+            <button
+              className="ml-2 inline-flex cursor-pointer font-semibold text-amber-900 underline decoration-amber-700 underline-offset-2 hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 dark:text-amber-100 dark:decoration-amber-200 dark:hover:text-white"
+              onClick={showBusinessesWithoutLocation}
+              type="button"
+            >
+              Xem
+            </button>
           </p>
-          <Button onClick={showBusinessesWithoutLocation} size="sm" variant="outline">
-            Xem danh sách quán đó
-          </Button>
         </div>
       )}
 
