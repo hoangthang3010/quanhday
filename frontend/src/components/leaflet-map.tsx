@@ -339,7 +339,7 @@ export function LeafletMap({
               </p>
               <p className="text-xs text-gray-700">
                 <span className="font-semibold">Giá:</span>{" "}
-                {formatPopupBusinessPrice(business)}
+                {formatBusinessPrice(business)}
               </p>
               {business.delivery_available === true && (
                 <p className="text-xs leading-relaxed text-gray-700">
@@ -414,17 +414,4 @@ function escapeHtml(value: string) {
 
 function hasCoordinates(business: Business): business is Business & { lat: number; lng: number } {
   return business.has_location && business.lat !== null && business.lng !== null;
-}
-
-function formatPopupBusinessPrice(business: Business) {
-  if (
-    business.price_level == null &&
-    business.price_min == null &&
-    business.price_max == null &&
-    business.menu_min_price == null &&
-    business.menu_max_price == null
-  ) {
-    return "Giá chưa cập nhật";
-  }
-  return formatBusinessPrice(business);
 }

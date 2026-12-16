@@ -260,6 +260,30 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             {filters.lat !== undefined ? "Đang tìm gần bạn" : "Gần tôi"}
           </Button>
         </div>
+        <div className="flex gap-2 xl:col-span-2">
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">Giá từ</span>
+            <Input
+              aria-label="Giá thấp nhất"
+              min={0}
+              onChange={(event) => updateFilter("min_price", event.target.value ? Number(event.target.value) : undefined)}
+              placeholder="Giá từ"
+              type="number"
+              value={filters.min_price ?? ""}
+            />
+          </label>
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">Giá đến</span>
+            <Input
+              aria-label="Giá cao nhất"
+              min={0}
+              onChange={(event) => updateFilter("max_price", event.target.value ? Number(event.target.value) : undefined)}
+              placeholder="Giá đến"
+              type="number"
+              value={filters.max_price ?? ""}
+            />
+          </label>
+        </div>
         <Button
           aria-controls="additional-search-filters"
           aria-expanded={showAdditionalFilters}
@@ -311,30 +335,6 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             ]}
             value={filters.area ?? ""}
           />
-        </div>
-        <div className="flex gap-2 xl:col-span-2">
-          <label className="min-w-0 flex-1">
-            <span className="sr-only">Giá từ</span>
-            <Input
-              aria-label="Giá thấp nhất"
-              min={0}
-              onChange={(event) => updateFilter("min_price", event.target.value ? Number(event.target.value) : undefined)}
-              placeholder="Giá từ"
-              type="number"
-              value={filters.min_price ?? ""}
-            />
-          </label>
-          <label className="min-w-0 flex-1">
-            <span className="sr-only">Giá đến</span>
-            <Input
-              aria-label="Giá cao nhất"
-              min={0}
-              onChange={(event) => updateFilter("max_price", event.target.value ? Number(event.target.value) : undefined)}
-              placeholder="Giá đến"
-              type="number"
-              value={filters.max_price ?? ""}
-            />
-          </label>
         </div>
         {filters.lat !== undefined && (
           <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-5">

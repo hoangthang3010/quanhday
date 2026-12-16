@@ -209,7 +209,7 @@ export function AdminSuggestions() {
                           <p className="text-sm" key={index}>
                             <span className="font-semibold">{textValue(raw.name)}</span>
                             {raw.category_name ? ` · ${textValue(raw.category_name)}` : ""}
-                            {price ? ` · ${price}` : " · Chưa cập nhật giá"}
+                            {price ? ` · ${price}` : " · Chưa cập nhật thông tin giá"}
                           </p>
                         );
                       })}

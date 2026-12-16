@@ -5,6 +5,7 @@ import { ArrowLeft, Clock3, ExternalLink, MapPin, MapPinned, Phone } from "lucid
 import { notFound } from "next/navigation";
 
 import { ClosedBusinessReport } from "@/components/closed-business-report";
+import { DirectionsButton } from "@/components/directions-button";
 import { MapShell } from "@/components/map-shell";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -118,7 +119,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
             {item.description && <p className="mt-1 break-words text-sm text-muted-foreground">{item.description}</p>}
           </div>
           <span className="font-bold text-primary sm:shrink-0 sm:text-right">
-            {item.price !== null ? formatPrice(item.price) : "Chưa cập nhật giá"}
+            {item.price !== null ? formatPrice(item.price) : "Chưa cập nhật thông tin giá"}
           </span>
         </CardContent>
       </Card>
@@ -136,7 +137,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
     image: business.images[0]?.image_url
       ? new URL(business.images[0].image_url, SITE_URL).toString()
       : undefined,
-    priceRange: businessPrice === "Chưa cập nhật giá" ? undefined : businessPrice,
+    priceRange: businessPrice === "Chưa cập nhật thông tin giá" ? undefined : businessPrice,
     sameAs: (business.links ?? []).map((link) => externalUrl(link.url)),
     address: business.address
       ? { "@type": "PostalAddress", streetAddress: business.address, addressLocality: "Gia Lâm", addressRegion: "Hà Nội", addressCountry: "VN" }
@@ -294,20 +295,6 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                   </Button>
                   {!business.permanently_closed && <ClosedBusinessReport slug={business.slug} />}
                 </div>
-                {business.has_location && business.lat !== null && business.lng !== null && (
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      asChild
-                      size="sm"
-                      variant="outline"
-                    >
-                      <Link href="#location">
-                        <MapPinned aria-hidden="true" className="size-4" />
-                        Hiển thị trên bản đồ
-                      </Link>
-                    </Button>
-                  </div>
-                )}
               </div>
             </CardContent>
           </Card>
@@ -338,6 +325,26 @@ export default async function BusinessDetailPage({ params }: PageProps) {
               <MapShell
                 businesses={[business]}
                 center={[business.lat, business.lng]}
+                controls={
+                  <div className="flex flex-wrap justify-end gap-2">
+                    <Button
+                      asChild
+                      className="bg-white text-gray-800 hover:bg-gray-100 dark:bg-white dark:text-gray-800 dark:hover:bg-gray-100"
+                      size="sm"
+                      variant="outline"
+                    >
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${business.lat},${business.lng}`}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        <MapPinned aria-hidden="true" className="size-4" />
+                        Xem trên Google Maps
+                      </a>
+                    </Button>
+                    <DirectionsButton lat={business.lat} lng={business.lng} size="sm" />
+                  </div>
+                }
               />
             ) : (
               <div className="grid min-h-64 place-items-center rounded-2xl border border-dashed border-border bg-muted/40 p-6 text-center">

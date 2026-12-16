@@ -68,7 +68,7 @@ export function externalUrl(value: string) {
 }
 
 export function formatPriceLevel(level: number | null) {
-  return level ? `${"₫".repeat(level)}` : "Chưa cập nhật giá";
+  return level ? `${"₫".repeat(level)}` : "Chưa cập nhật thông tin giá";
 }
 
 export function formatBusinessPrice(
