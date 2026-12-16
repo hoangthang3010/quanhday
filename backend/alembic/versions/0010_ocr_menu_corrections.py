@@ -34,18 +34,29 @@ def upgrade() -> None:
         sa.column("term", sa.String()),
         sa.column("normalized_term", sa.String()),
     )
-    existing = set(op.get_bind().execute(sa.select(terms.c.normalized_term)).scalars())
-    new_terms = [
-        {
-            "id": uuid.uuid5(uuid.NAMESPACE_URL, f"quanhday:ocr-vocabulary:{_normalized(term)}"),
-            "term": term,
-            "normalized_term": _normalized(term),
-        }
-        for term in CORRECTION_TERMS
-        if _normalized(term) not in existing
-    ]
-    if new_terms:
-        op.bulk_insert(terms, new_terms)
+    for term in CORRECTION_TERMS:
+        normalized_term = _normalized(term)
+        insert = terms.insert().from_select(
+            ["id", "term", "normalized_term"],
+            sa.select(
+                sa.literal(
+                    uuid.uuid5(
+                        uuid.NAMESPACE_URL,
+                        f"quanhday:ocr-vocabulary:{normalized_term}",
+                    ),
+                    type_=terms.c.id.type,
+                ),
+                sa.literal(term, type_=terms.c.term.type),
+                sa.literal(normalized_term, type_=terms.c.normalized_term.type),
+            ).where(
+                ~sa.exists(
+                    sa.select(1)
+                    .select_from(terms)
+                    .where(terms.c.normalized_term == normalized_term)
+                )
+            ),
+        )
+        op.execute(insert)
 
 
 def downgrade() -> None:
