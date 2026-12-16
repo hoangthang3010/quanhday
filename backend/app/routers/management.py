@@ -205,6 +205,8 @@ async def create_business(
         facebook=payload.facebook,
         website=payload.website,
         price_level=payload.price_level,
+        price_min=payload.price_min,
+        price_max=payload.price_max,
         service_modes=payload.service_modes,
         delivery_available=payload.delivery_available,
         delivery_info=payload.delivery_info,
@@ -246,6 +248,10 @@ async def update_business(
     changes = payload.model_dump(exclude_unset=True)
     if not changes:
         raise HTTPException(status_code=422, detail="Cần cung cấp ít nhất một trường để cập nhật.")
+    price_min = changes.get("price_min", business.price_min)
+    price_max = changes.get("price_max", business.price_max)
+    if price_min is not None and price_max is not None and price_min > price_max:
+        raise HTTPException(status_code=422, detail="Mức giá từ không thể cao hơn mức giá đến.")
     if "delivery_available" in changes and changes["delivery_available"] is not True:
         changes["delivery_info"] = None
     if "parent_id" in changes:
@@ -269,6 +275,8 @@ async def update_business(
         "facebook": "facebook",
         "website": "website",
         "price_level": "price_level",
+        "price_min": "price_min",
+        "price_max": "price_max",
         "service_modes": "service_modes",
         "delivery_available": "delivery_available",
         "delivery_info": "delivery_info",
@@ -444,6 +452,8 @@ async def review_suggestion(
                 sub_area_text=data.get("sub_area"),
                 phone=data.get("phone"),
                 price_level=data.get("price_level"),
+                price_min=data.get("price_min"),
+                price_max=data.get("price_max"),
                 service_modes=data.get("service_modes") or [],
                 delivery_available=data.get("delivery_available"),
                 delivery_info=data.get("delivery_info"),
@@ -485,6 +495,10 @@ async def review_suggestion(
                 category_id = uuid.UUID(str(data.get("category_id", business.category_id)))
                 area_id = uuid.UUID(str(data.get("area_id", business.area_id)))
                 await _ensure_category_and_area(session, category_id, area_id)
+            price_min = data.get("price_min", business.price_min)
+            price_max = data.get("price_max", business.price_max)
+            if price_min is not None and price_max is not None and price_min > price_max:
+                raise HTTPException(status_code=422, detail="Mức giá từ không thể cao hơn mức giá đến.")
             field_map = {
                 "name": "name",
                 "category_id": "category_id",
@@ -494,6 +508,8 @@ async def review_suggestion(
                 "sub_area": "sub_area_text",
                 "phone": "phone",
                 "price_level": "price_level",
+                "price_min": "price_min",
+                "price_max": "price_max",
                 "service_modes": "service_modes",
                 "delivery_available": "delivery_available",
                 "delivery_info": "delivery_info",

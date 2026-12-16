@@ -3,7 +3,15 @@
 import L from "leaflet";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Crosshair, LocateFixed, MapPinned, Minus, Plus } from "lucide-react";
+import {
+  ArrowUpRight,
+  Crosshair,
+  LocateFixed,
+  MapPinned,
+  Minus,
+  Plus,
+  Utensils,
+} from "lucide-react";
 import { toast } from "sonner";
 import { DirectionsButton } from "@/components/directions-button";
 import { Button } from "@/components/ui/button";
@@ -23,7 +31,7 @@ import type { Business } from "@/lib/types";
 import {
   distanceInMeters,
   formatDistance,
-  formatPriceLevel,
+  formatBusinessPrice,
   getCategoryLabel,
   getOpeningStatus,
   openingStatusBadgeClasses,
@@ -58,7 +66,7 @@ function OpeningStatusTag({ business }: { business: Business }) {
   if (status === "unknown") return null;
 
   return (
-    <span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${openingStatusBadgeClasses[status]}`}>
+    <span className={`inline-flex shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-4 ${openingStatusBadgeClasses[status]}`}>
       {openingStatusLabels[status]}
     </span>
   );
@@ -117,12 +125,13 @@ function MapRecenter({ center }: { center: [number, number] }) {
 function MapActions({
   showOceanParkFocus,
   radiusM,
+  onLocationChange,
 }: {
   showOceanParkFocus: boolean;
   radiusM?: number;
+  onLocationChange: (location: [number, number]) => void;
 }) {
   const map = useMap();
-  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [locating, setLocating] = useState(false);
 
   const locateUser = () => {
@@ -135,7 +144,7 @@ function MapActions({
     navigator.geolocation.getCurrentPosition(
       ({ coords }) => {
         const location: [number, number] = [coords.latitude, coords.longitude];
-        setUserLocation(location);
+        onLocationChange(location);
         map.setView(location, Math.max(map.getZoom(), 17), { animate: true });
         toast.success("Đã cập nhật vị trí của bạn trên bản đồ.");
         setLocating(false);
@@ -221,18 +230,6 @@ function MapActions({
           )}
         </div>
       </div>
-      {userLocation && (
-        <CircleMarker
-          center={userLocation}
-          radius={8}
-          pathOptions={{
-            color: "#ffffff",
-            fillColor: "#2563eb",
-            fillOpacity: 1,
-            weight: 3,
-          }}
-        />
-      )}
       <AttributionControl prefix={false} position="bottomleft" />
     </>
   );
@@ -241,7 +238,8 @@ function MapActions({
 export function LeafletMap({
   businesses,
   onBoundsChange,
-  center = [20.9955, 105.9455],
+  center,
+  distanceFrom,
   radiusM,
   showOceanParkFocus = false,
   className,
@@ -249,15 +247,19 @@ export function LeafletMap({
   businesses: Business[];
   onBoundsChange?: (bounds: MapBounds) => void;
   center?: [number, number];
+  distanceFrom?: [number, number];
   radiusM?: number;
   showOceanParkFocus?: boolean;
   className?: string;
 }) {
+  const mapCenter: [number, number] = center ?? [20.9955, 105.9455];
+  const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const distanceOrigin = distanceFrom ?? userLocation;
   const reportBounds = useCallback((bounds: MapBounds) => onBoundsChange?.(bounds), [onBoundsChange]);
 
   return (
     <MapContainer
-      center={center}
+      center={mapCenter}
       className={`h-full min-h-[420px] w-full ${className ?? "rounded-2xl"}`}
       maxZoom={22}
       scrollWheelZoom
@@ -265,10 +267,10 @@ export function LeafletMap({
       zoomControl={false}
       zoom={16}
     >
-      <MapRecenter center={center} />
+      <MapRecenter center={mapCenter} />
       {radiusM !== undefined && radiusM > 0 && (
         <Circle
-          center={center}
+          center={mapCenter}
           interactive={false}
           pathOptions={{ color: "#2563eb", fillColor: "#3b82f6", fillOpacity: 0.08, weight: 2 }}
           radius={radiusM}
@@ -281,7 +283,23 @@ export function LeafletMap({
         url="https://tile.openstreetmap.de/{z}/{x}/{y}.png"
       />
       <BoundsReporter onChange={reportBounds} />
-      <MapActions radiusM={radiusM} showOceanParkFocus={showOceanParkFocus} />
+      <MapActions
+        onLocationChange={setUserLocation}
+        radiusM={radiusM}
+        showOceanParkFocus={showOceanParkFocus}
+      />
+      {userLocation && (
+        <CircleMarker
+          center={userLocation}
+          radius={8}
+          pathOptions={{
+            color: "#ffffff",
+            fillColor: "#2563eb",
+            fillOpacity: 1,
+            weight: 3,
+          }}
+        />
+      )}
       {businesses.filter(hasCoordinates).map((business) => (
         <Marker
           alt={`${getCategoryLabel(business)}: ${business.name}`}
@@ -291,7 +309,7 @@ export function LeafletMap({
           title={`${getCategoryLabel(business)} · ${business.name}`}
         >
           <Popup autoPanPaddingTopLeft={[8, 64]}>
-            <div className="w-64 space-y-2 text-sm">
+            <div className="w-72 space-y-2 text-sm">
               <p className="text-xs font-semibold text-primary">{getCategoryLabel(business)}</p>
               <Link
                 className="block font-semibold text-orange-700 hover:underline"
@@ -299,15 +317,19 @@ export function LeafletMap({
               >
                 Tên quán: {business.name}
               </Link>
-              <p className="text-xs"><OpeningStatusTag business={business} /></p>
-              {radiusM !== undefined && (
-                <p className="text-xs text-gray-600">
-                  Cách bạn khoảng{" "}
-                  {formatDistance(
-                    distanceInMeters(center[0], center[1], business.lat, business.lng),
-                  )}{" "}
-                  · đường thẳng
-                </p>
+              {(getOpeningStatus(business.opening_status, business.is_open_now) !== "unknown" ||
+                distanceOrigin != null) && (
+                <div className="flex min-h-5 items-center justify-between gap-2">
+                  <OpeningStatusTag business={business} />
+                  {distanceOrigin && (
+                    <p className="text-right text-[11px] leading-4 text-gray-600">
+                      Cách bạn khoảng{" "}
+                      {formatDistance(
+                        distanceInMeters(distanceOrigin[0], distanceOrigin[1], business.lat, business.lng),
+                      )}
+                    </p>
+                  )}
+                </div>
               )}
               <p className="text-xs leading-relaxed text-gray-700">
                 <span className="font-semibold">Hình thức phục vụ:</span>{" "}
@@ -317,14 +339,7 @@ export function LeafletMap({
               </p>
               <p className="text-xs text-gray-700">
                 <span className="font-semibold">Giá:</span>{" "}
-                {business.menu_min_price !== null &&
-                business.menu_min_price !== undefined &&
-                business.menu_max_price !== null &&
-                business.menu_max_price !== undefined
-                  ? business.menu_min_price === business.menu_max_price
-                    ? `${new Intl.NumberFormat("vi-VN").format(business.menu_min_price)}đ`
-                    : `${new Intl.NumberFormat("vi-VN").format(business.menu_min_price)}đ ~ ${new Intl.NumberFormat("vi-VN").format(business.menu_max_price)}đ`
-                  : formatPriceLevel(business.price_level)}
+                {formatBusinessPrice(business)}
               </p>
               {business.delivery_available === true && (
                 <p className="text-xs leading-relaxed text-gray-700">
@@ -338,29 +353,45 @@ export function LeafletMap({
                 </p>
               )}
               {business.has_location && business.lat !== null && business.lng !== null && (
-                <div className="flex flex-nowrap gap-2 border-t border-gray-200 pt-2">
-                  <Button
-                    asChild
-                    className="h-8 flex-1 gap-1 px-2 text-xs"
-                    size="sm"
-                    variant="outline"
-                  >
-                    <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${business.lat},${business.lng}`}
-                      rel="noreferrer"
-                      target="_blank"
+                <>
+                  <div className="grid grid-cols-2 gap-2 border-t border-gray-200 pt-2">
+                    <Button asChild className="h-8 gap-1 px-2 text-xs" size="sm" variant="outline">
+                      <Link href={`/businesses/${business.slug}#menu`}>
+                        <Utensils aria-hidden="true" className="size-3.5 shrink-0" />
+                        Xem menu
+                      </Link>
+                    </Button>
+                    <Button asChild className="h-8 gap-1 px-2 text-xs" size="sm" variant="outline">
+                      <Link href={`/businesses/${business.slug}`}>
+                        <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
+                        Chi tiết
+                      </Link>
+                    </Button>
+                  </div>
+                  <div className="flex flex-nowrap gap-2">
+                    <Button
+                      asChild
+                      className="h-8 min-w-0 flex-1 gap-1 whitespace-nowrap bg-white px-1 text-[11px] text-gray-800 hover:bg-gray-100 dark:bg-white dark:text-gray-800 dark:hover:bg-gray-100"
+                      size="sm"
+                      variant="outline"
                     >
-                      <MapPinned aria-hidden="true" className="size-3.5" />
-                      Google Maps
-                    </a>
-                  </Button>
-                  <DirectionsButton
-                    className="h-8 flex-1 gap-1 px-2 text-xs"
-                    lat={business.lat}
-                    lng={business.lng}
-                    size="sm"
-                  />
-                </div>
+                      <a
+                        href={`https://www.google.com/maps/search/?api=1&query=${business.lat},${business.lng}`}
+                        rel="noreferrer"
+                        target="_blank"
+                      >
+                        <MapPinned aria-hidden="true" className="size-3.5" />
+                        Xem trên Google Maps
+                      </a>
+                    </Button>
+                    <DirectionsButton
+                      className="h-8 min-w-0 flex-1 gap-1 px-1 text-[11px]"
+                      lat={business.lat}
+                      lng={business.lng}
+                      size="sm"
+                    />
+                  </div>
+                </>
               )}
             </div>
           </Popup>

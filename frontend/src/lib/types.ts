@@ -64,6 +64,8 @@ export type Business = {
   facebook: string | null;
   website: string | null;
   price_level: number | null;
+  price_min: number | null;
+  price_max: number | null;
   menu_min_price?: number | null;
   menu_max_price?: number | null;
   service_modes?: ServiceMode[];
@@ -162,6 +164,8 @@ export type BusinessInput = {
   website?: string | null;
   links?: BusinessLinkInput[];
   price_level?: number | null;
+  price_min?: number | null;
+  price_max?: number | null;
   service_modes?: ServiceMode[];
   delivery_available?: boolean | null;
   delivery_info?: string | null;
@@ -195,6 +199,8 @@ export type BusinessProposalInput = {
   sub_area?: string | null;
   phone?: string | null;
   price_level?: number | null;
+  price_min?: number | null;
+  price_max?: number | null;
   service_modes?: ServiceMode[];
   delivery_available?: boolean | null;
   delivery_info?: string | null;

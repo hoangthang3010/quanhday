@@ -14,8 +14,40 @@ from app.services.menu_ocr import (
     parse_menu_data,
     parse_menu_text,
 )
+from app.services.menu_vocabulary import correct_service_name
 
 client = TestClient(app)
+
+
+@pytest.mark.parametrize(
+    ("recognized", "expected"),
+    [
+        ("Phở bò truuền thống", "Phở bò truyền thống"),
+        ("Chả gid truyén thống", "Chả giò truyền thống"),
+        ("Bo tdi chanh", "Bò tái chanh"),
+        ("Bánh xèo miền Tay", "Bánh xèo miền Tây"),
+        ("Xôi xoòi", "Xôi xoài"),
+        ("Trà đào cam sa", "Trà đào cam sả"),
+    ],
+)
+def test_vocabulary_corrects_common_menu_ocr_errors(recognized, expected):
+    assert correct_service_name(recognized) == expected
+
+
+@pytest.mark.parametrize(
+    ("recognized", "expected"),
+    [
+        ("truuền", "truyền"),
+        ("tdi", "tái"),
+        ("truuền,", "truyền,"),
+    ],
+)
+def test_vocabulary_corrects_individual_words(recognized, expected):
+    assert correct_service_name(recognized) == expected
+
+
+def test_vocabulary_does_not_guess_ambiguous_individual_words():
+    assert correct_service_name("gid") == "gid"
 
 
 def make_menu_image(blur_radius: float = 0) -> bytes:

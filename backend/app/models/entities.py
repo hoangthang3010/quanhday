@@ -131,6 +131,8 @@ class Business(TimestampMixin, Base):
     facebook: Mapped[Optional[str]] = mapped_column(String(500))
     website: Mapped[Optional[str]] = mapped_column(String(500))
     price_level: Mapped[Optional[int]] = mapped_column(SmallInteger)
+    price_min: Mapped[Optional[int]] = mapped_column(Integer)
+    price_max: Mapped[Optional[int]] = mapped_column(Integer)
     service_modes: Mapped[list[str]] = mapped_column(
         JSON, nullable=False, default=list, server_default=text("'[]'")
     )
@@ -166,6 +168,18 @@ class Business(TimestampMixin, Base):
             "status IN ('pending', 'approved', 'hidden')", name="ck_businesses_status"
         ),
         CheckConstraint("price_level IS NULL OR price_level BETWEEN 1 AND 4", name="ck_businesses_price_level"),
+        CheckConstraint(
+            "price_min IS NULL OR price_min >= 0",
+            name="ck_businesses_price_min_nonnegative",
+        ),
+        CheckConstraint(
+            "price_max IS NULL OR price_max >= 0",
+            name="ck_businesses_price_max_nonnegative",
+        ),
+        CheckConstraint(
+            "price_min IS NULL OR price_max IS NULL OR price_min <= price_max",
+            name="ck_businesses_price_range",
+        ),
         Index("ix_businesses_category_status", "category_id", "status"),
         Index("ix_businesses_area_status", "area_id", "status"),
         Index("ix_businesses_owner_id", "owner_id"),

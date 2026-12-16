@@ -36,6 +36,7 @@ import type {
 } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CurrencyInput } from "@/components/ui/currency-input";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
@@ -52,8 +53,9 @@ type FormValues = {
   phone: string;
   description: string;
   links: BusinessLinkInput[];
-  menu: MenuItemProposalInput[];
-  priceLevel: number | null;
+  menu: (MenuItemProposalInput & { clientId: string })[];
+  priceMin: number | null;
+  priceMax: number | null;
   serviceModes: ServiceMode[];
   deliveryAvailable: boolean | null;
   deliveryInfo: string;
@@ -74,7 +76,8 @@ const emptyValues: FormValues = {
   description: "",
   links: [],
   menu: [],
-  priceLevel: null,
+  priceMin: null,
+  priceMax: null,
   serviceModes: [],
   deliveryAvailable: null,
   deliveryInfo: "",
@@ -83,42 +86,104 @@ const emptyValues: FormValues = {
   note: "",
 };
 
-function formatMenuPrice(value: number | null) {
-  return value === null ? "" : new Intl.NumberFormat("vi-VN").format(value);
+function normalizeVocabularyTerm(value: string) {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[đĐ]/g, "d")
+    .toLocaleLowerCase("vi");
 }
 
-function MenuPriceInput({
-  label,
-  placeholder = "Giá (đ)",
+function VocabularyAutocompleteInput({
+  options,
   value,
-  onChange,
-}: {
-  label: string;
-  placeholder?: string;
-  value: number | null;
-  onChange: (value: number | null) => void;
+  onValueChange,
+  ...inputProps
+}: Omit<React.ComponentProps<typeof Input>, "onChange" | "value"> & {
+  options: string[];
+  value: string;
+  onValueChange: (value: string) => void;
 }) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState(value?.toString() ?? "");
+  const [focused, setFocused] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const listboxId = useId();
+  const query = normalizeVocabularyTerm(value.trim());
+  const suggestions = (query
+    ? options.filter((term) => normalizeVocabularyTerm(term).includes(query))
+    : options
+  ).slice(0, 8);
+
+  const chooseSuggestion = (term: string) => {
+    onValueChange(term);
+    setFocused(false);
+  };
 
   return (
-    <Input
-      aria-label={label}
-      inputMode="numeric"
-      onBlur={() => setEditing(false)}
-      onChange={(event) => {
-        const digits = event.target.value.replace(/\D/g, "");
-        setDraft(digits);
-        onChange(digits ? Number(digits) : null);
-      }}
-      onFocus={() => {
-        setDraft(value?.toString() ?? "");
-        setEditing(true);
-      }}
-      placeholder={placeholder}
-      type="text"
-      value={editing ? draft : formatMenuPrice(value)}
-    />
+    <div className="relative min-w-0">
+      <Input
+        {...inputProps}
+        aria-activedescendant={focused && suggestions[activeIndex] ? `${listboxId}-option-${activeIndex}` : undefined}
+        aria-autocomplete="list"
+        aria-controls={listboxId}
+        aria-expanded={focused && suggestions.length > 0}
+        onBlur={() => setFocused(false)}
+        onChange={(event) => {
+          onValueChange(event.target.value);
+          setActiveIndex(0);
+        }}
+        onFocus={() => {
+          setFocused(true);
+          setActiveIndex(0);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "ArrowDown" && suggestions.length) {
+            event.preventDefault();
+            setActiveIndex((index) => Math.min(index + 1, suggestions.length - 1));
+          } else if (event.key === "ArrowUp" && suggestions.length) {
+            event.preventDefault();
+            setActiveIndex((index) => Math.max(index - 1, 0));
+          } else if (event.key === "Enter" && focused && suggestions[activeIndex]) {
+            event.preventDefault();
+            chooseSuggestion(suggestions[activeIndex]);
+          } else if (event.key === "Escape") {
+            setFocused(false);
+          }
+        }}
+        role="combobox"
+        value={value}
+      />
+      {focused && suggestions.length > 0 && (
+        <div className="absolute left-0 right-0 top-full z-50 mt-1 rounded-xl border border-border bg-popover p-1 shadow-lg">
+          <p className="px-3 py-1 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+            Gợi ý từ ngân hàng OCR
+          </p>
+          <div
+            aria-label="Gợi ý từ ngân hàng OCR"
+            className="max-h-48 overflow-y-auto"
+            id={listboxId}
+            role="listbox"
+          >
+            {suggestions.map((term, index) => (
+              <button
+                aria-selected={index === activeIndex}
+                className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${
+                  index === activeIndex ? "bg-muted text-foreground" : "hover:bg-muted"
+                }`}
+                id={`${listboxId}-option-${index}`}
+                key={term}
+                onPointerDown={(event) => event.preventDefault()}
+                onMouseEnter={() => setActiveIndex(index)}
+                onClick={() => chooseSuggestion(term)}
+                role="option"
+                type="button"
+              >
+                {term}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -127,7 +192,6 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
   const menuImageInputRef = useRef<HTMLInputElement>(null);
   const menuCameraInputRef = useRef<HTMLInputElement>(null);
   const storefrontImageInputRef = useRef<HTMLInputElement>(null);
-  const vocabularyListId = useId();
   const [storefrontImages, setStorefrontImages] = useState<File[]>([]);
   const [values, setValues] = useState<FormValues>(() => {
     if (!business) return emptyValues;
@@ -148,7 +212,8 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         sort_order,
       })),
       menu: [],
-      priceLevel: business.price_level,
+      priceMin: business.price_min ?? null,
+      priceMax: business.price_max ?? null,
       serviceModes: business.service_modes ?? [],
       deliveryAvailable: business.delivery_available ?? null,
       deliveryInfo: business.delivery_info ?? "",
@@ -160,6 +225,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
   const [categories, setCategories] = useState<Category[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const [ocrVocabulary, setOcrVocabulary] = useState<string[]>([]);
+  const [vocabularyError, setVocabularyError] = useState(false);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [recognizing, setRecognizing] = useState(false);
@@ -167,12 +233,11 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getCategories(), getAreas(), getOcrVocabulary()])
-      .then(([categoryRows, areaRows, vocabularyTerms]) => {
+    Promise.all([getCategories(), getAreas()])
+      .then(([categoryRows, areaRows]) => {
         if (!active) return;
         setCategories(categoryRows.filter((category) => !category.coming_soon));
         setAreas(areaRows);
-        setOcrVocabulary(vocabularyTerms);
         setValues((current) => ({
           ...current,
           categoryId:
@@ -191,6 +256,17 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
       )
       .finally(() => {
         if (active) setLoading(false);
+      });
+    getOcrVocabulary()
+      .then((terms) => {
+        if (!active) return;
+        setOcrVocabulary(terms);
+        setVocabularyError(false);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setVocabularyError(true);
+        toast.error(error instanceof Error ? error.message : "Không tải được ngân hàng gợi ý món.");
       });
     return () => {
       active = false;
@@ -236,7 +312,10 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
           name: current.name.trim() ? current.name : result.name ?? current.name,
           address: current.address.trim() ? current.address : result.address ?? current.address,
           phone: current.phone.trim() ? current.phone : result.phone ?? current.phone,
-          menu: [...current.menu, ...extractedMenu],
+          menu: [
+            ...current.menu,
+            ...extractedMenu.map((item) => ({ ...item, clientId: crypto.randomUUID() })),
+          ],
         };
       });
       toast.success(
@@ -288,6 +367,14 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
       toast.error("Hãy chọn danh mục và khu vực.");
       return;
     }
+    if (
+      values.priceMin !== null &&
+      values.priceMax !== null &&
+      values.priceMin > values.priceMax
+    ) {
+      toast.error("Mức giá từ không thể cao hơn mức giá đến.");
+      return;
+    }
     if (values.links.some((link) => Boolean(link.label.trim()) !== Boolean(link.url.trim()))) {
       toast.error("Mỗi liên kết cần có cả tên hiển thị và URL.");
       return;
@@ -304,7 +391,8 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         sub_area: values.subArea.trim() || null,
         phone: values.phone.trim() || null,
         description: values.description.trim() || null,
-        price_level: values.priceLevel,
+        price_min: values.priceMin,
+        price_max: values.priceMax,
         service_modes: values.serviceModes,
         delivery_available: values.deliveryAvailable,
         delivery_info: values.deliveryAvailable ? values.deliveryInfo.trim() || null : null,
@@ -313,11 +401,11 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
           ? {
               menu: values.menu
                 .filter((item) => item.name.trim())
-                .map((item) => ({
-                  ...item,
-                  name: item.name.trim(),
-                  category_name: item.category_name?.trim() || null,
-                  description: item.description?.trim() || null,
+                .map(({ name, category_name, description, price }) => ({
+                  name: name.trim(),
+                  category_name: category_name?.trim() || null,
+                  description: description?.trim() || null,
+                  price,
                 })),
             }
           : {}),
@@ -451,23 +539,23 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 value={values.name}
               />
             </label>
-            <div className="space-y-1.5 text-sm font-medium">
-              <span className="block">Mức giá</span>
-              <Select
-                aria-label="Mức giá"
-                onValueChange={(value) =>
-                  setField("priceLevel", value ? Number(value) : null)
-                }
-                options={[
-                  { value: "", label: "Chưa cập nhật giá" },
-                  { value: "1", label: "Bình dân" },
-                  { value: "2", label: "Vừa phải" },
-                  { value: "3", label: "Khá" },
-                  { value: "4", label: "Cao cấp" },
-                ]}
-                value={values.priceLevel?.toString() ?? ""}
-              />
-            </div>
+            <fieldset className="space-y-1.5 text-sm font-medium sm:col-span-2">
+              <legend>Mức giá</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <CurrencyInput
+                  label="Mức giá từ"
+                  placeholder="Từ (đ)"
+                  onChange={(priceMin) => setField("priceMin", priceMin)}
+                  value={values.priceMin}
+                />
+                <CurrencyInput
+                  label="Mức giá đến"
+                  placeholder="Đến (đ)"
+                  onChange={(priceMax) => setField("priceMax", priceMax)}
+                  value={values.priceMax}
+                />
+              </div>
+            </fieldset>
             <div className="space-y-1.5 text-sm font-medium">
               <span className="block">
                 Danh mục <span className="text-destructive">*</span>
@@ -666,7 +754,10 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
               </div>
               <Button
                 onClick={() =>
-                  setField("menu", [...values.menu, { name: "", category_name: null, price: null }])
+                  setField("menu", [
+                    ...values.menu,
+                    { clientId: crypto.randomUUID(), name: "", category_name: null, price: null },
+                  ])
                 }
                 type="button"
                 variant="outline"
@@ -675,36 +766,38 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
                 Thêm món
               </Button>
             </div>
-            <datalist id={vocabularyListId}>
-              {ocrVocabulary.map((term) => <option key={term} value={term} />)}
-            </datalist>
+            {vocabularyError && (
+              <p className="text-sm text-destructive">
+                Không tải được gợi ý từ ngân hàng OCR; bạn vẫn có thể tự nhập nội dung.
+              </p>
+            )}
             {values.menu.length ? (
               <div className="space-y-2">
                 {values.menu.map((item, index) => (
                   <div
                     className="grid gap-2 rounded-xl border border-border p-3 sm:grid-cols-[1.4fr_0.7fr_1fr_auto]"
-                    key={`${index}-${item.name}`}
+                    key={item.clientId}
                   >
-                    <Input
+                    <VocabularyAutocompleteInput
                       aria-label={`Tên món ${index + 1}`}
-                      list={vocabularyListId}
                       maxLength={200}
-                      onChange={(event) => updateMenuItem(index, { name: event.target.value })}
+                      onValueChange={(name) => updateMenuItem(index, { name })}
+                      options={ocrVocabulary}
                       placeholder="Tên món"
                       value={item.name}
                     />
-                    <MenuPriceInput
+                    <CurrencyInput
                       label={`Giá món ${index + 1}`}
                       onChange={(price) => updateMenuItem(index, { price })}
                       value={item.price ?? null}
                     />
-                    <Input
+                    <VocabularyAutocompleteInput
                       aria-label={`Danh mục món ${index + 1}`}
-                      list={vocabularyListId}
                       maxLength={120}
-                      onChange={(event) =>
-                        updateMenuItem(index, { category_name: event.target.value || null })
+                      onValueChange={(category_name) =>
+                        updateMenuItem(index, { category_name: category_name || null })
                       }
+                      options={ocrVocabulary}
                       placeholder="Danh mục (ví dụ: Đồ uống)"
                       value={item.category_name ?? ""}
                     />

@@ -10,7 +10,7 @@ from app.db.session import get_session
 from app.main import app
 from app.routers import management
 from app.schemas.management import BusinessCreateIn
-from app.schemas.public import BusinessOut
+from app.schemas.public import BusinessOut, BusinessProposalCreateIn
 
 client = TestClient(app)
 
@@ -33,6 +33,21 @@ def test_health_and_openapi_are_available():
 def test_radius_search_requires_latitude_and_longitude_together():
     response = client.get("/api/v1/businesses", params={"lat": 20.99})
     assert response.status_code == 422
+
+
+def test_business_proposal_validates_price_range():
+    base = {
+        "name": "Bếp Nhà",
+        "category_id": str(uuid.uuid4()),
+        "area_id": str(uuid.uuid4()),
+    }
+
+    proposal = BusinessProposalCreateIn(**base, price_min=25_000)
+    assert proposal.price_min == 25_000
+    assert proposal.price_max is None
+
+    with pytest.raises(ValidationError, match="Mức giá từ không thể cao hơn mức giá đến"):
+        BusinessProposalCreateIn(**base, price_min=100_000, price_max=50_000)
 
 
 def test_geocoding_search_is_available_without_authentication(monkeypatch):

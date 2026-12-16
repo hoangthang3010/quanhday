@@ -21,6 +21,8 @@ const fieldLabels: Record<string, string> = {
   sub_area: "Phân khu / tòa",
   phone: "Số điện thoại",
   price_level: "Mức giá",
+  price_min: "Mức giá từ",
+  price_max: "Mức giá đến",
   service_modes: "Hình thức phục vụ",
   delivery_available: "Có ship",
   delivery_info: "Thông tin giao hàng",

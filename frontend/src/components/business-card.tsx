@@ -7,7 +7,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   distanceInMeters,
   formatDistance,
-  formatPriceLevel,
+  formatBusinessPrice,
   getCategoryLabel,
   getOpeningStatus,
   openingStatusBadgeClasses,
@@ -49,7 +49,7 @@ export function BusinessCard({
               <p className="mt-1 text-sm text-muted-foreground">
                 {getCategoryLabel(business)}
                 <span className="mx-1.5">·</span>
-                {formatPriceLevel(business.price_level)}
+                {formatBusinessPrice(business)}
               </p>
             </div>
             {!business.has_location && <Badge className="bg-muted text-muted-foreground">Chưa có tọa độ</Badge>}

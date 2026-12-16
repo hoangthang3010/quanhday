@@ -1,7 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-import type { OpeningStatus } from "./types";
+import type { Business, OpeningStatus } from "./types";
 
 export function cn(...values: ClassValue[]) {
   return twMerge(clsx(values));
@@ -69,6 +69,26 @@ export function externalUrl(value: string) {
 
 export function formatPriceLevel(level: number | null) {
   return level ? `${"₫".repeat(level)}` : "Chưa cập nhật giá";
+}
+
+export function formatBusinessPrice(
+  business: Pick<
+    Business,
+    "price_level" | "price_min" | "price_max" | "menu_min_price" | "menu_max_price"
+  >,
+) {
+  const hasBusinessRange = business.price_min != null || business.price_max != null;
+  const minimum = hasBusinessRange ? business.price_min : business.menu_min_price;
+  const maximum = hasBusinessRange ? business.price_max : business.menu_max_price;
+
+  if (minimum != null && maximum != null) {
+    return minimum === maximum
+      ? formatPrice(minimum)
+      : `${formatPrice(minimum)} ~ ${formatPrice(maximum)}`;
+  }
+  if (minimum != null) return `Từ ${formatPrice(minimum)}`;
+  if (maximum != null) return `Đến ${formatPrice(maximum)}`;
+  return formatPriceLevel(business.price_level);
 }
 
 export const serviceModeLabels = {

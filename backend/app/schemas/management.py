@@ -15,6 +15,11 @@ def _validate_service_modes(modes: list[ServiceMode]) -> list[ServiceMode]:
     return modes
 
 
+def _validate_price_range(price_min: Optional[int], price_max: Optional[int]) -> None:
+    if price_min is not None and price_max is not None and price_min > price_max:
+        raise ValueError("Mức giá từ không thể cao hơn mức giá đến.")
+
+
 class HoursIn(BaseModel):
     weekday: int = Field(ge=0, le=6)
     opens_at: time
@@ -48,6 +53,8 @@ class BusinessCreateIn(BaseModel):
     facebook: Optional[str] = Field(default=None, max_length=500)
     website: Optional[str] = Field(default=None, max_length=500)
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
+    price_min: Optional[int] = Field(default=None, ge=0)
+    price_max: Optional[int] = Field(default=None, ge=0)
     service_modes: list[ServiceMode] = Field(default_factory=list)
     delivery_available: Optional[bool] = None
     delivery_info: Optional[str] = Field(default=None, max_length=500)
@@ -73,6 +80,7 @@ class BusinessCreateIn(BaseModel):
             raise ValueError("Mỗi ngày trong tuần chỉ được khai báo một lần.")
         if self.delivery_info is not None and self.delivery_available is not True:
             raise ValueError("Chỉ nhập thông tin giao hàng khi xác nhận có ship.")
+        _validate_price_range(self.price_min, self.price_max)
         return self
 
 
@@ -88,6 +96,8 @@ class BusinessUpdateIn(BaseModel):
     facebook: Optional[str] = Field(default=None, max_length=500)
     website: Optional[str] = Field(default=None, max_length=500)
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
+    price_min: Optional[int] = Field(default=None, ge=0)
+    price_max: Optional[int] = Field(default=None, ge=0)
     service_modes: list[ServiceMode] = Field(default_factory=list)
     delivery_available: Optional[bool] = None
     delivery_info: Optional[str] = Field(default=None, max_length=500)
@@ -110,6 +120,8 @@ class BusinessUpdateIn(BaseModel):
             raise ValueError("Tọa độ 0,0 không hợp lệ.")
         if self.hours is not None and len({hour.weekday for hour in self.hours}) != len(self.hours):
             raise ValueError("Mỗi ngày trong tuần chỉ được khai báo một lần.")
+        if {"price_min", "price_max"} <= self.model_fields_set:
+            _validate_price_range(self.price_min, self.price_max)
         if "delivery_info" in self.model_fields_set and self.delivery_info is not None:
             if self.delivery_available is not True:
                 raise ValueError("Chỉ nhập thông tin giao hàng khi xác nhận có ship.")
@@ -134,6 +146,8 @@ class BusinessManageOut(BaseModel):
     facebook: Optional[str]
     website: Optional[str]
     price_level: Optional[int]
+    price_min: Optional[int] = None
+    price_max: Optional[int] = None
     service_modes: list[ServiceMode] = Field(default_factory=list)
     delivery_available: Optional[bool] = None
     delivery_info: Optional[str] = None

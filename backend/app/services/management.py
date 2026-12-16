@@ -59,6 +59,8 @@ def serialize_managed_business(row: Any) -> BusinessManageOut:
         facebook=business.facebook,
         website=business.website,
         price_level=business.price_level,
+        price_min=business.price_min,
+        price_max=business.price_max,
         service_modes=business.service_modes or [],
         delivery_available=business.delivery_available,
         delivery_info=business.delivery_info,

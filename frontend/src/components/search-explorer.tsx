@@ -414,6 +414,7 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
           <MapShell
             businesses={mapBusinesses}
             center={filters.lat !== undefined && filters.lng !== undefined ? [filters.lat, filters.lng] : undefined}
+            distanceFrom={filters.lat !== undefined && filters.lng !== undefined ? [filters.lat, filters.lng] : undefined}
             onBoundsChange={handleMapBounds}
             radiusM={filters.lat !== undefined ? filters.radius_m : undefined}
             showOceanParkFocus={showOceanParkFocus}

@@ -207,10 +207,10 @@ async def suggest_business(
     payload, image_uploads = await _proposal_request_data(request, BusinessProposalCreateIn)
     await _validate_proposal_taxonomy(session, payload.category_id, payload.area_id)
     stored_images = await _store_proposal_images_async(image_uploads)
-    data = payload.model_dump(
-        mode="json",
-        exclude={"submitter_name", "submitter_contact", "note"},
-    )
+    excluded_fields = {"submitter_name", "submitter_contact", "note"}
+    if "price_level" not in payload.model_fields_set:
+        excluded_fields.add("price_level")
+    data = payload.model_dump(mode="json", exclude=excluded_fields)
     if stored_images:
         data["images"] = [
             {key: value for key, value in image.items() if key != "id"}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Clock3, ExternalLink, MapPin, Phone } from "lucide-react";
+import { ArrowLeft, Clock3, ExternalLink, MapPin, MapPinned, Phone } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { ClosedBusinessReport } from "@/components/closed-business-report";
@@ -16,8 +16,8 @@ import { getBusiness, getBusinessMenu, isNotFound } from "@/lib/api";
 import { SITE_URL } from "@/lib/site";
 import {
   externalUrl,
+  formatBusinessPrice,
   formatPrice,
-  formatPriceLevel,
   getCategoryLabel,
   getOpeningStatus,
   googleMapsSearchUrl,
@@ -95,6 +95,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
   const { business, menu } = await loadBusiness(slug);
   const mapSearchUrl = googleMapsSearchUrl(business);
   const openingStatus = getOpeningStatus(business.opening_status, business.is_open_now);
+  const businessPrice = formatBusinessPrice(business);
   const menuGroups = menu.reduce<Record<string, MenuItem[]>>((groups, item) => {
     const category = item.category_name?.trim() ?? "";
     (groups[category] ??= []).push(item);
@@ -138,13 +139,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
     image: business.images[0]?.image_url
       ? new URL(business.images[0].image_url, SITE_URL).toString()
       : undefined,
-    priceRange:
-      business.menu_min_price !== null &&
-      business.menu_min_price !== undefined &&
-      business.menu_max_price !== null &&
-      business.menu_max_price !== undefined
-        ? `${formatPrice(business.menu_min_price)} - ${formatPrice(business.menu_max_price)}`
-        : undefined,
+    priceRange: businessPrice === "Chưa cập nhật giá" ? undefined : businessPrice,
     sameAs: (business.links ?? []).map((link) => externalUrl(link.url)),
     address: business.address
       ? { "@type": "PostalAddress", streetAddress: business.address, addressLocality: "Gia Lâm", addressRegion: "Hà Nội", addressCountry: "VN" }
@@ -213,7 +208,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold text-primary">THÔNG TIN ĐỊA ĐIỂM</p>
-                  <p className="mt-2 text-2xl font-extrabold">{formatPriceLevel(business.price_level)}</p>
+                  <p className="mt-2 text-2xl font-extrabold">{formatBusinessPrice(business)}</p>
                 </div>
                 {!business.has_location && <Badge className="bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100">Chưa có tọa độ</Badge>}
               </div>
@@ -293,7 +288,12 @@ export default async function BusinessDetailPage({ params }: PageProps) {
 
               <div className="mt-auto space-y-3 pt-6">
                 <div className="flex flex-wrap gap-2">
-                  <Button asChild size="sm" variant="outline">
+                  <Button
+                    asChild
+                    className="bg-white text-gray-800 hover:bg-gray-100 dark:bg-white dark:text-gray-800 dark:hover:bg-gray-100"
+                    size="sm"
+                    variant="outline"
+                  >
                     <Link href={`/businesses/${business.slug}/suggest`}>Góp ý chỉnh sửa</Link>
                   </Button>
                   {!business.permanently_closed && <ClosedBusinessReport slug={business.slug} />}
@@ -302,7 +302,8 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                   <div className="flex flex-nowrap gap-2">
                     <Button asChild size="sm" variant="outline">
                       <a href={mapSearchUrl ?? `https://www.google.com/maps/search/?api=1&query=${business.lat},${business.lng}`} rel="noreferrer" target="_blank">
-                        Mở bằng Google Maps
+                        <MapPinned aria-hidden="true" className="size-4" />
+                        Xem trên Google Maps
                       </a>
                     </Button>
                     <DirectionsButton lat={business.lat} lng={business.lng} size="sm" />
@@ -348,8 +349,16 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                     {business.address ? `Địa chỉ: ${business.address}` : "Vị trí bản đồ chưa được cập nhật."}
                   </p>
                   {mapSearchUrl && (
-                    <Button asChild className="mt-4" size="sm" variant="outline">
-                      <a href={mapSearchUrl} rel="noreferrer" target="_blank">Tìm theo địa chỉ trên Google Maps</a>
+                    <Button
+                      asChild
+                      className="mt-4 bg-white text-gray-800 hover:bg-gray-100 dark:bg-white dark:text-gray-800 dark:hover:bg-gray-100"
+                      size="sm"
+                      variant="outline"
+                    >
+                      <a href={mapSearchUrl} rel="noreferrer" target="_blank">
+                        <MapPinned aria-hidden="true" className="size-4" />
+                        Tìm theo địa chỉ trên Google Maps
+                      </a>
                     </Button>
                   )}
                 </div>
@@ -358,7 +367,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
           </section>
         </section>
 
-        <section className="mt-10">
+        <section className="mt-10" id="menu">
           <div className="flex items-end justify-between gap-4">
             <div>
               <p className="text-sm font-semibold text-primary">THỰC ĐƠN</p>

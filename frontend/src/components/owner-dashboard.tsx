@@ -10,6 +10,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CurrencyInput } from "@/components/ui/currency-input";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -39,7 +40,8 @@ const blankBusiness: BusinessInput = {
   zalo: "",
   facebook: "",
   website: "",
-  price_level: null,
+  price_min: null,
+  price_max: null,
   service_modes: [],
   delivery_available: null,
   delivery_info: null,
@@ -145,7 +147,8 @@ export function OwnerDashboard() {
       zalo: business.zalo,
       facebook: business.facebook,
       website: business.website,
-      price_level: business.price_level,
+      price_min: business.price_min,
+      price_max: business.price_max,
       service_modes: business.service_modes ?? [],
       delivery_available: business.delivery_available ?? null,
       delivery_info: business.delivery_info ?? "",
@@ -204,6 +207,14 @@ export function OwnerDashboard() {
     }
     if (form.links?.some((link) => !link.label.trim() || !link.url.trim())) {
       toast.error("Mỗi liên kết cần có cả tên hiển thị và URL.");
+      return;
+    }
+    if (
+      form.price_min != null &&
+      form.price_max != null &&
+      form.price_min > form.price_max
+    ) {
+      toast.error("Mức giá từ không thể cao hơn mức giá đến.");
       return;
     }
     setSaving(true);
@@ -360,23 +371,27 @@ export function OwnerDashboard() {
                     Website
                     <Input onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))} type="url" value={form.website ?? ""} />
                   </label>
-                  <div className="space-y-1.5 text-sm font-medium">
-                    <span className="block">Mức giá</span>
-                    <Select
-                      aria-label="Mức giá"
-                      onValueChange={(value) =>
-                        setForm((current) => ({ ...current, price_level: value ? Number(value) : null }))
-                      }
-                      options={[
-                        { value: "", label: "Chưa rõ" },
-                        { value: "1", label: "Bình dân" },
-                        { value: "2", label: "Vừa phải" },
-                        { value: "3", label: "Khá" },
-                        { value: "4", label: "Cao cấp" },
-                      ]}
-                      value={form.price_level?.toString() ?? ""}
-                    />
-                  </div>
+                  <fieldset className="space-y-1.5 text-sm font-medium sm:col-span-2">
+                    <legend>Mức giá</legend>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <CurrencyInput
+                        label="Mức giá từ"
+                        onChange={(price_min) =>
+                          setForm((current) => ({ ...current, price_min }))
+                        }
+                        placeholder="Từ (đ)"
+                        value={form.price_min ?? null}
+                      />
+                      <CurrencyInput
+                        label="Mức giá đến"
+                        onChange={(price_max) =>
+                          setForm((current) => ({ ...current, price_max }))
+                        }
+                        placeholder="Đến (đ)"
+                        value={form.price_max ?? null}
+                      />
+                    </div>
+                  </fieldset>
                 </div>
                 <section className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">

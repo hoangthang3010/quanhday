@@ -84,6 +84,8 @@ class BusinessProposalCreateIn(ProposalMeta):
     sub_area: Optional[str] = Field(default=None, max_length=300)
     phone: Optional[str] = Field(default=None, max_length=40)
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
+    price_min: Optional[int] = Field(default=None, ge=0)
+    price_max: Optional[int] = Field(default=None, ge=0)
     service_modes: list[ServiceMode] = Field(default_factory=list)
     delivery_available: Optional[bool] = None
     delivery_info: Optional[str] = Field(default=None, max_length=500)
@@ -121,6 +123,9 @@ class BusinessProposalCreateIn(ProposalMeta):
             raise ValueError("lat và lng phải được truyền cùng nhau.")
         if self.lat == 0 and self.lng == 0:
             raise ValueError("Tọa độ 0,0 không hợp lệ.")
+        if self.price_min is not None and self.price_max is not None:
+            if self.price_min > self.price_max:
+                raise ValueError("Mức giá từ không thể cao hơn mức giá đến.")
         return self
 
 
@@ -133,6 +138,8 @@ class BusinessEditProposalIn(ProposalMeta):
     sub_area: Optional[str] = Field(default=None, max_length=300)
     phone: Optional[str] = Field(default=None, max_length=40)
     price_level: Optional[int] = Field(default=None, ge=1, le=4)
+    price_min: Optional[int] = Field(default=None, ge=0)
+    price_max: Optional[int] = Field(default=None, ge=0)
     service_modes: Optional[list[ServiceMode]] = None
     delivery_available: Optional[bool] = None
     delivery_info: Optional[str] = Field(default=None, max_length=500)
@@ -173,6 +180,13 @@ class BusinessEditProposalIn(ProposalMeta):
             raise ValueError("lat và lng phải được truyền cùng nhau.")
         if self.lat == 0 and self.lng == 0:
             raise ValueError("Tọa độ 0,0 không hợp lệ.")
+        if "price_min" in self.model_fields_set and "price_max" in self.model_fields_set:
+            if (
+                self.price_min is not None
+                and self.price_max is not None
+                and self.price_min > self.price_max
+            ):
+                raise ValueError("Mức giá từ không thể cao hơn mức giá đến.")
         if self.delivery_info is not None and self.delivery_available is not True:
             raise ValueError("Chỉ nhập thông tin giao hàng khi xác nhận có ship.")
         return self
@@ -249,6 +263,8 @@ class BusinessOut(BaseModel):
     facebook: Optional[str]
     website: Optional[str]
     price_level: Optional[int]
+    price_min: Optional[int] = None
+    price_max: Optional[int] = None
     menu_min_price: Optional[int] = None
     menu_max_price: Optional[int] = None
     service_modes: list[ServiceMode] = Field(default_factory=list)
