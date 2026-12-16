@@ -67,6 +67,15 @@ export function Select({
   const selectedOption = options.find((option) => option.value === value);
   const activeOption = filteredOptions[activeIndex];
 
+  const selectedIndex = (queryValue: string) => {
+    const normalized = normalizeSearch(queryValue.trim());
+    const matchingOptions = options.filter((option) =>
+      normalizeSearch(option.label).includes(normalized),
+    );
+    const index = matchingOptions.findIndex((option) => option.value === value);
+    return index >= 0 ? index : 0;
+  };
+
   React.useEffect(() => {
     if (!open) return;
     if (showSearch) searchRef.current?.focus();
@@ -88,15 +97,15 @@ export function Select({
   const openMenu = () => {
     if (disabled) return;
     setQuery("");
-    setActiveIndex(0);
+    setActiveIndex(selectedIndex(""));
     setOpen(true);
   };
 
   const chooseOption = (option: SelectOption) => {
-    onValueChange(option.value);
     setOpen(false);
     setQuery("");
     triggerRef.current?.focus();
+    onValueChange(option.value);
   };
 
   const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
@@ -137,12 +146,19 @@ export function Select({
               aria-selected={selected}
               className={cn(
                 "flex min-h-10 w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-sm transition-colors",
-                active ? "bg-primary/10 text-primary" : "hover:bg-muted",
+                selected
+                  ? "bg-primary/10 text-primary"
+                  : active
+                    ? "bg-muted text-foreground ring-1 ring-inset ring-primary/30"
+                    : "hover:bg-muted",
                 selected && "font-semibold",
               )}
               id={`${listboxId}-option-${index}`}
               key={option.value}
-              onClick={() => chooseOption(option)}
+              onClick={(event) => {
+                event.stopPropagation();
+                chooseOption(option);
+              }}
               onMouseEnter={() => setActiveIndex(index)}
               ref={(element) => {
                 optionRefs.current[index] = element;
@@ -199,8 +215,9 @@ export function Select({
             autoComplete="off"
             className="h-10 rounded-xl pl-9 pr-3 shadow-none"
             onChange={(event) => {
-              setQuery(event.target.value);
-              setActiveIndex(0);
+              const nextQuery = event.target.value;
+              setQuery(nextQuery);
+              setActiveIndex(selectedIndex(nextQuery));
             }}
             onKeyDown={handleMenuKeyDown}
             placeholder="Tìm trong danh sách..."
