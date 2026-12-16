@@ -7,8 +7,15 @@ export function cn(...values: ClassValue[]) {
   return twMerge(clsx(values));
 }
 
-export function formatPrice(price: number) {
+export function formatPrice(price: number | null | undefined) {
+  if (typeof price !== "number" || !Number.isFinite(price)) {
+    return "Chưa cập nhật thông tin giá";
+  }
   return `${new Intl.NumberFormat("vi-VN").format(price)}đ`;
+}
+
+function isValidPrice(value: number | null | undefined): value is number {
+  return value != null && Number.isFinite(value);
 }
 
 export function distanceInMeters(
@@ -68,7 +75,9 @@ export function externalUrl(value: string) {
 }
 
 export function formatPriceLevel(level: number | null) {
-  return level ? `${"₫".repeat(level)}` : "Chưa cập nhật thông tin giá";
+  return typeof level === "number" && Number.isInteger(level) && level > 0
+    ? `${"₫".repeat(level)}`
+    : "Chưa cập nhật thông tin giá";
 }
 
 export function formatBusinessPrice(
@@ -77,9 +86,15 @@ export function formatBusinessPrice(
     "price_level" | "price_min" | "price_max" | "menu_min_price" | "menu_max_price"
   >,
 ) {
-  const hasBusinessRange = business.price_min != null || business.price_max != null;
-  const minimum = hasBusinessRange ? business.price_min : business.menu_min_price;
-  const maximum = hasBusinessRange ? business.price_max : business.menu_max_price;
+  const businessMinimum = isValidPrice(business.price_min) ? business.price_min : null;
+  const businessMaximum = isValidPrice(business.price_max) ? business.price_max : null;
+  const hasBusinessRange = businessMinimum !== null || businessMaximum !== null;
+  const minimum = hasBusinessRange
+    ? businessMinimum
+    : isValidPrice(business.menu_min_price) ? business.menu_min_price : null;
+  const maximum = hasBusinessRange
+    ? businessMaximum
+    : isValidPrice(business.menu_max_price) ? business.menu_max_price : null;
 
   if (minimum != null && maximum != null) {
     return minimum === maximum

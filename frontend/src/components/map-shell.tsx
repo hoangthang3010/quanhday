@@ -22,6 +22,7 @@ export function MapShell({
   distanceFrom,
   radiusM,
   showOceanParkFocus = false,
+  showPopupActions = true,
   controls,
   bleedOnMobile = false,
 }: {
@@ -31,6 +32,7 @@ export function MapShell({
   distanceFrom?: [number, number];
   radiusM?: number;
   showOceanParkFocus?: boolean;
+  showPopupActions?: boolean;
   controls?: ReactNode;
   bleedOnMobile?: boolean;
 }) {
@@ -47,6 +49,7 @@ export function MapShell({
         onBoundsChange={onBoundsChange}
         radiusM={radiusM}
         showOceanParkFocus={showOceanParkFocus}
+        showPopupActions={showPopupActions}
         className={bleedOnMobile ? "rounded-none md:rounded-2xl" : undefined}
       />
       {controls && (

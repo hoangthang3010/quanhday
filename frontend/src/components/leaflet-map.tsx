@@ -2,7 +2,7 @@
 
 import L from "leaflet";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Crosshair,
@@ -11,6 +11,7 @@ import {
   Minus,
   Plus,
   Utensils,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { DirectionsButton } from "@/components/directions-button";
@@ -60,6 +61,7 @@ const CATEGORY_MARKER_STYLES: Record<string, string> = {
   bakery: "bakery",
 };
 type MapBounds = { west: number; south: number; east: number; north: number };
+type LocatedBusiness = Business & { lat: number; lng: number };
 
 function OpeningStatusTag({ business }: { business: Business }) {
   const status = getOpeningStatus(business.opening_status, business.is_open_now);
@@ -242,6 +244,7 @@ export function LeafletMap({
   distanceFrom,
   radiusM,
   showOceanParkFocus = false,
+  showPopupActions = true,
   className,
 }: {
   businesses: Business[];
@@ -250,12 +253,38 @@ export function LeafletMap({
   distanceFrom?: [number, number];
   radiusM?: number;
   showOceanParkFocus?: boolean;
+  showPopupActions?: boolean;
   className?: string;
 }) {
   const mapCenter: [number, number] = center ?? [20.9955, 105.9455];
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [isMobile, setIsMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
+  );
+  const [selectedBusiness, setSelectedBusiness] = useState<LocatedBusiness | null>(null);
+  const mobileDialogRef = useRef<HTMLDialogElement>(null);
   const distanceOrigin = distanceFrom ?? userLocation;
   const reportBounds = useCallback((bounds: MapBounds) => onBoundsChange?.(bounds), [onBoundsChange]);
+
+  useEffect(() => {
+    const mobileQuery = window.matchMedia("(max-width: 767px)");
+    const updateViewport = () => {
+      setIsMobile(mobileQuery.matches);
+      if (!mobileQuery.matches) setSelectedBusiness(null);
+    };
+    mobileQuery.addEventListener("change", updateViewport);
+    return () => mobileQuery.removeEventListener("change", updateViewport);
+  }, []);
+
+  useEffect(() => {
+    const dialog = mobileDialogRef.current;
+    if (!dialog) return;
+    if (isMobile && selectedBusiness && !dialog.open) {
+      dialog.showModal();
+    } else if ((!isMobile || !selectedBusiness) && dialog.open) {
+      dialog.close();
+    }
+  }, [isMobile, selectedBusiness]);
 
   return (
     <MapContainer
@@ -303,101 +332,163 @@ export function LeafletMap({
       {businesses.filter(hasCoordinates).map((business) => (
         <Marker
           alt={`${getCategoryLabel(business)}: ${business.name}`}
+          eventHandlers={isMobile ? { click: () => setSelectedBusiness(business) } : undefined}
           icon={businessMarkerIcon(business)}
           key={business.id}
           position={[business.lat, business.lng]}
           title={`${getCategoryLabel(business)} · ${business.name}`}
         >
-          <Popup autoPanPaddingTopLeft={[8, 64]}>
-            <div className="w-72 space-y-2 text-sm">
-              <p className="text-xs font-semibold text-primary">{getCategoryLabel(business)}</p>
-              <Link
-                className="block font-semibold text-orange-700 hover:underline"
-                href={`/businesses/${business.slug}`}
-              >
-                Tên quán: {business.name}
-              </Link>
-              {(getOpeningStatus(business.opening_status, business.is_open_now) !== "unknown" ||
-                distanceOrigin != null) && (
-                <div className="flex min-h-5 items-center justify-between gap-2">
-                  <OpeningStatusTag business={business} />
-                  {distanceOrigin && (
-                    <p className="text-right text-[11px] leading-4 text-gray-600">
-                      Cách bạn khoảng{" "}
-                      {formatDistance(
-                        distanceInMeters(distanceOrigin[0], distanceOrigin[1], business.lat, business.lng),
-                      )}
-                    </p>
-                  )}
-                </div>
-              )}
-              <p className="text-xs leading-relaxed text-gray-700">
-                <span className="font-semibold">Hình thức phục vụ:</span>{" "}
-                {(business.service_modes ?? []).length > 0
-                  ? (business.service_modes ?? []).map((mode) => serviceModeLabels[mode]).join(", ")
-                  : "Chưa cập nhật"}
-              </p>
-              <p className="text-xs text-gray-700">
-                <span className="font-semibold">Giá:</span>{" "}
-                {formatBusinessPrice(business)}
-              </p>
-              {business.delivery_available === true && (
-                <p className="text-xs leading-relaxed text-gray-700">
-                  <span className="font-semibold">Giao hàng:</span>{" "}
-                  {business.delivery_info || "Có nhận giao hàng"}
-                </p>
-              )}
-              {business.address && (
-                <p className="text-xs leading-relaxed text-gray-700">
-                  <span className="font-semibold">Địa chỉ:</span> {business.address}
-                </p>
-              )}
-              {business.has_location && business.lat !== null && business.lng !== null && (
-                <>
-                  <div className="grid grid-cols-2 gap-2 border-t border-gray-200 pt-2">
-                    <Button asChild className="h-8 gap-1 px-2 text-xs" size="sm" variant="outline">
-                      <Link href={`/businesses/${business.slug}#menu`}>
-                        <Utensils aria-hidden="true" className="size-3.5 shrink-0" />
-                        Xem menu
-                      </Link>
-                    </Button>
-                    <Button asChild className="h-8 gap-1 px-2 text-xs" size="sm" variant="outline">
-                      <Link href={`/businesses/${business.slug}`}>
-                        <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
-                        Chi tiết
-                      </Link>
-                    </Button>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button
-                      asChild
-                      className="h-8 min-w-0 gap-1 whitespace-nowrap bg-white px-1 text-[10px] text-gray-800 hover:bg-gray-100 dark:bg-white dark:text-gray-800 dark:hover:bg-gray-100"
-                      size="sm"
-                      variant="outline"
-                    >
-                      <a
-                        href={`https://www.google.com/maps/search/?api=1&query=${business.lat},${business.lng}`}
-                        rel="noreferrer"
-                        target="_blank"
-                      >
-                        <MapPinned aria-hidden="true" className="size-3.5 shrink-0" />
-                        Xem trên Google Maps
-                      </a>
-                    </Button>
-                    <DirectionsButton
-                      className="h-8 min-w-0 gap-1 whitespace-nowrap px-1 text-[10px]"
-                      lat={business.lat}
-                      lng={business.lng}
-                      size="sm"
-                    />
-                  </div>
-                </>
-              )}
-            </div>
-          </Popup>
+          {!isMobile && (
+            <Popup autoPanPaddingTopLeft={[8, 64]}>
+              <BusinessPopupContent
+                business={business}
+                distanceOrigin={distanceOrigin}
+                showActions={showPopupActions}
+              />
+            </Popup>
+          )}
         </Marker>
       ))}
+      <dialog
+        aria-labelledby="mobile-marker-title"
+        className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-border bg-background p-4 text-foreground shadow-2xl backdrop:bg-black/60 md:hidden"
+        onCancel={(event) => {
+          event.preventDefault();
+          setSelectedBusiness(null);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setSelectedBusiness(null);
+        }}
+        ref={mobileDialogRef}
+      >
+        {selectedBusiness && (
+          <>
+            <div className="mb-2 flex justify-end">
+              <Button
+                aria-label="Đóng thông tin địa điểm"
+                className="size-9 p-0"
+                onClick={() => setSelectedBusiness(null)}
+                size="icon"
+                type="button"
+                variant="ghost"
+              >
+                <X aria-hidden="true" className="size-4" />
+              </Button>
+            </div>
+            <BusinessPopupContent
+              business={selectedBusiness}
+              className="w-full"
+              distanceOrigin={distanceOrigin}
+              showActions={showPopupActions}
+              titleId="mobile-marker-title"
+            />
+          </>
+        )}
+      </dialog>
     </MapContainer>
+  );
+}
+
+function BusinessPopupContent({
+  business,
+  className = "w-72",
+  distanceOrigin,
+  showActions,
+  titleId,
+}: {
+  business: LocatedBusiness;
+  className?: string;
+  distanceOrigin: [number, number] | null;
+  showActions: boolean;
+  titleId?: string;
+}) {
+  return (
+    <div className={`${className} space-y-2 text-sm`}>
+      <p className="text-xs font-semibold text-primary">{getCategoryLabel(business)}</p>
+      <Link
+        className="block font-semibold text-orange-700 hover:underline"
+        href={`/businesses/${business.slug}`}
+        id={titleId}
+      >
+        Tên quán: {business.name}
+      </Link>
+      {(getOpeningStatus(business.opening_status, business.is_open_now) !== "unknown" ||
+        distanceOrigin != null) && (
+        <div className="flex min-h-5 items-center justify-between gap-2">
+          <OpeningStatusTag business={business} />
+          {distanceOrigin && (
+            <p className="text-right text-[11px] leading-4 text-gray-600">
+              Cách bạn khoảng{" "}
+              {formatDistance(
+                distanceInMeters(distanceOrigin[0], distanceOrigin[1], business.lat, business.lng),
+              )}
+            </p>
+          )}
+        </div>
+      )}
+      <p className="text-xs leading-relaxed text-gray-700">
+        <span className="font-semibold">Hình thức phục vụ:</span>{" "}
+        {(business.service_modes ?? []).length > 0
+          ? (business.service_modes ?? []).map((mode) => serviceModeLabels[mode]).join(", ")
+          : "Chưa cập nhật"}
+      </p>
+      <p className="text-xs text-gray-700">
+        <span className="font-semibold">Giá:</span>{" "}
+        {formatBusinessPrice(business)}
+      </p>
+      {business.delivery_available === true && (
+        <p className="text-xs leading-relaxed text-gray-700">
+          <span className="font-semibold">Giao hàng:</span>{" "}
+          {business.delivery_info || "Có nhận giao hàng"}
+        </p>
+      )}
+      {business.address && (
+        <p className="text-xs leading-relaxed text-gray-700">
+          <span className="font-semibold">Địa chỉ:</span> {business.address}
+        </p>
+      )}
+      {showActions && hasCoordinates(business) && (
+        <>
+          <div className="grid grid-cols-2 gap-2 border-t border-gray-200 pt-2">
+            <Button asChild className="h-8 gap-1 px-2 text-xs" size="sm" variant="outline">
+              <Link href={`/businesses/${business.slug}#menu`}>
+                <Utensils aria-hidden="true" className="size-3.5 shrink-0" />
+                Xem menu
+              </Link>
+            </Button>
+            <Button asChild className="h-8 gap-1 px-2 text-xs" size="sm" variant="outline">
+              <Link href={`/businesses/${business.slug}`}>
+                <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
+                Chi tiết
+              </Link>
+            </Button>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              asChild
+              className="h-8 min-w-0 gap-1 whitespace-nowrap bg-white px-1 text-[10px] text-gray-800 hover:bg-gray-100 dark:bg-white dark:text-gray-800 dark:hover:bg-gray-100"
+              size="sm"
+              variant="outline"
+            >
+              <a
+                href={`https://www.google.com/maps/search/?api=1&query=${business.lat},${business.lng}`}
+                rel="noreferrer"
+                target="_blank"
+              >
+                <MapPinned aria-hidden="true" className="size-3.5 shrink-0" />
+                Xem trên Google Maps
+              </a>
+            </Button>
+            <DirectionsButton
+              className="h-8 min-w-0 gap-1 whitespace-nowrap px-1 text-[10px]"
+              lat={business.lat}
+              lng={business.lng}
+              size="sm"
+            />
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -412,6 +503,6 @@ function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => entities[character]);
 }
 
-function hasCoordinates(business: Business): business is Business & { lat: number; lng: number } {
+function hasCoordinates(business: Business): business is LocatedBusiness {
   return business.has_location && business.lat !== null && business.lng !== null;
 }

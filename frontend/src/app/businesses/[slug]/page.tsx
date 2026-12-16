@@ -288,12 +288,22 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                 <div className="flex flex-wrap gap-2">
                   <Button
                     asChild
+                    className={
+                      business.permanently_closed
+                        ? "w-full"
+                        : "h-auto min-h-9 min-w-0 flex-1 whitespace-normal px-2 py-1 text-center text-xs leading-tight"
+                    }
                     size="sm"
                     variant="outline"
                   >
                     <Link href={`/businesses/${business.slug}/suggest`}>Góp ý chỉnh sửa</Link>
                   </Button>
-                  {!business.permanently_closed && <ClosedBusinessReport slug={business.slug} />}
+                  {!business.permanently_closed && (
+                    <ClosedBusinessReport
+                      buttonClassName="h-auto min-h-9 min-w-0 flex-1 whitespace-normal px-2 py-1 text-center text-xs leading-tight"
+                      slug={business.slug}
+                    />
+                  )}
                 </div>
               </div>
             </CardContent>
@@ -325,11 +335,12 @@ export default async function BusinessDetailPage({ params }: PageProps) {
               <MapShell
                 businesses={[business]}
                 center={[business.lat, business.lng]}
+                showPopupActions={false}
                 controls={
                   <div className="flex flex-wrap justify-end gap-2">
                     <Button
                       asChild
-                      className="bg-white text-gray-800 hover:bg-gray-100 dark:bg-white dark:text-gray-800 dark:hover:bg-gray-100"
+                      className="h-10 bg-white text-gray-800 hover:bg-gray-100 dark:bg-white dark:text-gray-800 dark:hover:bg-gray-100"
                       size="sm"
                       variant="outline"
                     >
@@ -342,7 +353,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                         Xem trên Google Maps
                       </a>
                     </Button>
-                    <DirectionsButton lat={business.lat} lng={business.lng} size="sm" />
+                    <DirectionsButton className="h-10" lat={business.lat} lng={business.lng} size="sm" />
                   </div>
                 }
               />

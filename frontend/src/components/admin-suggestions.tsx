@@ -202,9 +202,10 @@ export function AdminSuggestions() {
                         if (!isRecord(raw)) {
                           return <p className="text-sm" key={index}>{textValue(raw)}</p>;
                         }
-                        const price = typeof raw.price === "number"
-                          ? `${new Intl.NumberFormat("vi-VN").format(raw.price)} đ`
-                          : "";
+                        const price =
+                          typeof raw.price === "number" && Number.isFinite(raw.price)
+                            ? `${new Intl.NumberFormat("vi-VN").format(raw.price)} đ`
+                            : "";
                         return (
                           <p className="text-sm" key={index}>
                             <span className="font-semibold">{textValue(raw.name)}</span>

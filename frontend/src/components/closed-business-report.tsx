@@ -8,7 +8,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { submitBusinessClosedReport } from "@/lib/api";
 
-export function ClosedBusinessReport({ slug }: { slug: string }) {
+export function ClosedBusinessReport({
+  slug,
+  buttonClassName,
+}: {
+  slug: string;
+  buttonClassName?: string;
+}) {
   const [expanded, setExpanded] = useState(false);
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -29,7 +35,13 @@ export function ClosedBusinessReport({ slug }: { slug: string }) {
 
   if (!expanded) {
     return (
-      <Button onClick={() => setExpanded(true)} size="sm" type="button" variant="outline">
+      <Button
+        className={buttonClassName}
+        onClick={() => setExpanded(true)}
+        size="sm"
+        type="button"
+        variant="outline"
+      >
         Báo quán đã đóng cửa
       </Button>
     );
