@@ -93,6 +93,7 @@ export type BusinessPage = {
 
 export type BusinessFilters = {
   q?: string;
+  menu_q?: string;
   category?: string;
   area?: string;
   sub_area?: string;

@@ -23,6 +23,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Searc
         <SearchExplorer
           initialArea={firstValue(params.area) ?? "ocean-park"}
           initialCategory={firstValue(params.category)}
+          initialMenuQuery={firstValue(params.menu_q)}
           initialQuery={firstValue(params.q)}
         />
       </main>

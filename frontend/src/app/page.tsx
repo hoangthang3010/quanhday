@@ -97,7 +97,7 @@ export default async function HomePage() {
               <Button asChild className="mt-3" variant="outline">
                 <Link href="/spin">
                   <Dices aria-hidden="true" className="size-4" />
-                  Không biết ăn gì? Quay thử
+                  Không biết ăn gì? Quay thử đê
                 </Link>
               </Button>
 

@@ -106,6 +106,7 @@ async def list_businesses(
     area: Optional[str] = None,
     sub_area: Optional[str] = None,
     q: Optional[str] = None,
+    menu_q: Optional[str] = None,
     min_price: Optional[int] = None,
     max_price: Optional[int] = None,
     price_level: Optional[int] = None,
@@ -156,6 +157,21 @@ async def list_businesses(
                 Business.address.ilike(pattern, escape="\\"),
                 menu_match,
             )
+        )
+    if menu_q:
+        pattern = f"%{_escape_like(menu_q.strip())}%"
+        base_conditions.append(
+            select(MenuItem.id)
+            .where(
+                MenuItem.business_id == Business.id,
+                MenuItem.is_active.is_(True),
+                or_(
+                    MenuItem.name.ilike(pattern, escape="\\"),
+                    MenuItem.description.ilike(pattern, escape="\\"),
+                    MenuItem.category_name.ilike(pattern, escape="\\"),
+                ),
+            )
+            .exists()
         )
     if price_level is not None:
         base_conditions.append(Business.price_level == price_level)

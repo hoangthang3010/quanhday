@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from app.core.security import get_admin_user
 from app.db.session import get_session
 from app.main import app
-from app.routers import management
+from app.routers import management, public
 from app.schemas.management import BusinessCreateIn
 from app.schemas.public import BusinessOut, BusinessProposalCreateIn
 
@@ -19,6 +19,11 @@ def test_health_and_openapi_are_available():
     assert client.get("/health").json() == {"status": "ok"}
     schema = client.get("/openapi.json").json()
     assert "/api/v1/businesses" in schema["paths"]
+    business_parameters = {
+        parameter["name"]
+        for parameter in schema["paths"]["/api/v1/businesses"]["get"]["parameters"]
+    }
+    assert "menu_q" in business_parameters
     assert "/api/v1/businesses/{slug}" in schema["paths"]
     assert "/api/v1/businesses/{slug}/suggestions" in schema["paths"]
     assert "/api/v1/business-suggestions" in schema["paths"]
@@ -33,6 +38,33 @@ def test_health_and_openapi_are_available():
 def test_radius_search_requires_latitude_and_longitude_together():
     response = client.get("/api/v1/businesses", params={"lat": 20.99})
     assert response.status_code == 422
+
+
+def test_business_search_can_filter_by_menu_item(monkeypatch):
+    captured_filters = {}
+
+    async def session_override():
+        return object()
+
+    async def list_businesses_override(_session, **filters):
+        captured_filters.update(filters)
+        return {
+            "items": [],
+            "total": 0,
+            "page": 1,
+            "page_size": 20,
+            "missing_location_count": 0,
+        }
+
+    monkeypatch.setitem(app.dependency_overrides, get_session, session_override)
+    monkeypatch.setattr(public, "list_businesses", list_businesses_override)
+    response = client.get(
+        "/api/v1/businesses",
+        params={"area": "ocean-park", "menu_q": "Phở bò"},
+    )
+
+    assert response.status_code == 200
+    assert captured_filters["menu_q"] == "Phở bò"
 
 
 def test_business_proposal_validates_price_range():
