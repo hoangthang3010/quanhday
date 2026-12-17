@@ -195,7 +195,7 @@ export function FoodRoulette() {
       <Card className="mt-8 overflow-hidden">
         <CardContent className="flex flex-col items-center p-5 sm:p-8">
           <div className="flex w-full flex-col items-center">
-            <div className="relative mt-2 size-[min(76vw,22rem)]">
+            <div className="relative mt-2 size-[min(84vw,30rem)]">
               <div
                 aria-label={`Vòng quay gồm ${dishes.length} món`}
                 className="absolute inset-0 rounded-full border-[10px] border-white shadow-xl ring-1 ring-border"
@@ -207,24 +207,21 @@ export function FoodRoulette() {
                 }}
               >
                 {dishes.map((dish, index) => {
-                  if (dishes.length > 12 && index % Math.ceil(dishes.length / 16) !== 0) {
-                    return null;
-                  }
                   const angle = (index + 0.5) * segmentAngle;
                   const radians = (angle * Math.PI) / 180;
-                  const offsetX = Math.sin(radians) * 29;
-                  const offsetY = -Math.cos(radians) * 29;
+                  const offsetX = Math.sin(radians) * 42;
+                  const offsetY = -Math.cos(radians) * 42;
                   return (
                     <span
                       aria-hidden="true"
-                      className="absolute max-w-[28%] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap text-[9px] font-extrabold text-foreground sm:text-[11px]"
+                      className="absolute grid size-6 -translate-x-1/2 -translate-y-1/2 place-items-center text-base drop-shadow-sm sm:size-7 sm:text-lg"
                       key={dish.name}
                       style={{
                         left: `calc(50% + ${offsetX}%)`,
                         top: `calc(50% + ${offsetY}%)`,
                       }}
                     >
-                      {dishes.length <= 12 ? `${dish.emoji} ${dish.wheelLabel}` : dish.emoji}
+                      {dish.emoji}
                     </span>
                   );
                 })}
@@ -262,10 +259,10 @@ export function FoodRoulette() {
 
             <div className="mt-5 w-full">
               <h2 className="mb-2 text-sm font-semibold">Danh sách món trong vòng quay</h2>
-              <ul className="flex flex-wrap gap-2">
+              <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 sm:gap-2 lg:grid-cols-5">
                 {dishes.map((dish) => (
                   <li
-                    className="rounded-full border border-border bg-secondary/60 px-3 py-1 text-xs"
+                    className="rounded-lg border border-border bg-secondary/60 px-1.5 py-1 text-center text-[10px] leading-tight sm:px-2 sm:text-xs"
                     key={dish.name}
                   >
                     {dish.emoji} {dish.name}
