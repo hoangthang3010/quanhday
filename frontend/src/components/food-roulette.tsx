@@ -17,7 +17,7 @@ const dishes: Dish[] = [
   { name: "Phở gà", wheelLabel: "Phở gà", emoji: "🍜" },
   { name: "Phở cuốn", wheelLabel: "Phở cuốn", emoji: "🥢" },
   { name: "Bún riêu", wheelLabel: "Bún riêu", emoji: "🍲" },
-  { name: "Bún đậu mắm tôm", wheelLabel: "Bún đậu", emoji: "🍲" },
+  { name: "Bún đậu", wheelLabel: "Bún đậu", emoji: "🍲" },
   { name: "Bún cá", wheelLabel: "Bún cá", emoji: "🐟" },
   { name: "Bún chả", wheelLabel: "Bún chả", emoji: "🍢" },
   { name: "Bún bò Huế", wheelLabel: "Bún bò", emoji: "🍲" },
@@ -34,14 +34,14 @@ const dishes: Dish[] = [
   { name: "Cơm gà", wheelLabel: "Cơm gà", emoji: "🍗" },
   { name: "Cơm tấm", wheelLabel: "Cơm tấm", emoji: "🍚" },
   { name: "Cơm sườn", wheelLabel: "Cơm sườn", emoji: "🍖" },
-  { name: "Cơm niêu", wheelLabel: "Cơm niêu", emoji: "🍚" },
-  { name: "Cơm văn phòng", wheelLabel: "Cơm VP", emoji: "🍱" },
-  { name: "Lẩu gà", wheelLabel: "Lẩu gà", emoji: "🥘" },
-  { name: "Lẩu Thái", wheelLabel: "Lẩu Thái", emoji: "🥘" },
-  { name: "Lẩu riêu cua", wheelLabel: "Lẩu riêu", emoji: "🥘" },
-  { name: "Đồ nướng", wheelLabel: "Đồ nướng", emoji: "🍢" },
+  // { name: "Cơm niêu", wheelLabel: "Cơm niêu", emoji: "🍚" },
+  // { name: "Cơm văn phòng", wheelLabel: "Cơm VP", emoji: "🍱" },
+  // { name: "Lẩu gà", wheelLabel: "Lẩu gà", emoji: "🥘" },
+  // { name: "Lẩu Thái", wheelLabel: "Lẩu Thái", emoji: "🥘" },
+  // { name: "Lẩu riêu cua", wheelLabel: "Lẩu riêu", emoji: "🥘" },
+  // { name: "Đồ nướng", wheelLabel: "Đồ nướng", emoji: "🍢" },
   { name: "Gà rán", wheelLabel: "Gà rán", emoji: "🍗" },
-  { name: "Bánh mì", wheelLabel: "Bánh mì", emoji: "🥖" },
+  // { name: "Bánh mì", wheelLabel: "Bánh mì", emoji: "🥖" },
   { name: "Bánh cuốn", wheelLabel: "Bánh cuốn", emoji: "🥟" },
   { name: "Bánh xèo", wheelLabel: "Bánh xèo", emoji: "🥞" },
   { name: "Bánh đa cua", wheelLabel: "Bánh đa", emoji: "🍜" },
@@ -49,14 +49,16 @@ const dishes: Dish[] = [
   { name: "Xôi", wheelLabel: "Xôi", emoji: "🍚" },
   { name: "Cháo", wheelLabel: "Cháo", emoji: "🥣" },
   { name: "Nem nướng", wheelLabel: "Nem nướng", emoji: "🍢" },
-  { name: "Ốc", wheelLabel: "Ốc", emoji: "🐚" },
-  { name: "Đồ ăn vặt", wheelLabel: "Ăn vặt", emoji: "🍡" },
+  // { name: "Ốc", wheelLabel: "Ốc", emoji: "🐚" },
+  // { name: "Đồ ăn vặt", wheelLabel: "Ăn vặt", emoji: "🍡" },
   { name: "Pizza", wheelLabel: "Pizza", emoji: "🍕" },
   { name: "Sushi", wheelLabel: "Sushi", emoji: "🍣" },
   { name: "Mì Ý", wheelLabel: "Mì Ý", emoji: "🍝" },
   { name: "Salad", wheelLabel: "Salad", emoji: "🥗" },
-  { name: "Chè", wheelLabel: "Chè", emoji: "🍧" },
+  // { name: "Chè", wheelLabel: "Chè", emoji: "🍧" },
 ];
+
+const compactDishList = [...dishes].sort((first, second) => first.name.length - second.name.length);
 
 const wheelColors = ["#fff1e8", "#ffedd5", "#fef3c7", "#ffe4e6", "#fce7f3", "#ede9fe", "#dbeafe", "#dcfce7"];
 
@@ -184,12 +186,6 @@ export function FoodRoulette() {
         <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-5xl">
           Không biết ăn gì thì để tôi
         </h1>
-        <p className="mt-3 text-base text-muted-foreground sm:text-lg">
-          Quay xong than thở gì cũng tới tay tôi.
-        </p>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Danh sách món cố định. Quay xong sẽ tìm các quán có món đó quanh Ocean Park.
-        </p>
       </div>
 
       <Card className="mt-8 overflow-hidden">
@@ -238,9 +234,9 @@ export function FoodRoulette() {
               </span>
             </div>
 
-            <p className="mt-5 text-sm text-muted-foreground">
-              {dishes.length} món trong danh sách cố định
-            </p>
+            {/* <p className="mt-5 text-sm text-muted-foreground">
+              {dishes.length} món trong danh sách
+            </p> */}
             <Button
               className="mt-4 min-w-48"
               disabled={isSpinning || businessesLoading}
@@ -258,11 +254,11 @@ export function FoodRoulette() {
             </Button>
 
             <div className="mt-5 w-full">
-              <h2 className="mb-2 text-sm font-semibold">Danh sách món trong vòng quay</h2>
-              <ul className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 sm:gap-2 lg:grid-cols-5">
-                {dishes.map((dish) => (
+              <h2 className="mb-2 text-sm font-semibold">Danh sách {dishes.length} món</h2>
+              <ul className="flex flex-wrap justify-center gap-1.5">
+                {compactDishList.map((dish) => (
                   <li
-                    className="rounded-lg border border-border bg-secondary/60 px-1.5 py-1 text-center text-[10px] leading-tight sm:px-2 sm:text-xs"
+                    className="w-fit shrink-0 whitespace-nowrap rounded-lg border border-border bg-secondary/60 px-2 py-1 text-[10px] leading-tight sm:text-xs"
                     key={dish.name}
                   >
                     {dish.emoji} {dish.name}
@@ -337,7 +333,7 @@ export function FoodRoulette() {
             ) : resultBusinesses?.length ? (
               <div className="relative z-10 mt-6">
                 <p className="text-sm font-semibold">
-                  Tìm thấy {resultBusinesses.length} quán có món này:
+                  Có {resultBusinesses.length} quán có món này:
                 </p>
                 <ul className="mt-2 grid max-h-[36dvh] gap-2 overflow-y-auto sm:grid-cols-2">
                   {resultBusinesses.map((business) => (
@@ -378,14 +374,14 @@ export function FoodRoulette() {
                     </p>
                     <div className="mt-3 flex flex-wrap justify-center gap-2">
                       <Button onClick={spinAgainAfterNoResults} type="button">
-                        Có, quay tiếp
+                        Quay tiếp
                       </Button>
                       <Button
                         onClick={() => setContinuePromptDismissed(true)}
                         type="button"
                         variant="outline"
                       >
-                        Không, để sau
+                        Thôi nhịn
                       </Button>
                     </div>
                   </>
