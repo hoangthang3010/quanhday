@@ -250,10 +250,63 @@ body {
   display: block;
 }
 
+.food-roulette-confetti {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: food-roulette-confetti-fall 1.5s ease-out forwards;
+}
+
+.food-roulette-sparkle {
+  position: absolute;
+  font-size: 1.5rem;
+  animation: food-roulette-sparkle-pop 700ms ease-out both;
+}
+
+@keyframes food-roulette-confetti-fall {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translateY(150px) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+@keyframes food-roulette-sparkle-pop {
+  0% {
+    transform: scale(0.3) rotate(-25deg);
+    opacity: 0;
+  }
+
+  70% {
+    transform: scale(1.2) rotate(10deg);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+
 @media (max-width: 767px) {
   input,
   select,
   textarea {
     font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .food-roulette-confetti,
+  .food-roulette-sparkle {
+    animation: none;
+    opacity: 1;
   }
 }

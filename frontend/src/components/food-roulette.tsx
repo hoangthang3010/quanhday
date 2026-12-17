@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Dices, LoaderCircle, RotateCw, Sparkles } from "lucide-react";
+import { ArrowRight, Dices, LoaderCircle, RotateCw, Sparkles, X } from "lucide-react";
 
 import { getBusinesses } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
@@ -93,6 +93,7 @@ export function FoodRoulette() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const resultTimerRef = useRef<number | null>(null);
   const businessesControllerRef = useRef<AbortController | null>(null);
+  const resultDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -105,6 +106,12 @@ export function FoodRoulette() {
       businessesControllerRef.current?.abort();
     };
   }, []);
+
+  useEffect(() => {
+    const dialog = resultDialogRef.current;
+    if (!dialog || !result || isSpinning || dialog.open) return;
+    dialog.showModal();
+  }, [isSpinning, result]);
 
   const lookupBusinesses = (dish: Dish) => {
     businessesControllerRef.current?.abort();
@@ -268,90 +275,129 @@ export function FoodRoulette() {
             </div>
           </div>
 
-          {result && (
-            <div aria-live="polite" className="mt-7 w-full rounded-2xl border border-primary/20 bg-primary/5 p-5 sm:p-6">
-              <div className="text-center">
-                <p className="text-sm font-semibold text-primary">Hôm nay ăn món này nhé:</p>
-                <h2 className="mt-2 text-2xl font-extrabold">
-                  {result.emoji} {result.name}
-                </h2>
-              </div>
-              {businessesLoading ? (
-                <p className="mt-4 flex justify-center gap-2 text-sm text-muted-foreground" role="status">
-                  <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-                  Đang tải danh sách quán...
-                </p>
-              ) : businessesError ? (
-                <div className="mt-4 text-center">
-                  <p className="text-sm text-destructive" role="alert">
-                    Không tải được danh sách quán: {businessesError}
-                  </p>
-                  <Button className="mt-3" onClick={retryBusinessLookup} type="button" variant="outline">
-                    Thử tải lại
-                  </Button>
-                </div>
-              ) : resultBusinesses?.length ? (
-                <>
-                  <p className="mt-4 text-sm font-semibold">
-                    Tìm thấy {resultBusinesses.length} quán có món này:
-                  </p>
-                  <ul className="mt-2 grid max-h-[28rem] gap-2 overflow-y-auto sm:grid-cols-2">
-                    {resultBusinesses.map((business) => (
-                      <li key={business.id}>
-                        <Link
-                          className="block h-full rounded-xl border border-border bg-background p-3 transition-colors hover:border-primary/40 hover:bg-primary/5"
-                          href={`/businesses/${business.slug}`}
-                        >
-                          <span className="block font-semibold">{business.name}</span>
-                          <span className="mt-1 block text-xs text-muted-foreground">
-                            {business.address || business.sub_area || "Ocean Park"}
-                          </span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-4 flex flex-wrap justify-center gap-2">
-                    <Button asChild>
-                      <Link href={`/search?menu_q=${encodeURIComponent(result.name)}&area=ocean-park`}>
-                        Xem các quán có món này <ArrowRight aria-hidden="true" className="size-4" />
-                      </Link>
-                    </Button>
-                    <Button onClick={() => spin()} type="button" variant="outline">
-                      <Dices aria-hidden="true" className="size-4" /> Quay lại
-                    </Button>
-                  </div>
-                </>
-              ) : (
-                <div className="mt-4 rounded-xl border border-border bg-background p-4 text-center">
-                  {continuePromptDismissed ? (
-                    <p className="text-sm text-muted-foreground">
-                      Chưa tìm thấy quán cho món này. Bạn có thể quay lại khi muốn.
-                    </p>
-                  ) : (
-                    <>
-                      <p className="text-sm">
-                        Không tìm thấy quán nào có món này. Bạn có muốn quay tiếp không?
-                      </p>
-                      <div className="mt-3 flex flex-wrap justify-center gap-2">
-                        <Button onClick={spinAgainAfterNoResults} type="button">
-                          Có, quay tiếp
-                        </Button>
-                        <Button
-                          onClick={() => setContinuePromptDismissed(true)}
-                          type="button"
-                          variant="outline"
-                        >
-                          Không, để sau
-                        </Button>
-                      </div>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
         </CardContent>
       </Card>
+      {result && (
+        <dialog
+          aria-labelledby="roulette-result-title"
+          className="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-3xl border border-primary/20 bg-background p-0 text-foreground shadow-2xl backdrop:bg-black/60"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) resultDialogRef.current?.close();
+          }}
+          ref={resultDialogRef}
+        >
+          <div className="relative max-h-[90dvh] overflow-y-auto p-5 sm:p-7">
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-36 overflow-hidden">
+              {Array.from({ length: 28 }, (_, index) => (
+                <span
+                  className="food-roulette-confetti"
+                  key={index}
+                  style={{
+                    left: `${(index * 37) % 100}%`,
+                    animationDelay: `${(index % 7) * 55}ms`,
+                    backgroundColor: ["#f97316", "#eab308", "#22c55e", "#3b82f6", "#ec4899"][index % 5],
+                  }}
+                />
+              ))}
+              <span className="food-roulette-sparkle left-[12%] top-8">✨</span>
+              <span className="food-roulette-sparkle right-[14%] top-12">🎉</span>
+              <span className="food-roulette-sparkle left-[78%] top-1">✨</span>
+            </div>
+            <div className="relative z-10 flex justify-end">
+              <Button
+                aria-label="Đóng kết quả vòng quay"
+                className="size-9 p-0"
+                onClick={() => resultDialogRef.current?.close()}
+                size="icon"
+                type="button"
+                variant="ghost"
+              >
+                <X aria-hidden="true" className="size-4" />
+              </Button>
+            </div>
+            <div aria-live="polite" className="relative z-10 text-center">
+              <p className="text-sm font-bold uppercase tracking-wider text-primary">
+                🎊 Vừa quay trúng món này 🎊
+              </p>
+              <h2 className="mt-3 text-3xl font-black sm:text-4xl" id="roulette-result-title">
+                {result.emoji} {result.name}
+              </h2>
+            </div>
+            {businessesLoading ? (
+              <p className="relative z-10 mt-6 flex justify-center gap-2 text-sm text-muted-foreground" role="status">
+                <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                Đang tải danh sách quán...
+              </p>
+            ) : businessesError ? (
+              <div className="relative z-10 mt-6 text-center">
+                <p className="text-sm text-destructive" role="alert">
+                  Không tải được danh sách quán: {businessesError}
+                </p>
+                <Button className="mt-3" onClick={retryBusinessLookup} type="button" variant="outline">
+                  Thử tải lại
+                </Button>
+              </div>
+            ) : resultBusinesses?.length ? (
+              <div className="relative z-10 mt-6">
+                <p className="text-sm font-semibold">
+                  Tìm thấy {resultBusinesses.length} quán có món này:
+                </p>
+                <ul className="mt-2 grid max-h-[36dvh] gap-2 overflow-y-auto sm:grid-cols-2">
+                  {resultBusinesses.map((business) => (
+                    <li key={business.id}>
+                      <Link
+                        className="block h-full rounded-xl border border-border bg-background p-3 transition-colors hover:border-primary/40 hover:bg-primary/5"
+                        href={`/businesses/${business.slug}`}
+                      >
+                        <span className="block font-semibold">{business.name}</span>
+                        <span className="mt-1 block text-xs text-muted-foreground">
+                          {business.address || business.sub_area || "Ocean Park"}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <Button asChild>
+                    <Link href={`/search?menu_q=${encodeURIComponent(result.name)}&area=ocean-park`}>
+                      Xem các quán có món này <ArrowRight aria-hidden="true" className="size-4" />
+                    </Link>
+                  </Button>
+                  <Button onClick={spin} type="button" variant="outline">
+                    <Dices aria-hidden="true" className="size-4" /> Quay lại
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="relative z-10 mt-6 rounded-xl border border-border bg-background p-4 text-center">
+                {continuePromptDismissed ? (
+                  <p className="text-sm text-muted-foreground">
+                    Chưa tìm thấy quán cho món này. Bạn có thể quay lại khi muốn.
+                  </p>
+                ) : (
+                  <>
+                    <p className="text-sm">
+                      Không tìm thấy quán nào có món này. Bạn có muốn quay tiếp không?
+                    </p>
+                    <div className="mt-3 flex flex-wrap justify-center gap-2">
+                      <Button onClick={spinAgainAfterNoResults} type="button">
+                        Có, quay tiếp
+                      </Button>
+                      <Button
+                        onClick={() => setContinuePromptDismissed(true)}
+                        type="button"
+                        variant="outline"
+                      >
+                        Không, để sau
+                      </Button>
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </dialog>
+      )}
     </div>
   );
 }
