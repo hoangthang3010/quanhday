@@ -1,11 +1,13 @@
+import asyncio
 import uuid
 from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
+from fastapi import HTTPException
 from pydantic import ValidationError
 
-from app.core.security import get_admin_user
+from app.core.security import get_admin_user, get_business_manager
 from app.db.session import get_session
 from app.main import app
 from app.routers import management, public
@@ -13,6 +15,19 @@ from app.schemas.management import BusinessCreateIn
 from app.schemas.public import BusinessOut, BusinessProposalCreateIn
 
 client = TestClient(app)
+
+
+@pytest.mark.parametrize("role", ["owner", "admin"])
+def test_business_manager_accepts_owner_and_admin(role):
+    user = SimpleNamespace(role=role)
+    assert asyncio.run(get_business_manager(user)) is user
+
+
+def test_business_manager_rejects_regular_user():
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(get_business_manager(SimpleNamespace(role="user")))
+
+    assert error.value.status_code == 403
 
 
 def test_health_and_openapi_are_available():
@@ -65,6 +80,52 @@ def test_business_search_can_filter_by_menu_item(monkeypatch):
 
     assert response.status_code == 200
     assert captured_filters["menu_q"] == "Phở bò"
+
+
+@pytest.mark.parametrize(
+    ("role", "expected_status"),
+    [("admin", "approved"), ("owner", "pending")],
+)
+def test_business_creation_status_depends_on_role(role, expected_status):
+    user = SimpleNamespace(role=role)
+    assert management._business_status_on_create(user) == expected_status
+
+
+@pytest.mark.parametrize(
+    ("role", "current_status", "expected_status"),
+    [
+        ("admin", "pending", "approved"),
+        ("admin", "approved", "approved"),
+        ("admin", "hidden", "hidden"),
+        ("owner", "approved", "pending"),
+        ("owner", "pending", "pending"),
+        ("owner", "hidden", "hidden"),
+    ],
+)
+def test_business_edit_status_depends_on_role(role, current_status, expected_status):
+    user = SimpleNamespace(role=role)
+    assert management._business_status_after_edit(current_status, user) == expected_status
+
+
+def test_owner_business_list_lets_admin_manage_all_businesses(monkeypatch):
+    captured_filters = {}
+
+    async def list_businesses_override(_session, **filters):
+        captured_filters.update(filters)
+        return {"items": [], "total": 0, "page": 1, "page_size": 30}
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_business_manager,
+        lambda: SimpleNamespace(id=uuid.uuid4(), role="admin"),
+    )
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: object())
+    monkeypatch.setattr(management, "list_managed_businesses", list_businesses_override)
+
+    response = client.get("/api/v1/owner/businesses")
+
+    assert response.status_code == 200
+    assert captured_filters["owner_id"] is None
 
 
 def test_business_proposal_validates_price_range():

@@ -14,7 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.core.security import get_admin_user, get_current_user, get_owner_user
+from app.core.security import get_admin_user, get_business_manager, get_current_user
 from app.core.config import settings
 from app.db.session import get_session
 from app.models import (
@@ -84,6 +84,16 @@ _photon_lock = asyncio.Lock()
 _last_photon_request = 0.0
 _PHOTON_CACHE_SECONDS = 60 * 60
 logger = logging.getLogger(__name__)
+
+
+def _business_status_on_create(user: User) -> str:
+    return "approved" if user.role == "admin" else "pending"
+
+
+def _business_status_after_edit(status_value: str, user: User) -> str:
+    if user.role == "admin":
+        return "approved" if status_value == "pending" else status_value
+    return "pending" if status_value == "approved" else status_value
 
 
 def _slugify(value: str) -> str:
@@ -190,11 +200,14 @@ def _links_from_payload(items: list[dict[str, Any]]) -> list[BusinessLink]:
 async def owner_businesses(
     page: int = Query(1, ge=1),
     page_size: int = Query(30, ge=1, le=100),
-    user: User = Depends(get_owner_user),
+    user: User = Depends(get_business_manager),
     session: AsyncSession = Depends(get_session),
 ):
     return await list_managed_businesses(
-        session, owner_id=user.id, page=page, page_size=page_size
+        session,
+        owner_id=user.id if user.role == "owner" else None,
+        page=page,
+        page_size=page_size,
     )
 
 
@@ -203,7 +216,7 @@ async def owner_businesses(
 )
 async def create_business(
     payload: BusinessCreateIn,
-    user: User = Depends(get_owner_user),
+    user: User = Depends(get_business_manager),
     session: AsyncSession = Depends(get_session),
 ):
     await _ensure_category_and_area(session, payload.category_id, payload.area_id)
@@ -214,7 +227,7 @@ async def create_business(
         raise HTTPException(status_code=422, detail="Danh mục chính phải là danh mục được chọn đầu tiên.")
     slug = f"{_slugify(payload.name)}-{uuid.uuid4().hex[:8]}"
     business = Business(
-        owner_id=user.id,
+        owner_id=user.id if user.role == "owner" else None,
         category_id=payload.category_id,
         area_id=payload.area_id,
         slug=slug,
@@ -232,7 +245,7 @@ async def create_business(
         service_modes=payload.service_modes,
         delivery_available=payload.delivery_available,
         delivery_info=payload.delivery_info,
-        status="pending",
+        status=_business_status_on_create(user),
         location=location_point(payload.lat, payload.lng),
     )
     business.categories = categories
@@ -252,7 +265,11 @@ async def create_business(
     ]
     session.add(business)
     await _commit_or_conflict(session, "Không thể tạo cơ sở với dữ liệu bị trùng.")
-    output = await get_managed_business(session, business.id, owner_id=user.id)
+    output = await get_managed_business(
+        session,
+        business.id,
+        owner_id=user.id if user.role == "owner" else None,
+    )
     if output is None:
         raise HTTPException(status_code=500, detail="Không thể tải cơ sở vừa tạo.")
     return output
@@ -262,10 +279,12 @@ async def create_business(
 async def update_business(
     business_id: uuid.UUID,
     payload: BusinessUpdateIn,
-    user: User = Depends(get_owner_user),
+    user: User = Depends(get_business_manager),
     session: AsyncSession = Depends(get_session),
 ):
-    business = await get_business_for_owner(session, business_id, user.id)
+    business = await get_business_for_owner(
+        session, business_id, user.id if user.role == "owner" else None
+    )
     if business is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
     changes = payload.model_dump(exclude_unset=True)
@@ -331,10 +350,13 @@ async def update_business(
         replace_images(business, payload.images or [])
     if "links" in changes and changes["links"] is not None:
         replace_links(business, payload.links or [])
-    if business.status == "approved":
-        business.status = "pending"
+    business.status = _business_status_after_edit(business.status, user)
     await _commit_or_conflict(session, "Không thể cập nhật cơ sở.")
-    output = await get_managed_business(session, business.id, owner_id=user.id)
+    output = await get_managed_business(
+        session,
+        business.id,
+        owner_id=user.id if user.role == "owner" else None,
+    )
     if output is None:
         raise HTTPException(status_code=500, detail="Không thể tải cơ sở vừa cập nhật.")
     return output
@@ -343,10 +365,12 @@ async def update_business(
 @owner_router.delete("/businesses/{business_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_business(
     business_id: uuid.UUID,
-    user: User = Depends(get_owner_user),
+    user: User = Depends(get_business_manager),
     session: AsyncSession = Depends(get_session),
 ):
-    business = await get_business_for_owner(session, business_id, user.id)
+    business = await get_business_for_owner(
+        session, business_id, user.id if user.role == "owner" else None
+    )
     if business is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
     business.deleted_at = datetime.now(timezone.utc)
@@ -359,10 +383,12 @@ async def delete_business(
 )
 async def owner_menu(
     business_id: uuid.UUID,
-    user: User = Depends(get_owner_user),
+    user: User = Depends(get_business_manager),
     session: AsyncSession = Depends(get_session),
 ):
-    business = await get_business_for_owner(session, business_id, user.id)
+    business = await get_business_for_owner(
+        session, business_id, user.id if user.role == "owner" else None
+    )
     if business is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
     return sorted(
@@ -377,10 +403,12 @@ async def owner_menu(
 async def update_owner_menu(
     business_id: uuid.UUID,
     payload: list[MenuItemIn],
-    user: User = Depends(get_owner_user),
+    user: User = Depends(get_business_manager),
     session: AsyncSession = Depends(get_session),
 ):
-    business = await get_business_for_owner(session, business_id, user.id)
+    business = await get_business_for_owner(
+        session, business_id, user.id if user.role == "owner" else None
+    )
     if business is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
     for item in business.menu_items:
@@ -396,8 +424,7 @@ async def update_owner_menu(
         )
         for item in payload
     )
-    if business.status == "approved":
-        business.status = "pending"
+    business.status = _business_status_after_edit(business.status, user)
     await session.commit()
     return sorted(
         (item for item in business.menu_items if item.is_active),

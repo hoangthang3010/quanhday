@@ -91,9 +91,9 @@ async def get_managed_business(
 
 
 async def get_business_for_owner(
-    session: AsyncSession, business_id: uuid.UUID, owner_id: uuid.UUID
+    session: AsyncSession, business_id: uuid.UUID, owner_id: Optional[uuid.UUID]
 ) -> Optional[Business]:
-    return await session.scalar(
+    statement = (
         select(Business)
         .options(
             selectinload(Business.hours),
@@ -102,12 +102,11 @@ async def get_business_for_owner(
             selectinload(Business.menu_items),
             selectinload(Business.categories),
         )
-        .where(
-            Business.id == business_id,
-            Business.owner_id == owner_id,
-            Business.deleted_at.is_(None),
-        )
     )
+    conditions = [Business.id == business_id, Business.deleted_at.is_(None)]
+    if owner_id is not None:
+        conditions.append(Business.owner_id == owner_id)
+    return await session.scalar(statement.where(*conditions))
 
 
 async def list_managed_businesses(

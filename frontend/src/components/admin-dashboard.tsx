@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -326,6 +327,9 @@ export function AdminDashboard() {
             <p className="mt-1 text-sm text-muted-foreground">{user.email}</p>
           </div>
           <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link href="/dashboard">Thêm / sửa quán</Link>
+            </Button>
             {([
               ["businesses", "Cơ sở"],
               ["suggestions", "Đề xuất"],

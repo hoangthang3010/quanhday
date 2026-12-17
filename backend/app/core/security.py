@@ -95,7 +95,7 @@ async def get_admin_user(user: User = Depends(get_current_user)) -> User:
     return user
 
 
-async def get_owner_user(user: User = Depends(get_current_user)) -> User:
-    if user.role != "owner":
+async def get_business_manager(user: User = Depends(get_current_user)) -> User:
+    if user.role not in {"owner", "admin"}:
         raise HTTPException(status_code=403, detail="Tài khoản này không có quyền quản lý cơ sở.")
     return user

@@ -94,6 +94,7 @@ export function OwnerDashboard() {
   const [imageText, setImageText] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const isAdmin = user?.role === "admin";
 
   const loadBusinesses = useCallback(async () => {
     const response = await api<ManagedBusinessPage>("/owner/businesses");
@@ -104,10 +105,6 @@ export function OwnerDashboard() {
     if (isLoading) return;
     if (!user) {
       router.replace("/login");
-      return;
-    }
-    if (user.role === "admin") {
-      router.replace("/admin");
       return;
     }
     Promise.all([getCategories(), getAreas()])
@@ -264,7 +261,11 @@ export function OwnerDashboard() {
       });
       setSelectedId(saved.id);
       await loadBusinesses();
-      toast.success("Đã lưu thông tin. Cơ sở sẽ chờ admin duyệt nếu có thay đổi.");
+      toast.success(
+        isAdmin
+          ? "Đã lưu cơ sở và cập nhật trực tiếp."
+          : "Đã lưu thông tin. Cơ sở sẽ chờ admin duyệt nếu có thay đổi.",
+      );
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Không thể lưu cơ sở.");
     } finally {
@@ -295,7 +296,7 @@ export function OwnerDashboard() {
       </>
     );
   }
-  if (!user || user.role !== "owner") return <SiteHeader />;
+  if (!user || (user.role !== "owner" && user.role !== "admin")) return <SiteHeader />;
 
   return (
     <>
@@ -303,8 +304,10 @@ export function OwnerDashboard() {
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <Badge>OWNER DASHBOARD</Badge>
-            <h1 className="mt-3 text-3xl font-extrabold tracking-tight">Quản lý cơ sở</h1>
+            <Badge>{isAdmin ? "ADMIN · QUẢN LÝ CƠ SỞ" : "OWNER DASHBOARD"}</Badge>
+            <h1 className="mt-3 text-3xl font-extrabold tracking-tight">
+              {isAdmin ? "Quản lý tất cả cơ sở" : "Quản lý cơ sở"}
+            </h1>
             <p className="mt-1 text-sm text-muted-foreground">{user.email}</p>
           </div>
           <Button onClick={startNew}>Tạo cơ sở mới</Button>
@@ -312,7 +315,9 @@ export function OwnerDashboard() {
 
         <div className="mt-7 grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
           <aside className="space-y-3">
-            <h2 className="font-semibold">Cơ sở của bạn ({businesses.length})</h2>
+            <h2 className="font-semibold">
+              {isAdmin ? "Tất cả cơ sở" : "Cơ sở của bạn"} ({businesses.length})
+            </h2>
             {businesses.length === 0 && (
               <Card className={mobileBleedCardClassName}>
                 <CardContent className="text-sm text-muted-foreground">Bạn chưa có cơ sở nào.</CardContent>
