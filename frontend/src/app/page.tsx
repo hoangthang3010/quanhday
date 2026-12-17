@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Clock3, MapPin, Search, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock3, MapPin, MapPinned, MoveDown, Search, Sparkles } from "lucide-react";
 
 import { BusinessCard } from "@/components/business-card";
 import { SiteFooter } from "@/components/site-footer";
@@ -75,7 +75,11 @@ export default async function HomePage() {
                 Từ ly cà phê buổi sáng đến bữa cơm gia đình cuối ngày — khám phá những địa điểm đáng thử ngay tại Ocean Park.
               </p>
 
-              <form action="/search" className="mt-8 flex max-w-2xl flex-col gap-2 rounded-2xl border border-border bg-card p-2 shadow-lg shadow-primary/5 sm:flex-row">
+              <div className="mt-7 flex items-center justify-center gap-2 text-sm font-semibold text-primary sm:justify-end">
+                <MoveDown aria-hidden="true" className="size-4 animate-bounce motion-reduce:animate-none" />
+                <span>Bấm “Khám phá ngay” để mở bản đồ quán ăn!</span>
+              </div>
+              <form action="/search" className="mt-2 flex max-w-2xl flex-col gap-2 rounded-2xl border border-border bg-card p-2 shadow-lg shadow-primary/5 sm:flex-row">
                 <label className="relative flex-1">
                   <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
@@ -87,7 +91,7 @@ export default async function HomePage() {
                 </label>
                 <input name="area" type="hidden" value="ocean-park" />
                 <Button className="h-12 shrink-0" size="lg" type="submit">
-                  Khám phá <ArrowRight className="size-4" />
+                  Khám phá ngay <MapPinned aria-hidden="true" className="size-4" />
                 </Button>
               </form>
 

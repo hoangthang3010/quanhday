@@ -204,6 +204,25 @@ body {
   background: #e11d48;
 }
 
+.quanh-day-map-count {
+  position: absolute;
+  z-index: 5;
+  top: -5px;
+  right: -7px;
+  display: grid;
+  min-width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 1px solid white;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  padding: 0 4px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+
 .quanh-day-map-name {
   position: absolute;
   z-index: 4;

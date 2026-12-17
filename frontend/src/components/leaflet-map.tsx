@@ -4,6 +4,7 @@ import L from "leaflet";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
   ArrowUpRight,
   Crosshair,
   LocateFixed,
@@ -75,14 +76,14 @@ function OpeningStatusTag({ business }: { business: Business }) {
   );
 }
 
-function businessMarkerIcon(business: Business) {
+function businessMarkerIcon(business: Business, groupSize = 1) {
   const icon = CATEGORY_ICONS[business.category_slug] ?? "📍";
   const categoryStyle = CATEGORY_MARKER_STYLES[business.category_slug] ?? "default";
   const stateClass = getOpeningStatus(business.opening_status, business.is_open_now);
 
   return L.divIcon({
     className: "quanh-day-map-icon",
-    html: `<span class="quanh-day-map-marker ${categoryStyle} ${stateClass}"><span class="quanh-day-map-marker-icon" aria-hidden="true">${icon}</span><span class="quanh-day-map-status ${stateClass}"></span><span class="quanh-day-map-name">${escapeHtml(business.name)}</span></span>`,
+    html: `<span class="quanh-day-map-marker ${categoryStyle} ${stateClass}"><span class="quanh-day-map-marker-icon" aria-hidden="true">${icon}</span><span class="quanh-day-map-status ${stateClass}"></span>${groupSize > 1 ? `<span class="quanh-day-map-count" aria-hidden="true">${groupSize}</span>` : ""}<span class="quanh-day-map-name">${escapeHtml(business.name)}</span></span>`,
     iconSize: [36, 42],
     iconAnchor: [18, 42],
   });
@@ -263,15 +264,20 @@ export function LeafletMap({
     () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
   );
   const [selectedBusiness, setSelectedBusiness] = useState<LocatedBusiness | null>(null);
+  const [selectedBusinessGroup, setSelectedBusinessGroup] = useState<LocatedBusiness[] | null>(null);
   const mobileDialogRef = useRef<HTMLDialogElement>(null);
   const distanceOrigin = distanceFrom ?? userLocation;
   const reportBounds = useCallback((bounds: MapBounds) => onBoundsChange?.(bounds), [onBoundsChange]);
+  const businessGroups = groupBusinessesByLocation(businesses);
 
   useEffect(() => {
     const mobileQuery = window.matchMedia("(max-width: 767px)");
     const updateViewport = () => {
       setIsMobile(mobileQuery.matches);
-      if (!mobileQuery.matches) setSelectedBusiness(null);
+      if (!mobileQuery.matches) {
+        setSelectedBusiness(null);
+        setSelectedBusinessGroup(null);
+      }
     };
     mobileQuery.addEventListener("change", updateViewport);
     return () => mobileQuery.removeEventListener("change", updateViewport);
@@ -280,12 +286,12 @@ export function LeafletMap({
   useEffect(() => {
     const dialog = mobileDialogRef.current;
     if (!dialog) return;
-    if (isMobile && selectedBusiness && !dialog.open) {
+    if (isMobile && selectedBusinessGroup && !dialog.open) {
       dialog.showModal();
-    } else if ((!isMobile || !selectedBusiness) && dialog.open) {
+    } else if ((!isMobile || !selectedBusinessGroup) && dialog.open) {
       dialog.close();
     }
-  }, [isMobile, selectedBusiness]);
+  }, [isMobile, selectedBusinessGroup]);
 
   return (
     <MapContainer
@@ -330,45 +336,74 @@ export function LeafletMap({
           }}
         />
       )}
-      {businesses.filter(hasCoordinates).map((business) => (
-        <Marker
-          alt={`${getCategoryLabel(business)}: ${business.name}`}
-          eventHandlers={isMobile ? { click: () => setSelectedBusiness(business) } : undefined}
-          icon={businessMarkerIcon(business)}
-          key={business.id}
-          position={[business.lat, business.lng]}
-          title={`${getCategoryLabel(business)} · ${business.name}`}
-        >
-          {!isMobile && (
-            <Popup autoPanPaddingTopLeft={[8, 64]}>
-              <BusinessPopupContent
-                business={business}
-                distanceOrigin={distanceOrigin}
-                showActions={showPopupActions}
-              />
-            </Popup>
-          )}
-        </Marker>
-      ))}
+      {businessGroups.map((group) => {
+        const business = group[0];
+        const groupTitle = group.length > 1
+          ? `${group.length} địa điểm cùng vị trí`
+          : `${getCategoryLabel(business)} · ${business.name}`;
+        return (
+          <Marker
+            alt={groupTitle}
+            eventHandlers={isMobile ? {
+              click: () => {
+                setSelectedBusinessGroup(group);
+                setSelectedBusiness(group.length === 1 ? business : null);
+              },
+            } : undefined}
+            icon={businessMarkerIcon(business, group.length)}
+            key={`${business.lat},${business.lng}`}
+            position={[business.lat, business.lng]}
+            title={groupTitle}
+          >
+            {!isMobile && (
+              <Popup autoPanPaddingTopLeft={[8, 64]}>
+                <BusinessGroupPopup
+                  businesses={group}
+                  distanceOrigin={distanceOrigin}
+                  showActions={showPopupActions}
+                />
+              </Popup>
+            )}
+          </Marker>
+        );
+      })}
       <dialog
         aria-labelledby="mobile-marker-title"
         className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-border bg-background p-4 text-foreground shadow-2xl backdrop:bg-black/60 md:hidden"
         onCancel={(event) => {
           event.preventDefault();
           setSelectedBusiness(null);
+          setSelectedBusinessGroup(null);
         }}
         onClick={(event) => {
-          if (event.target === event.currentTarget) setSelectedBusiness(null);
+          if (event.target === event.currentTarget) {
+            setSelectedBusiness(null);
+            setSelectedBusinessGroup(null);
+          }
         }}
         ref={mobileDialogRef}
       >
-        {selectedBusiness && (
+        {selectedBusiness ? (
           <>
-            <div className="mb-2 flex justify-end">
+            <div className="mb-2 flex justify-between">
+              {selectedBusinessGroup && selectedBusinessGroup.length > 1 ? (
+                <Button
+                  className="h-9 gap-1 px-2"
+                  onClick={() => setSelectedBusiness(null)}
+                  type="button"
+                  variant="ghost"
+                >
+                  <ArrowLeft aria-hidden="true" className="size-4" />
+                  Chọn địa điểm khác
+                </Button>
+              ) : <span />}
               <Button
                 aria-label="Đóng thông tin địa điểm"
                 className="size-9 p-0"
-                onClick={() => setSelectedBusiness(null)}
+                onClick={() => {
+                  setSelectedBusiness(null);
+                  setSelectedBusinessGroup(null);
+                }}
                 size="icon"
                 type="button"
                 variant="ghost"
@@ -384,9 +419,118 @@ export function LeafletMap({
               titleId="mobile-marker-title"
             />
           </>
-        )}
+        ) : selectedBusinessGroup ? (
+          <BusinessGroupSelector
+            businesses={selectedBusinessGroup}
+            onSelect={setSelectedBusiness}
+            onClose={() => {
+              setSelectedBusiness(null);
+              setSelectedBusinessGroup(null);
+            }}
+            titleId="mobile-marker-title"
+          />
+        ) : null}
       </dialog>
     </MapContainer>
+  );
+}
+
+function BusinessGroupPopup({
+  businesses,
+  distanceOrigin,
+  showActions,
+}: {
+  businesses: LocatedBusiness[];
+  distanceOrigin: [number, number] | null;
+  showActions: boolean;
+}) {
+  const [selectedBusiness, setSelectedBusiness] = useState<LocatedBusiness | null>(null);
+
+  if (businesses.length > 1 && !selectedBusiness) {
+    return <BusinessGroupSelector businesses={businesses} onSelect={setSelectedBusiness} />;
+  }
+
+  const business = selectedBusiness ?? businesses[0];
+  return (
+    <div className="space-y-2">
+      {businesses.length > 1 && (
+        <Button
+          className="h-8 gap-1 px-2 text-xs"
+          onClick={() => setSelectedBusiness(null)}
+          type="button"
+          variant="ghost"
+        >
+          <ArrowLeft aria-hidden="true" className="size-3.5" />
+          Chọn địa điểm khác
+        </Button>
+      )}
+      <BusinessPopupContent
+        business={business}
+        distanceOrigin={distanceOrigin}
+        showActions={showActions}
+      />
+    </div>
+  );
+}
+
+function BusinessGroupSelector({
+  businesses,
+  onSelect,
+  onClose,
+  titleId,
+}: {
+  businesses: LocatedBusiness[];
+  onSelect: (business: LocatedBusiness) => void;
+  onClose?: () => void;
+  titleId?: string;
+}) {
+  return (
+    <div className="w-full space-y-2">
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-sm font-semibold" id={titleId}>
+          Có {businesses.length} địa điểm cùng vị trí. Chọn một địa điểm:
+        </p>
+        {onClose && (
+          <Button
+            aria-label="Đóng danh sách địa điểm"
+            className="size-8 shrink-0 p-0"
+            onClick={onClose}
+            size="icon"
+            type="button"
+            variant="ghost"
+          >
+            <X aria-hidden="true" className="size-4" />
+          </Button>
+        )}
+      </div>
+      <ul className="space-y-1">
+        {businesses.map((business, index) => (
+          <li key={business.id}>
+            <Button
+              className="h-auto w-full justify-start whitespace-normal px-3 py-2 text-left"
+              onClick={(event) => {
+                event.stopPropagation();
+                onSelect(business);
+              }}
+              type="button"
+              variant="ghost"
+            >
+              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
+                {index + 1}
+              </span>
+              <span className="min-w-0">
+                <span className="block font-semibold">{business.name}</span>
+                <span className="block text-xs font-normal text-muted-foreground">
+                  {[business.address || business.sub_area, business.category_name || getCategoryLabel(business)]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </span>
+            </Button>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
@@ -509,4 +653,21 @@ function escapeHtml(value: string) {
 
 function hasCoordinates(business: Business): business is LocatedBusiness {
   return business.has_location && business.lat !== null && business.lng !== null;
+}
+
+function groupBusinessesByLocation(businesses: Business[]): LocatedBusiness[][] {
+  const groups = new Map<string, LocatedBusiness[]>();
+
+  for (const business of businesses) {
+    if (!hasCoordinates(business)) continue;
+    const key = `${business.lat},${business.lng}`;
+    const group = groups.get(key);
+    if (group) {
+      group.push(business);
+    } else {
+      groups.set(key, [business]);
+    }
+  }
+
+  return Array.from(groups.values());
 }
