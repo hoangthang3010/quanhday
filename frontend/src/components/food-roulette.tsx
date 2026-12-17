@@ -206,7 +206,7 @@ export function FoodRoulette() {
               <div className="mt-4 flex flex-wrap justify-center gap-2">
                 <Button asChild>
                   <Link href={`/search?q=${encodeURIComponent(result.name)}&area=ocean-park`}>
-                    Tìm {result.name} <ArrowRight aria-hidden="true" className="size-4" />
+                    Xem các quán có món này <ArrowRight aria-hidden="true" className="size-4" />
                   </Link>
                 </Button>
                 <Button onClick={spin} type="button" variant="outline">
