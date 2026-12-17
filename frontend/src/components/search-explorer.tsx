@@ -19,6 +19,7 @@ import { getGeolocationErrorMessage } from "@/lib/utils";
 
 type Props = {
   initialQuery?: string;
+  initialMenuQuery?: string;
   initialCategory?: string;
   initialArea?: string;
 };
@@ -39,9 +40,15 @@ function areaIsInOceanPark(slug: string | undefined, areas: Area[]) {
   return false;
 }
 
-export function SearchExplorer({ initialQuery = "", initialCategory = "", initialArea = "" }: Props) {
+export function SearchExplorer({
+  initialQuery = "",
+  initialMenuQuery = "",
+  initialCategory = "",
+  initialArea = "",
+}: Props) {
   const [filters, setFilters] = useState<BusinessFilters>({
     q: initialQuery,
+    menu_q: initialMenuQuery,
     category: initialCategory,
     area: initialArea,
     sort: "name",
@@ -246,9 +253,12 @@ export function SearchExplorer({ initialQuery = "", initialCategory = "", initia
             <Input
               aria-label="Tìm theo tên hoặc địa chỉ"
               className="pl-11"
-              onChange={(event) => updateFilter("q", event.target.value || undefined)}
+              onChange={(event) => {
+                const query = event.target.value || undefined;
+                setFilters((current) => ({ ...current, q: query, menu_q: undefined, page: 1 }));
+              }}
               placeholder="Tên quán, món ăn, địa chỉ..."
-              value={filters.q ?? ""}
+              value={filters.q ?? filters.menu_q ?? ""}
             />
           </label>
           <Button
