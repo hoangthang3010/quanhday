@@ -4,8 +4,10 @@ from fastapi.testclient import TestClient
 
 from app.core.security import hash_password, verify_password
 from app.core.security import get_current_user
+from app.db.session import get_session
 from app.main import app
 from app.models import User
+from app.routers import management
 from app.schemas.auth import AdminCredentialsIn
 
 client = TestClient(app)
@@ -55,17 +57,26 @@ def test_openapi_exposes_auth_owner_and_admin_routes():
     assert "/api/v1/admin/businesses/{business_id}/location" in paths
 
 
-def test_owner_and_admin_roles_cannot_cross_management_boundaries():
-    original_overrides = app.dependency_overrides.copy()
-    try:
-        app.dependency_overrides[get_current_user] = lambda: User(
-            id=uuid.uuid4(), email="owner@example.com", password_hash="hash", role="owner"
-        )
-        assert client.get("/api/v1/admin/users").status_code == 403
+def test_admin_can_manage_businesses_but_owner_cannot_access_admin_routes(monkeypatch):
+    async def list_businesses_override(_session, **_filters):
+        return {"items": [], "total": 0, "page": 1, "page_size": 30}
 
-        app.dependency_overrides[get_current_user] = lambda: User(
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user,
+        lambda: User(
+            id=uuid.uuid4(), email="owner@example.com", password_hash="hash", role="owner"
+        ),
+    )
+    assert client.get("/api/v1/admin/users").status_code == 403
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_current_user,
+        lambda: User(
             id=uuid.uuid4(), email="admin@example.com", password_hash="hash", role="admin"
-        )
-        assert client.get("/api/v1/owner/businesses").status_code == 403
-    finally:
-        app.dependency_overrides = original_overrides
+        ),
+    )
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: object())
+    monkeypatch.setattr(management, "list_managed_businesses", list_businesses_override)
+    assert client.get("/api/v1/owner/businesses").status_code == 200
