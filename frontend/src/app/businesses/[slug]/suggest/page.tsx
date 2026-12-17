@@ -5,8 +5,8 @@ import { notFound } from "next/navigation";
 import { BusinessProposalForm } from "@/components/business-proposal-form";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { getBusiness, isNotFound } from "@/lib/api";
-import type { Business } from "@/lib/types";
+import { getBusiness, getBusinessMenu, isNotFound } from "@/lib/api";
+import type { Business, MenuItem } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Góp ý chỉnh sửa thông tin",
@@ -21,8 +21,10 @@ export default async function SuggestBusinessEditPage({
 }) {
   const { slug } = await params;
   let business: Business;
+  let menu: MenuItem[];
   try {
     business = await getBusiness(slug);
+    menu = await getBusinessMenu(business.id);
   } catch (error) {
     if (isNotFound(error)) notFound();
     throw error;
@@ -42,7 +44,7 @@ export default async function SuggestBusinessEditPage({
         <p className="mb-6 mt-2 text-sm text-muted-foreground">
           Đề xuất cập nhật cho {business.name}. Thông tin chỉ thay đổi sau khi admin duyệt.
         </p>
-        <BusinessProposalForm business={business} />
+        <BusinessProposalForm business={business} menu={menu} />
       </main>
       <SiteFooter />
     </>

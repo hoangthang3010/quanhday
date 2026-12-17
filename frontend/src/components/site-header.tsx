@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { MapPin, Utensils } from "lucide-react";
+import { Dices, MapPin, Utensils } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -18,6 +18,9 @@ export function SiteHeader() {
 
         <nav aria-label="Điều hướng chính" className="hidden items-center gap-7 text-sm font-medium text-muted-foreground sm:flex">
           <Link className="transition-colors hover:text-foreground" href="/search">Khám phá</Link>
+          <Link className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground" href="/spin">
+            <Dices className="size-4" /> Vòng quay món
+          </Link>
           <a className="flex items-center gap-1.5 transition-colors hover:text-foreground" href="/search?area=ocean-park">
             <MapPin className="size-4" /> Ocean Park
           </a>

@@ -51,7 +51,7 @@ export function LocationPickerMap({
   return (
     <MapContainer
       center={center}
-      className="h-[420px] min-h-[420px] w-full rounded-2xl border border-border shadow-sm md:h-[560px] md:min-h-[560px]"
+      className="h-full min-h-[420px] w-full rounded-2xl"
       scrollWheelZoom
       zoom={16}
     >

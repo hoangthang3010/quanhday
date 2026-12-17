@@ -90,8 +90,16 @@ function businessMarkerIcon(business: Business, groupSize = 1) {
 }
 
 function BoundsReporter({ onChange }: { onChange?: (bounds: MapBounds) => void }) {
+  const ignoreAutoPanBoundsChange = useRef(false);
   const map = useMapEvents({
+    autopanstart: () => {
+      ignoreAutoPanBoundsChange.current = true;
+    },
     moveend: () => {
+      if (ignoreAutoPanBoundsChange.current) {
+        ignoreAutoPanBoundsChange.current = false;
+        return;
+      }
       const bounds = map.getBounds();
       onChange?.({
         west: bounds.getWest(),

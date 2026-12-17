@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Clock3, MapPin, MapPinned, MoveDown, Search, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Clock3, Dices, MapPin, MapPinned, MoveDown, Search, Sparkles } from "lucide-react";
 
 import { BusinessCard } from "@/components/business-card";
 import { SiteFooter } from "@/components/site-footer";
@@ -94,6 +94,12 @@ export default async function HomePage() {
                   Khám phá ngay <MapPinned aria-hidden="true" className="size-4" />
                 </Button>
               </form>
+              <Button asChild className="mt-3" variant="outline">
+                <Link href="/spin">
+                  <Dices aria-hidden="true" className="size-4" />
+                  Không biết ăn gì? Quay thử
+                </Link>
+              </Button>
 
               <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
                 <span className="inline-flex items-center gap-1.5"><Sparkles className="size-4 text-amber-500" /> Ăn uống địa phương</span>

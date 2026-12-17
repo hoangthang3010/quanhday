@@ -32,6 +32,7 @@ import type {
   BusinessLinkInput,
   BusinessProposalInput,
   Category,
+  MenuItem,
   MenuItemProposalInput,
   ServiceMode,
 } from "@/lib/types";
@@ -231,7 +232,13 @@ function StorefrontImagePreview({
   );
 }
 
-export function BusinessProposalForm({ business }: { business?: Business }) {
+export function BusinessProposalForm({
+  business,
+  menu,
+}: {
+  business?: Business;
+  menu?: MenuItem[];
+}) {
   const router = useRouter();
   const menuImageInputRef = useRef<HTMLInputElement>(null);
   const menuCameraInputRef = useRef<HTMLInputElement>(null);
@@ -257,7 +264,13 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         url,
         sort_order,
       })),
-      menu: [],
+      menu: (menu ?? []).map((item) => ({
+        name: item.name,
+        category_name: item.category_name,
+        description: item.description,
+        price: item.price,
+        clientId: item.id,
+      })),
       priceMin: business.price_min ?? null,
       priceMax: business.price_max ?? null,
       serviceModes: business.service_modes ?? [],
@@ -468,7 +481,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         delivery_available: values.deliveryAvailable,
         delivery_info: values.deliveryAvailable ? values.deliveryInfo.trim() || null : null,
         links: values.links.filter((link) => link.label.trim() && link.url.trim()),
-        ...(!business && values.menu.some((item) => item.name.trim())
+        ...(business || values.menu.some((item) => item.name.trim())
           ? {
               menu: values.menu
                 .filter((item) => item.name.trim())
@@ -748,8 +761,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
         </CardContent>
       </Card>
 
-      {!business && (
-        <Card className={mobileBleedCardClassName}>
+      <Card className={mobileBleedCardClassName}>
           <CardContent className="space-y-4 p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
@@ -894,8 +906,7 @@ export function BusinessProposalForm({ business }: { business?: Business }) {
               </p>
             )}
           </CardContent>
-        </Card>
-      )}
+      </Card>
 
       <Card className={mobileBleedCardClassName}>
         <CardContent className="space-y-4 p-5 sm:p-6">

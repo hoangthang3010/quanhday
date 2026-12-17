@@ -345,12 +345,14 @@ export function LocationEditor({
           {locating ? "Đang xác định..." : "Vị trí hiện tại"}
         </Button>
       </div>
-      <LocationPickerMap
-        focusKey={focusKey}
-        lat={lat}
-        lng={lng}
-        onChange={setPosition}
-      />
+      <div className="relative h-[420px] w-full overflow-hidden rounded-2xl border border-border">
+        <LocationPickerMap
+          focusKey={focusKey}
+          lat={lat}
+          lng={lng}
+          onChange={setPosition}
+        />
+      </div>
       <div className="flex items-center justify-between text-xs text-muted-foreground">
         <span>
           {lat !== null && lng !== null ? `${lat.toFixed(6)}, ${lng.toFixed(6)}` : "Chưa ghim vị trí"}
