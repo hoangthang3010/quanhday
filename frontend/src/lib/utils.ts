@@ -39,10 +39,29 @@ export function formatDistance(meters: number) {
   return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
 }
 
+function getLocationPermissionInstructions() {
+  const userAgent = typeof navigator === "undefined" ? "" : navigator.userAgent;
+  const platform = typeof navigator === "undefined" ? "" : navigator.platform;
+  const isIos =
+    /iPad|iPhone|iPod/.test(userAgent) ||
+    (platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  if (isIos) {
+    return 'Trên iPhone/iPad, trong Safari chạm nút cài đặt trang web cạnh thanh địa chỉ, chọn "Cài đặt trang web" → "Vị trí" → "Cho phép". Nếu dùng trình duyệt khác, vào Cài đặt iOS → Ứng dụng → chọn trình duyệt → Vị trí và cho phép truy cập. Tải lại trang rồi thử lại.';
+  }
+  if (/Android/i.test(userAgent)) {
+    return 'Trên Android, trong Chrome chạm biểu tượng bên trái thanh địa chỉ → "Quyền" → "Vị trí" → "Cho phép". Nếu vẫn bị chặn, vào ⋮ → "Cài đặt" → "Cài đặt trang web" → "Vị trí" để cho phép trang này. Đồng thời kiểm tra Cài đặt Android → Ứng dụng → trình duyệt → Quyền → Vị trí. Tải lại trang rồi thử lại.';
+  }
+  if (/Macintosh/i.test(userAgent) && /Safari/i.test(userAgent) && !/Chrome|Chromium|CriOS|Edg/i.test(userAgent)) {
+    return 'Trong Safari trên Mac, mở Safari → Cài đặt → Trang web → Vị trí, đổi quyền của trang này thành "Cho phép". Tải lại trang rồi thử lại.';
+  }
+  return 'Mở cài đặt trang web từ biểu tượng cạnh thanh địa chỉ, đổi quyền "Vị trí" thành "Cho phép", tải lại trang rồi thử lại.';
+}
+
 export function getGeolocationErrorMessage(error: Pick<GeolocationPositionError, "code">) {
   switch (error.code) {
     case 1:
-      return "Quyền vị trí đã bị chặn nên trình duyệt sẽ không hỏi lại khi bạn bấm nút. Hãy mở cài đặt quyền của trang web (biểu tượng cạnh thanh địa chỉ), đổi Vị trí thành Cho phép, tải lại trang rồi thử lại.";
+      return `Quyền vị trí đã bị chặn nên trình duyệt sẽ không hỏi lại. ${getLocationPermissionInstructions()}`;
     case 2:
       return "Không xác định được vị trí hiện tại. Hãy bật dịch vụ vị trí hoặc GPS rồi thử lại.";
     case 3:

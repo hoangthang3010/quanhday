@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "Quanh Đây",
+  "short_name": "Quanh Đây",
+  "description": "Khám phá quán ăn và dịch vụ quanh bạn.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#f26a21",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

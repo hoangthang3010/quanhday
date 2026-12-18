@@ -18,6 +18,7 @@ export const metadata: Metadata = {
     "Khám phá quán ăn, cà phê, cửa hàng và dịch vụ gần bạn tại Vinhomes Ocean Park, Gia Lâm. Xem menu, giá, giờ mở cửa và chỉ đường.",
   applicationName: SITE_NAME,
   category: "local business discovery",
+  manifest: "/manifest.webmanifest",
   keywords: [
     "quán ăn Ocean Park",
     "quán ngon Gia Lâm",

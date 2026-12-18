@@ -7,8 +7,8 @@ import { toast } from "sonner";
 
 import { searchAddresses, suggestAddresses } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { VoiceInput } from "@/components/ui/voice-input";
 import type { AddressResult } from "@/lib/types";
 import { getGeolocationErrorMessage } from "@/lib/utils";
 
@@ -182,25 +182,25 @@ export function LocationEditor({
         </label>
         <div className="flex gap-2">
           <div className="relative min-w-0 flex-1">
-            <Input
+            <VoiceInput
               aria-autocomplete="list"
               aria-expanded={suggestions.length > 0}
               aria-label="Địa chỉ hoặc tìm địa điểm"
               aria-controls={suggestions.length > 0 ? suggestionsId : undefined}
               autoComplete="street-address"
-              className={suggestionLoading ? "pr-10" : undefined}
+              className={suggestionLoading ? "pr-14" : undefined}
               id={addressInputId}
               maxLength={2000}
-              onChange={(event) => {
+              onValueChange={(value) => {
                 selectedAddressRef.current = null;
                 setIsTypingAddress(true);
-                setQuery(event.target.value);
+                setQuery(value);
                 setResults([]);
                 setSuggestions([]);
                 setSuggestionError(null);
                 setSuggestionLoaded(false);
                 setSuggestionLoading(false);
-                onAddressChange?.(event.target.value);
+                onAddressChange?.(value);
               }}
               onKeyDown={(event) => {
                 if (event.key === "Enter") {
@@ -212,7 +212,7 @@ export function LocationEditor({
               value={query}
             />
             {suggestionLoading && (
-              <LoaderCircle className="absolute right-3 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+              <LoaderCircle className="absolute right-12 top-1/2 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
             )}
             {suggestions.length > 0 && (
               <ul
@@ -311,10 +311,10 @@ export function LocationEditor({
       )}
       <div className="flex flex-col gap-2 sm:flex-row">
         <div className="flex min-w-0 flex-1 gap-2">
-          <Input
+          <VoiceInput
             aria-label="Dán tọa độ lat, lng"
             className="min-w-0 flex-1"
-            onChange={(event) => setPastedCoordinates(event.target.value)}
+            onValueChange={setPastedCoordinates}
             onKeyDown={(event) => {
               if (event.key === "Enter") {
                 event.preventDefault();

@@ -14,7 +14,7 @@ import { CurrencyInput } from "@/components/ui/currency-input";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Textarea } from "@/components/ui/textarea";
+import { VoiceInput, VoiceTextarea } from "@/components/ui/voice-input";
 import { getAreas, getCategories } from "@/lib/api";
 import type {
   Area,
@@ -353,8 +353,8 @@ export function OwnerDashboard() {
                 <div className="grid gap-4 sm:grid-cols-2">
                   <label className="space-y-1.5 text-sm font-medium">
                     Tên cơ sở *
-                    <Input
-                      onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))}
+                    <VoiceInput
+                      onValueChange={(value) => setForm((current) => ({ ...current, name: value }))}
                       required
                       value={form.name}
                     />
@@ -406,23 +406,23 @@ export function OwnerDashboard() {
                   </div>
                   <label className="space-y-1.5 text-sm font-medium">
                     Phân khu / tòa
-                    <Input onChange={(event) => setForm((current) => ({ ...current, sub_area: event.target.value }))} value={form.sub_area ?? ""} />
+                    <VoiceInput onValueChange={(value) => setForm((current) => ({ ...current, sub_area: value }))} value={form.sub_area ?? ""} />
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">
                     Điện thoại
-                    <Input onChange={(event) => setForm((current) => ({ ...current, phone: event.target.value }))} type="tel" value={form.phone ?? ""} />
+                    <VoiceInput onValueChange={(value) => setForm((current) => ({ ...current, phone: value }))} type="tel" value={form.phone ?? ""} />
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">
                     Zalo
-                    <Input onChange={(event) => setForm((current) => ({ ...current, zalo: event.target.value }))} value={form.zalo ?? ""} />
+                    <VoiceInput onValueChange={(value) => setForm((current) => ({ ...current, zalo: value }))} value={form.zalo ?? ""} />
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">
                     Facebook
-                    <Input onChange={(event) => setForm((current) => ({ ...current, facebook: event.target.value }))} value={form.facebook ?? ""} />
+                    <VoiceInput onValueChange={(value) => setForm((current) => ({ ...current, facebook: value }))} value={form.facebook ?? ""} />
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">
                     Website
-                    <Input onChange={(event) => setForm((current) => ({ ...current, website: event.target.value }))} type="url" value={form.website ?? ""} />
+                    <VoiceInput onValueChange={(value) => setForm((current) => ({ ...current, website: value }))} type="url" value={form.website ?? ""} />
                   </label>
                   <fieldset className="space-y-1.5 text-sm font-medium sm:col-span-2">
                     <legend>Mức giá</legend>
@@ -434,6 +434,7 @@ export function OwnerDashboard() {
                         }
                         placeholder="Từ (đ)"
                         value={form.price_min ?? null}
+                        voiceInput
                       />
                       <CurrencyInput
                         label="Mức giá đến"
@@ -442,6 +443,7 @@ export function OwnerDashboard() {
                         }
                         placeholder="Đến (đ)"
                         value={form.price_max ?? null}
+                        voiceInput
                       />
                     </div>
                   </fieldset>
@@ -494,28 +496,28 @@ export function OwnerDashboard() {
                         ]}
                         value={link.kind}
                       />
-                      <Input
+                      <VoiceInput
                         aria-label="Tên liên kết"
                         maxLength={120}
-                        onChange={(event) =>
+                        onValueChange={(value) =>
                           setForm((current) => ({
                             ...current,
                             links: (current.links ?? []).map((item, itemIndex) =>
-                              itemIndex === index ? { ...item, label: event.target.value } : item,
+                              itemIndex === index ? { ...item, label: value } : item,
                             ),
                           }))
                         }
                         placeholder="Tên hiển thị"
                         value={link.label}
                       />
-                      <Input
+                      <VoiceInput
                         aria-label="URL liên kết"
                         maxLength={1000}
-                        onChange={(event) =>
+                        onValueChange={(value) =>
                           setForm((current) => ({
                             ...current,
                             links: (current.links ?? []).map((item, itemIndex) =>
-                              itemIndex === index ? { ...item, url: event.target.value } : item,
+                              itemIndex === index ? { ...item, url: value } : item,
                             ),
                           }))
                         }
@@ -598,10 +600,10 @@ export function OwnerDashboard() {
                   {form.delivery_available === true && (
                     <label className="space-y-1.5 text-sm font-medium">
                       Thông tin giao hàng
-                      <Input
+                      <VoiceInput
                         maxLength={500}
-                        onChange={(event) =>
-                          setForm((current) => ({ ...current, delivery_info: event.target.value }))
+                        onValueChange={(value) =>
+                          setForm((current) => ({ ...current, delivery_info: value }))
                         }
                         placeholder="Ví dụ: Giao trong khu vực Ocean Park"
                         value={form.delivery_info ?? ""}
@@ -611,8 +613,8 @@ export function OwnerDashboard() {
                 </div>
                 <label className="block space-y-1.5 text-sm font-medium">
                   Mô tả
-                  <Textarea
-                    onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
+                  <VoiceTextarea
+                    onValueChange={(value) => setForm((current) => ({ ...current, description: value }))}
                     value={form.description ?? ""}
                   />
                 </label>
@@ -626,7 +628,7 @@ export function OwnerDashboard() {
                 />
                 <label className="block space-y-1.5 text-sm font-medium">
                   Địa chỉ hiển thị
-                  <Input onChange={(event) => setForm((current) => ({ ...current, address: event.target.value }))} value={form.address ?? ""} />
+                  <VoiceInput onValueChange={(value) => setForm((current) => ({ ...current, address: value }))} value={form.address ?? ""} />
                 </label>
 
                 <section>
@@ -648,18 +650,18 @@ export function OwnerDashboard() {
 
                 <label className="block space-y-1.5 text-sm font-medium">
                   Menu (mỗi dòng: Tên món | giá | mô tả | danh mục)
-                  <Textarea
+                  <VoiceTextarea
                     className="min-h-28 font-mono"
-                    onChange={(event) => setMenuText(event.target.value)}
+                    onValueChange={setMenuText}
                     placeholder={"Phở bò | 55000 | Tái nạm | Món chính\nCà phê sữa | 35000 | | Đồ uống"}
                     value={menuText}
                   />
                 </label>
                 <label className="block space-y-1.5 text-sm font-medium">
                   Ảnh (mỗi dòng một URL)
-                  <Textarea
+                  <VoiceTextarea
                     className="min-h-20"
-                    onChange={(event) => setImageText(event.target.value)}
+                    onValueChange={setImageText}
                     placeholder="https://..."
                     value={imageText}
                   />

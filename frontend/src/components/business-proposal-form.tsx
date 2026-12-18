@@ -41,7 +41,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
+import { VoiceInput, VoiceTextarea } from "@/components/ui/voice-input";
 import { LocationEditor } from "@/components/location-editor";
 
 type FormValues = {
@@ -131,15 +131,15 @@ function VocabularyAutocompleteInput({
 
   return (
     <div className="relative min-w-0">
-      <Input
+      <VoiceInput
         {...inputProps}
         aria-activedescendant={focused && suggestions[activeIndex] ? `${listboxId}-option-${activeIndex}` : undefined}
         aria-autocomplete="list"
         aria-controls={listboxId}
         aria-expanded={focused && suggestions.length > 0}
         onBlur={() => setFocused(false)}
-        onChange={(event) => {
-          onValueChange(event.target.value);
+        onValueChange={(nextValue) => {
+          onValueChange(nextValue);
           setActiveIndex(0);
         }}
         onFocus={() => {
@@ -531,9 +531,9 @@ export function BusinessProposalForm({
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
               Tên quán <span className="text-destructive">*</span>
-              <Input
+              <VoiceInput
                 maxLength={200}
-                onChange={(event) => setField("name", event.target.value)}
+                onValueChange={(value) => setField("name", value)}
                 required
                 value={values.name}
               />
@@ -546,12 +546,14 @@ export function BusinessProposalForm({
                   placeholder="Từ (đ)"
                   onChange={(priceMin) => setField("priceMin", priceMin)}
                   value={values.priceMin}
+                  voiceInput
                 />
                 <CurrencyInput
                   label="Mức giá đến"
                   placeholder="Đến (đ)"
                   onChange={(priceMax) => setField("priceMax", priceMax)}
                   value={values.priceMax}
+                  voiceInput
                 />
               </div>
             </fieldset>
@@ -596,26 +598,26 @@ export function BusinessProposalForm({
             </div>
             <label className="space-y-1.5 text-sm font-medium">
               Phân khu / tòa
-              <Input
+              <VoiceInput
                 maxLength={300}
-                onChange={(event) => setField("subArea", event.target.value)}
+                onValueChange={(value) => setField("subArea", value)}
                 value={values.subArea}
               />
             </label>
             <label className="space-y-1.5 text-sm font-medium">
               Số điện thoại
-              <Input
+              <VoiceInput
                 maxLength={40}
-                onChange={(event) => setField("phone", event.target.value)}
+                onValueChange={(value) => setField("phone", value)}
                 type="tel"
                 value={values.phone}
               />
             </label>
             <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
               Mô tả
-              <Textarea
+              <VoiceTextarea
                 maxLength={10000}
-                onChange={(event) => setField("description", event.target.value)}
+                onValueChange={(value) => setField("description", value)}
                 value={values.description}
               />
             </label>
@@ -697,9 +699,9 @@ export function BusinessProposalForm({
             {values.deliveryAvailable === true && (
               <label className="space-y-1.5 text-sm font-medium">
                 Thông tin giao hàng
-                <Input
+                <VoiceInput
                   maxLength={500}
-                  onChange={(event) => setField("deliveryInfo", event.target.value)}
+                  onValueChange={(value) => setField("deliveryInfo", value)}
                   placeholder="Ví dụ: Giao trong khu vực Ocean Park"
                   value={values.deliveryInfo}
                 />
@@ -876,6 +878,7 @@ export function BusinessProposalForm({
                       label={`Giá món ${index + 1}`}
                       onChange={(price) => updateMenuItem(index, { price })}
                       value={item.price ?? null}
+                      voiceInput
                     />
                     <VocabularyAutocompleteInput
                       aria-label={`Danh mục món ${index + 1}`}
@@ -969,17 +972,17 @@ export function BusinessProposalForm({
                 ]}
                 value={link.kind}
               />
-              <Input
+              <VoiceInput
                 aria-label="Tên liên kết"
                 maxLength={120}
-                onChange={(event) => updateLink(index, { label: event.target.value })}
+                onValueChange={(value) => updateLink(index, { label: value })}
                 placeholder="Tên hiển thị"
                 value={link.label}
               />
-              <Input
+              <VoiceInput
                 aria-label="URL liên kết"
                 maxLength={1000}
-                onChange={(event) => updateLink(index, { url: event.target.value })}
+                onValueChange={(value) => updateLink(index, { url: value })}
                 placeholder="https://..."
                 type="url"
                 value={link.url}
@@ -1011,18 +1014,18 @@ export function BusinessProposalForm({
           </div>
           <label className="space-y-1.5 text-sm font-medium">
             Tên của bạn (không bắt buộc)
-            <Input maxLength={160} onChange={(event) => setField("submitterName", event.target.value)} value={values.submitterName} />
+            <VoiceInput maxLength={160} onValueChange={(value) => setField("submitterName", value)} value={values.submitterName} />
           </label>
           <label className="space-y-1.5 text-sm font-medium">
             Email hoặc số liên hệ (không bắt buộc)
-            <Input maxLength={320} onChange={(event) => setField("submitterContact", event.target.value)} value={values.submitterContact} />
+            <VoiceInput maxLength={320} onValueChange={(value) => setField("submitterContact", value)} value={values.submitterContact} />
           </label>
           <label className="space-y-1.5 text-sm font-medium sm:col-span-2">
             Ghi chú cho admin
-            <Textarea
+            <VoiceTextarea
               className="min-h-20"
               maxLength={3000}
-              onChange={(event) => setField("note", event.target.value)}
+              onValueChange={(value) => setField("note", value)}
               value={values.note}
             />
           </label>
