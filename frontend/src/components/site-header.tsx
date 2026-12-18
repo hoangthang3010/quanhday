@@ -4,6 +4,7 @@ import { Dices, MapPin, Utensils } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { AuthNav } from "@/components/auth-nav";
+import { PwaInstallButton } from "@/components/pwa-install-button";
 
 export function SiteHeader() {
   return (
@@ -28,6 +29,7 @@ export function SiteHeader() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <PwaInstallButton />
           <Button asChild size="sm" variant="outline">
             <Link href="/suggestions/new">Thêm quán</Link>
           </Button>

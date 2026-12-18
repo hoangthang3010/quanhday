@@ -39,16 +39,24 @@ type SpeechRecognitionWindow = Window & {
 
 export function HoldToTalkButton({
   onTranscript,
+  onRecordingStart,
   className,
 }: {
-  onTranscript: (transcript: string) => void;
+  onTranscript: (transcript: string, isFinal: boolean) => void;
+  onRecordingStart?: () => void;
   className?: string;
 }) {
   const [isListening, setIsListening] = useState(false);
+  const [showHint, setShowHint] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
   const startListening = () => {
     if (recognitionRef.current) return;
+    if (!showHint) {
+      setShowHint(true);
+      return;
+    }
+    setShowHint(false);
     const SpeechRecognition =
       (window as SpeechRecognitionWindow).SpeechRecognition ??
       (window as SpeechRecognitionWindow).webkitSpeechRecognition;
@@ -61,12 +69,18 @@ export function HoldToTalkButton({
     let transcript = "";
     recognition.lang = "vi-VN";
     recognition.continuous = true;
-    recognition.interimResults = false;
+    recognition.interimResults = true;
     recognition.onresult = (event) => {
-      for (let index = event.resultIndex; index < event.results.length; index += 1) {
+      const finalParts: string[] = [];
+      const interimParts: string[] = [];
+      for (let index = 0; index < event.results.length; index += 1) {
         const result = event.results[index];
-        if (result?.isFinal) transcript += result[0]?.transcript ?? "";
+        const resultText = result?.[0]?.transcript?.trim();
+        if (!resultText) continue;
+        (result.isFinal ? finalParts : interimParts).push(resultText);
       }
+      transcript = [...finalParts, ...interimParts].join(" ");
+      onTranscript(transcript, false);
     };
     recognition.onerror = (event) => {
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
@@ -80,11 +94,12 @@ export function HoldToTalkButton({
     recognition.onend = () => {
       recognitionRef.current = null;
       setIsListening(false);
-      if (transcript.trim()) onTranscript(transcript.trim());
+      onTranscript(transcript, true);
     };
 
     recognitionRef.current = recognition;
     setIsListening(true);
+    onRecordingStart?.();
     try {
       recognition.start();
     } catch (error) {
@@ -101,11 +116,17 @@ export function HoldToTalkButton({
   return (
     <>
       <button
-        aria-label={isListening ? "Đang nghe, thả để chèn giọng nói" : "Giữ để nhập bằng giọng nói"}
+        aria-label={
+          isListening
+            ? "Đang nghe, thả để dừng"
+            : showHint
+              ? "Nhấn giữ và nói"
+              : "Chạm để xem hướng dẫn nhập bằng giọng nói"
+        }
         aria-pressed={isListening}
         className={cn(
           "absolute right-1 top-1/2 z-10 inline-flex size-10 -translate-y-1/2 touch-none items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-          isListening && "animate-pulse bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground",
+          isListening && "bg-destructive text-destructive-foreground hover:bg-destructive hover:text-destructive-foreground",
           className,
         )}
         onClick={(event) => event.preventDefault()}
@@ -129,13 +150,33 @@ export function HoldToTalkButton({
           startListening();
         }}
         onPointerUp={stopListening}
-        title={isListening ? "Đang nghe — thả để chèn nội dung" : "Nhấn giữ để nói"}
+        title={
+          isListening
+            ? "Đang nghe — thả để dừng"
+            : showHint
+              ? "Nhấn giữ mic và nói"
+              : "Chạm để xem hướng dẫn"
+        }
         type="button"
       >
-        <Mic aria-hidden="true" className="size-5" />
+        {isListening && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 animate-ping rounded-lg bg-destructive/30"
+          />
+        )}
+        <Mic aria-hidden="true" className={cn("relative size-5", isListening && "animate-pulse")} />
       </button>
+      {showHint && !isListening && (
+        <span
+          className="absolute right-0 top-[calc(100%+0.35rem)] z-50 whitespace-nowrap rounded-lg bg-foreground px-3 py-2 text-xs font-medium text-background shadow-lg"
+          role="tooltip"
+        >
+          Nhấn giữ mic và nói
+        </span>
+      )}
       <span aria-live="polite" className="sr-only">
-        {isListening ? "Đang nghe. Thả mic để chèn giọng nói." : ""}
+        {isListening ? "Đang nghe. Nội dung được nhận dạng trực tiếp." : ""}
       </span>
     </>
   );
@@ -166,17 +207,36 @@ export function VoiceInput({
   ...props
 }: VoiceInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const recordingBaseRef = useRef({ value, start: value.length, end: value.length });
 
-  const insertVoiceText = (transcript: string) => {
+  const startVoiceInput = () => {
     const input = inputRef.current;
     const start = input?.selectionStart ?? value.length;
     const end = input?.selectionEnd ?? start;
-    const insertion = insertTranscript(value, transcript, start, end);
+    recordingBaseRef.current = { value, start, end };
+  };
+
+  const insertVoiceText = (transcript: string, isFinal: boolean) => {
+    if (!transcript && !isFinal) return;
+    const base = recordingBaseRef.current;
+    if (!transcript) {
+      onValueChange(base.value);
+      return;
+    }
+    const input = inputRef.current;
+    const insertion = insertTranscript(base.value, transcript, base.start, base.end);
     onValueChange(insertion.value);
     requestAnimationFrame(() => {
       input?.focus();
       input?.setSelectionRange(insertion.caret, insertion.caret);
     });
+    if (isFinal) {
+      recordingBaseRef.current = {
+        value: insertion.value,
+        start: insertion.caret,
+        end: insertion.caret,
+      };
+    }
   };
 
   return (
@@ -188,7 +248,7 @@ export function VoiceInput({
         ref={inputRef}
         value={value}
       />
-      <HoldToTalkButton onTranscript={insertVoiceText} />
+      <HoldToTalkButton onRecordingStart={startVoiceInput} onTranscript={insertVoiceText} />
     </div>
   );
 }
@@ -208,17 +268,36 @@ export function VoiceTextarea({
   ...props
 }: VoiceTextareaProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const recordingBaseRef = useRef({ value, start: value.length, end: value.length });
 
-  const insertVoiceText = (transcript: string) => {
+  const startVoiceInput = () => {
     const textarea = textareaRef.current;
     const start = textarea?.selectionStart ?? value.length;
     const end = textarea?.selectionEnd ?? start;
-    const insertion = insertTranscript(value, transcript, start, end);
+    recordingBaseRef.current = { value, start, end };
+  };
+
+  const insertVoiceText = (transcript: string, isFinal: boolean) => {
+    if (!transcript && !isFinal) return;
+    const base = recordingBaseRef.current;
+    if (!transcript) {
+      onValueChange(base.value);
+      return;
+    }
+    const textarea = textareaRef.current;
+    const insertion = insertTranscript(base.value, transcript, base.start, base.end);
     onValueChange(insertion.value);
     requestAnimationFrame(() => {
       textarea?.focus();
       textarea?.setSelectionRange(insertion.caret, insertion.caret);
     });
+    if (isFinal) {
+      recordingBaseRef.current = {
+        value: insertion.value,
+        start: insertion.caret,
+        end: insertion.caret,
+      };
+    }
   };
 
   return (
@@ -230,7 +309,11 @@ export function VoiceTextarea({
         ref={textareaRef}
         value={value}
       />
-      <HoldToTalkButton className="top-2 translate-y-0" onTranscript={insertVoiceText} />
+      <HoldToTalkButton
+        className="top-2 translate-y-0"
+        onRecordingStart={startVoiceInput}
+        onTranscript={insertVoiceText}
+      />
     </div>
   );
 }

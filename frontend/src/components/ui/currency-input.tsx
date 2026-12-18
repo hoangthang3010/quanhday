@@ -50,10 +50,12 @@ export function CurrencyInput({
     <div className="relative w-full">
       {input}
       <HoldToTalkButton
-        onTranscript={(transcript) => {
+        onTranscript={(transcript, isFinal) => {
           const amount = parseSpokenAmount(transcript);
           if (amount === null || !Number.isSafeInteger(amount)) {
-            toast.error("Chưa nhận diện được số tiền. Hãy thử nói rõ, ví dụ: 50 nghìn hoặc 1 triệu 200 nghìn.");
+            if (isFinal) {
+              toast.error("Chưa nhận diện được số tiền. Hãy thử nói rõ, ví dụ: 50 nghìn hoặc 1 triệu 200 nghìn.");
+            }
             return;
           }
           setDraft(String(amount));
