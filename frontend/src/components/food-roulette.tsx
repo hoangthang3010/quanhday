@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowRight, Dices, LoaderCircle, Sparkles, X } from "lucide-react";
+import { ArrowRight, Dices, LoaderCircle, Sparkles, X } from "lucide-react";
+import { toast } from "sonner";
 
 import { getBusinesses } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
@@ -91,7 +92,6 @@ export function FoodRoulette() {
   const [resultBusinesses, setResultBusinesses] = useState<Business[] | null>(null);
   const [businessesLoading, setBusinessesLoading] = useState(false);
   const [businessesError, setBusinessesError] = useState<string | null>(null);
-  const [continuePromptDismissed, setContinuePromptDismissed] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const resultTimerRef = useRef<number | null>(null);
   const businessesControllerRef = useRef<AbortController | null>(null);
@@ -149,7 +149,6 @@ export function FoodRoulette() {
     const nextRotation = rotation + extraRotation + 6 * 360;
 
     setResult(null);
-    setContinuePromptDismissed(false);
     setIsSpinning(true);
     setRotation(nextRotation);
     lookupBusinesses(selectedDish);
@@ -229,24 +228,25 @@ export function FoodRoulette() {
               {!isSpinning && (
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-[calc(50%-6.5rem)] z-20 flex -translate-x-1/2 flex-col items-center"
+                  className="pointer-events-none absolute left-1/2 top-[calc(50%-5rem)] z-20 -translate-x-1/2"
                 >
-                  <span className="relative grid h-20 w-44 place-items-center">
+                  <span
+                    className={`relative grid h-16 w-40 place-items-center ${reducedMotion ? "" : "animate-bounce"}`}
+                  >
                     <svg
-                      className="absolute inset-0 size-full fill-background text-primary drop-shadow-md"
-                      viewBox="0 0 220 100"
+                      className="absolute inset-0 size-full fill-primary text-background drop-shadow-lg"
+                      viewBox="0 0 180 72"
                     >
                       <path
-                        d="M54 82c-20 0-36-15-36-34 0-18 15-33 34-34 7 0 13 2 18 5C77 10 92 3 109 3c24 0 43 16 47 37 4-2 9-3 14-3 19 0 35 14 35 32 0 8-7 14-15 14H54Z"
+                        d="M14 4h152c6 0 10 4 10 10v20c0 6-4 10-10 10h-66l-10 14-10-14H14C8 44 4 40 4 34V14C4 8 8 4 14 4Z"
                         stroke="currentColor"
-                        strokeWidth="4"
+                        strokeWidth="2"
                       />
                     </svg>
-                    <span className="relative z-10 -mt-1 whitespace-nowrap px-4 text-sm font-bold text-primary">
+                    <span className="absolute inset-x-2 top-2.5 z-10 whitespace-nowrap text-center text-sm font-bold text-primary-foreground">
                       Chạm để quay
                     </span>
                   </span>
-                  <ArrowDown className="-mt-1 size-6 animate-bounce text-primary drop-shadow" />
                 </div>
               )}
               <button
@@ -370,29 +370,24 @@ export function FoodRoulette() {
               </div>
             ) : (
               <div className="relative z-10 mt-6 rounded-xl border border-border bg-background p-4 text-center">
-                {continuePromptDismissed ? (
-                  <p className="text-sm text-muted-foreground">
-                    Chưa tìm thấy quán cho món này. Bạn có thể quay lại khi muốn.
-                  </p>
-                ) : (
-                  <>
-                    <p className="text-sm">
-                      Không tìm thấy quán nào có món này. Bạn có muốn quay tiếp không?
-                    </p>
-                    <div className="mt-3 flex flex-wrap justify-center gap-2">
-                      <Button onClick={spinAgainAfterNoResults} type="button">
-                        Quay tiếp
-                      </Button>
-                      <Button
-                        onClick={() => setContinuePromptDismissed(true)}
-                        type="button"
-                        variant="outline"
-                      >
-                        Thôi nhịn
-                      </Button>
-                    </div>
-                  </>
-                )}
+                <p className="text-sm">
+                  Không tìm thấy quán nào có món này. Bạn có muốn quay tiếp không?
+                </p>
+                <div className="mt-3 flex flex-wrap justify-center gap-2">
+                  <Button onClick={spinAgainAfterNoResults} type="button">
+                    Quay tiếp
+                  </Button>
+                  <Button
+                    onClick={() => {
+                      resultDialogRef.current?.close();
+                      toast.info("Đói no tự chịu");
+                    }}
+                    type="button"
+                    variant="outline"
+                  >
+                    Thôi nhịn
+                  </Button>
+                </div>
               </div>
             )}
           </div>
