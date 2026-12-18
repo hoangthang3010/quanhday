@@ -69,7 +69,7 @@ export default async function HomePage() {
               </Badge>
               <h1 className="mt-6 max-w-2xl text-4xl font-black leading-[1.08] tracking-tight sm:text-6xl">
                 Chưa biết ăn gì,
-                <span className="block text-primary">để quanh đây giúp bạn.</span>
+                <span className="block text-primary">&quot;quanh đây&quot; giúp bạn.</span>
               </h1>
 
               <div className="mt-7 flex items-center justify-center gap-2 text-sm font-semibold text-primary sm:justify-end">
@@ -94,7 +94,7 @@ export default async function HomePage() {
               <Button asChild className="mt-3" variant="outline">
                 <Link href="/spin">
                   <Dices aria-hidden="true" className="size-4" />
-                  Không biết ăn gì? Thì quay thử đê
+                  Không biết ăn gì? Quay thử đê
                 </Link>
               </Button>
 
@@ -139,7 +139,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 pb-3 sm:px-6 sm:pb-5">
+        <section className="mx-auto mt-10 max-w-7xl px-4 pb-3 sm:px-6 sm:pb-5">
           <a
             aria-label="Mua sắm hoàn tiền tại hoantiennhanh.vn"
             className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-primary/15 bg-gradient-to-r from-primary/5 via-background to-amber-500/10 p-4 shadow-sm transition-colors hover:border-primary/35 hover:bg-primary/10 sm:gap-4 sm:p-5"

@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Mic } from "lucide-react";
 import { toast } from "sonner";
 
+import { correctRecognizedText } from "@/lib/api";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
@@ -49,14 +50,38 @@ export function HoldToTalkButton({
   const [isListening, setIsListening] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
+  const hintTimerRef = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
+      if (hintTimerRef.current !== null) window.clearTimeout(hintTimerRef.current);
+      recognitionRef.current?.stop();
+    },
+    [],
+  );
+
+  const clearHintTimer = () => {
+    if (hintTimerRef.current !== null) {
+      window.clearTimeout(hintTimerRef.current);
+      hintTimerRef.current = null;
+    }
+  };
+
+  const showTooltip = () => {
+    clearHintTimer();
+    setShowHint(true);
+    hintTimerRef.current = window.setTimeout(() => {
+      setShowHint(false);
+      hintTimerRef.current = null;
+    }, 3000);
+  };
 
   const startListening = () => {
     if (recognitionRef.current) return;
-    if (!showHint) {
-      setShowHint(true);
-      return;
-    }
     setShowHint(false);
+    clearHintTimer();
     const SpeechRecognition =
       (window as SpeechRecognitionWindow).SpeechRecognition ??
       (window as SpeechRecognitionWindow).webkitSpeechRecognition;
@@ -143,14 +168,33 @@ export function HoldToTalkButton({
             stopListening();
           }
         }}
-        onPointerCancel={stopListening}
+        onPointerCancel={() => {
+          if (holdTimerRef.current !== null) {
+            window.clearTimeout(holdTimerRef.current);
+            holdTimerRef.current = null;
+          }
+          stopListening();
+        }}
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           event.preventDefault();
           event.currentTarget.setPointerCapture(event.pointerId);
-          startListening();
+          clearHintTimer();
+          setShowHint(false);
+          holdTimerRef.current = window.setTimeout(() => {
+            holdTimerRef.current = null;
+            startListening();
+          }, 180);
         }}
-        onPointerUp={stopListening}
+        onPointerUp={() => {
+          if (holdTimerRef.current !== null) {
+            window.clearTimeout(holdTimerRef.current);
+            holdTimerRef.current = null;
+            showTooltip();
+            return;
+          }
+          stopListening();
+        }}
         title={
           isListening
             ? "Đang nghe — thả để dừng"
@@ -209,11 +253,14 @@ export function VoiceInput({
 }: VoiceInputProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const recordingBaseRef = useRef({ value, start: value.length, end: value.length });
+  const manualEditVersionRef = useRef(0);
+  const recordingSessionRef = useRef(0);
 
   const startVoiceInput = () => {
     const input = inputRef.current;
     const start = input?.selectionStart ?? value.length;
     const end = input?.selectionEnd ?? start;
+    recordingSessionRef.current += 1;
     recordingBaseRef.current = { value, start, end };
   };
 
@@ -227,6 +274,8 @@ export function VoiceInput({
     const input = inputRef.current;
     const insertion = insertTranscript(base.value, transcript, base.start, base.end);
     onValueChange(insertion.value);
+    const session = recordingSessionRef.current;
+    const editVersion = manualEditVersionRef.current;
     requestAnimationFrame(() => {
       input?.focus();
       input?.setSelectionRange(insertion.caret, insertion.caret);
@@ -237,6 +286,49 @@ export function VoiceInput({
         start: insertion.caret,
         end: insertion.caret,
       };
+      if (transcript.trim()) {
+        void correctRecognizedText(transcript)
+          .then(({ text: correctedTranscript }) => {
+            if (
+              !input ||
+              input.value !== insertion.value ||
+              recordingSessionRef.current !== session ||
+              manualEditVersionRef.current !== editVersion
+            ) {
+              return;
+            }
+            if (correctedTranscript === transcript) return;
+            const correctedInsertion = insertTranscript(
+              base.value,
+              correctedTranscript,
+              base.start,
+              base.end,
+            );
+            onValueChange(correctedInsertion.value);
+            recordingBaseRef.current = {
+              value: correctedInsertion.value,
+              start: correctedInsertion.caret,
+              end: correctedInsertion.caret,
+            };
+            requestAnimationFrame(() => {
+              input.focus();
+              input.setSelectionRange(correctedInsertion.caret, correctedInsertion.caret);
+            });
+          })
+          .catch((error: unknown) => {
+            if (
+              input?.value === insertion.value &&
+              recordingSessionRef.current === session &&
+              manualEditVersionRef.current === editVersion
+            ) {
+              toast.error(
+                error instanceof Error
+                  ? `Không thể kiểm tra chính tả: ${error.message}`
+                  : "Không thể kiểm tra chính tả lúc này. Nội dung nhận dạng vẫn được giữ nguyên.",
+              );
+            }
+          });
+      }
     }
   };
 
@@ -245,7 +337,10 @@ export function VoiceInput({
       <Input
         {...props}
         className={cn(className, "pr-12")}
-        onChange={(event) => onValueChange(event.target.value)}
+        onChange={(event) => {
+          manualEditVersionRef.current += 1;
+          onValueChange(event.target.value);
+        }}
         ref={inputRef}
         value={value}
       />
@@ -270,11 +365,14 @@ export function VoiceTextarea({
 }: VoiceTextareaProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const recordingBaseRef = useRef({ value, start: value.length, end: value.length });
+  const manualEditVersionRef = useRef(0);
+  const recordingSessionRef = useRef(0);
 
   const startVoiceInput = () => {
     const textarea = textareaRef.current;
     const start = textarea?.selectionStart ?? value.length;
     const end = textarea?.selectionEnd ?? start;
+    recordingSessionRef.current += 1;
     recordingBaseRef.current = { value, start, end };
   };
 
@@ -288,6 +386,8 @@ export function VoiceTextarea({
     const textarea = textareaRef.current;
     const insertion = insertTranscript(base.value, transcript, base.start, base.end);
     onValueChange(insertion.value);
+    const session = recordingSessionRef.current;
+    const editVersion = manualEditVersionRef.current;
     requestAnimationFrame(() => {
       textarea?.focus();
       textarea?.setSelectionRange(insertion.caret, insertion.caret);
@@ -298,6 +398,49 @@ export function VoiceTextarea({
         start: insertion.caret,
         end: insertion.caret,
       };
+      if (transcript.trim()) {
+        void correctRecognizedText(transcript)
+          .then(({ text: correctedTranscript }) => {
+            if (
+              !textarea ||
+              textarea.value !== insertion.value ||
+              recordingSessionRef.current !== session ||
+              manualEditVersionRef.current !== editVersion
+            ) {
+              return;
+            }
+            if (correctedTranscript === transcript) return;
+            const correctedInsertion = insertTranscript(
+              base.value,
+              correctedTranscript,
+              base.start,
+              base.end,
+            );
+            onValueChange(correctedInsertion.value);
+            recordingBaseRef.current = {
+              value: correctedInsertion.value,
+              start: correctedInsertion.caret,
+              end: correctedInsertion.caret,
+            };
+            requestAnimationFrame(() => {
+              textarea.focus();
+              textarea.setSelectionRange(correctedInsertion.caret, correctedInsertion.caret);
+            });
+          })
+          .catch((error: unknown) => {
+            if (
+              textarea?.value === insertion.value &&
+              recordingSessionRef.current === session &&
+              manualEditVersionRef.current === editVersion
+            ) {
+              toast.error(
+                error instanceof Error
+                  ? `Không thể kiểm tra chính tả: ${error.message}`
+                  : "Không thể kiểm tra chính tả lúc này. Nội dung nhận dạng vẫn được giữ nguyên.",
+              );
+            }
+          });
+      }
     }
   };
 
@@ -306,7 +449,10 @@ export function VoiceTextarea({
       <Textarea
         {...props}
         className={cn(className, "pr-12")}
-        onChange={(event) => onValueChange(event.target.value)}
+        onChange={(event) => {
+          manualEditVersionRef.current += 1;
+          onValueChange(event.target.value);
+        }}
         ref={textareaRef}
         value={value}
       />

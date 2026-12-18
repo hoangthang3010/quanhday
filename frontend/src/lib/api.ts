@@ -181,6 +181,14 @@ export function getOcrVocabulary() {
   return request<string[]>("/ocr-vocabulary", { cache: "no-store" });
 }
 
+export function correctRecognizedText(text: string) {
+  return callApi<{ text: string }>("/text-correction", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+}
+
 export function getBusiness(slug: string, revalidate = 300) {
   return request<Business>(`/businesses/${encodeURIComponent(slug)}`, { revalidate });
 }

@@ -48,6 +48,7 @@ def test_health_and_openapi_are_available():
     assert "delete" in schema["paths"]["/api/v1/admin/businesses/{business_id}"]
     assert "/api/v1/geocoding/suggest" in schema["paths"]
     assert "/api/v1/menu-ocr" in schema["paths"]
+    assert "/api/v1/text-correction" in schema["paths"]
 
 
 def test_radius_search_requires_latitude_and_longitude_together():
@@ -304,6 +305,19 @@ def test_public_ocr_vocabulary_is_available_for_menu_suggestions(monkeypatch):
 
     assert response.status_code == 200
     assert response.json() == ["Bún cá chấm", "Gỏi cuốn"]
+
+
+def test_text_correction_uses_configured_ocr_vocabulary(monkeypatch):
+    class FakeSession:
+        async def scalars(self, _statement):
+            return ["Phở gà nấm"]
+
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: FakeSession())
+
+    response = client.post("/api/v1/text-correction", json={"text": "Pho ga nam"})
+
+    assert response.status_code == 200
+    assert response.json() == {"text": "Phở gà nấm"}
 
 
 def test_business_schema_keeps_absent_coordinates_null():

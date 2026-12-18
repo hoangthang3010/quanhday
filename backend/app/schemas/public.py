@@ -10,6 +10,14 @@ OpeningStatus = Literal["open", "not_yet_open", "closed", "unknown"]
 BusinessLinkKind = Literal["social", "review"]
 
 
+class TextCorrectionIn(BaseModel):
+    text: str = Field(max_length=10000)
+
+
+class TextCorrectionOut(BaseModel):
+    text: str
+
+
 class BusinessLinkIn(BaseModel):
     kind: BusinessLinkKind
     label: str = Field(min_length=1, max_length=120)

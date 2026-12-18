@@ -26,6 +26,8 @@ from app.schemas.public import (
     BusinessSuggestionCreatedOut,
     CategoryOut,
     MenuItemOut,
+    TextCorrectionIn,
+    TextCorrectionOut,
 )
 from app.services.business_media import (
     MAX_BUSINESS_IMAGE_BYTES,
@@ -37,6 +39,7 @@ from app.services.business_media import (
     store_business_image,
 )
 from app.services.menu_ocr import InvalidMenuImageError, extract_menu_from_image
+from app.services.menu_vocabulary import SERVICE_NAME_BANK, correct_service_name
 from app.services.businesses import get_business, get_menu, list_businesses
 
 router = APIRouter()
@@ -152,6 +155,24 @@ async def menu_ocr(
         raise HTTPException(status_code=503, detail="Dịch vụ OCR chưa được cài đặt.") from error
     except TesseractError as error:
         raise HTTPException(status_code=422, detail="Không thể đọc chữ trong ảnh menu.") from error
+
+
+@router.post("/text-correction", response_model=TextCorrectionOut)
+async def text_correction(
+    payload: TextCorrectionIn,
+    session: AsyncSession = Depends(get_session),
+):
+    vocabulary = tuple(
+        await session.scalars(
+            select(OcrVocabularyTerm.term).order_by(OcrVocabularyTerm.normalized_term)
+        )
+    )
+    corrected = await run_in_threadpool(
+        correct_service_name,
+        payload.text,
+        (*SERVICE_NAME_BANK, *vocabulary),
+    )
+    return TextCorrectionOut(text=corrected)
 
 
 @router.get("/ocr-vocabulary", response_model=list[str])
