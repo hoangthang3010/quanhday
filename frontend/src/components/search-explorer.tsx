@@ -209,7 +209,7 @@ export function SearchExplorer({
         setLocationError(message);
         toast.error(message);
       },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
     );
   };
 

@@ -212,7 +212,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                 {!business.has_location && <Badge className="bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-100">Chưa có tọa độ</Badge>}
               </div>
               {openingStatus !== "unknown" && (
-                <Badge className={`mt-4 ${openingStatusBadgeClasses[openingStatus]}`}>
+                <Badge className={`mt-4 self-start ${openingStatusBadgeClasses[openingStatus]}`}>
                   {openingStatusLabels[openingStatus]}
                 </Badge>
               )}

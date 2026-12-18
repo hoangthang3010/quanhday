@@ -345,7 +345,7 @@ export function LocationEditor({
           {locating ? "Đang xác định..." : "Vị trí hiện tại"}
         </Button>
       </div>
-      <div className="relative h-[420px] w-full overflow-hidden rounded-2xl border border-border">
+      <div className="relative z-0 isolate h-[420px] w-full overflow-hidden rounded-2xl border border-border">
         <LocationPickerMap
           focusKey={focusKey}
           lat={lat}
