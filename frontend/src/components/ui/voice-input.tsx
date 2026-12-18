@@ -125,11 +125,12 @@ export function HoldToTalkButton({
         }
         aria-pressed={isListening}
         className={cn(
-          "absolute right-1 top-1/2 z-10 inline-flex size-10 -translate-y-1/2 touch-none items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+          "absolute right-1 top-1/2 z-10 inline-flex size-10 -translate-y-1/2 touch-none select-none items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [-webkit-touch-callout:none]",
           isListening && "bg-destructive text-destructive-foreground hover:bg-destructive hover:text-destructive-foreground",
           className,
         )}
         onClick={(event) => event.preventDefault()}
+        onContextMenu={(event) => event.preventDefault()}
         onKeyDown={(event) => {
           if ((event.key === " " || event.key === "Enter") && !event.repeat) {
             event.preventDefault();

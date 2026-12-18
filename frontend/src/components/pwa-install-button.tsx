@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { Download } from "lucide-react";
+import { ArrowDownToLine, Smartphone } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 
@@ -44,6 +44,8 @@ export function PwaInstallButton() {
     };
   }, []);
 
+  if (isInstalled) return null;
+
   const installApp = async () => {
     if (!installPrompt) {
       const isIos =
@@ -72,17 +74,19 @@ export function PwaInstallButton() {
 
   return (
     <Button
-      aria-label={isInstalled ? "Ứng dụng đã được cài đặt" : "Cài ứng dụng"}
-      className="gap-1.5 px-2 sm:px-3"
-      disabled={isInstalled}
+      aria-label="Cài ứng dụng"
+      className="h-9 w-9 gap-0 p-0 sm:w-auto sm:gap-1.5 sm:px-3"
       onClick={installApp}
       size="sm"
-      title={isInstalled ? "Ứng dụng đã được cài đặt" : "Cài ứng dụng"}
+      title="Cài ứng dụng"
       type="button"
       variant="outline"
     >
-      <Download aria-hidden="true" className="size-4" />
-      {isInstalled ? "Đã cài" : "Cài app"}
+      <span aria-hidden="true" className="relative inline-flex size-5 shrink-0 items-center justify-center">
+        <Smartphone className="size-5" />
+        <ArrowDownToLine className="absolute -bottom-1 -right-1 size-3 rounded-sm bg-background text-primary" />
+      </span>
+      <span className="hidden sm:inline">Cài app</span>
     </Button>
   );
 }

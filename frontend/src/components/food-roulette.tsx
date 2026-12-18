@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { ArrowRight, Dices, LoaderCircle, RotateCw, Sparkles, X } from "lucide-react";
+import { ArrowRight, Cloud, Dices, LoaderCircle, RotateCw, Sparkles, X } from "lucide-react";
 
 import { getBusinesses } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
@@ -54,7 +54,7 @@ const dishes: Dish[] = [
   { name: "Pizza", wheelLabel: "Pizza", emoji: "🍕" },
   { name: "Sushi", wheelLabel: "Sushi", emoji: "🍣" },
   { name: "Mì Ý", wheelLabel: "Mì Ý", emoji: "🍝" },
-  { name: "Salad", wheelLabel: "Salad", emoji: "🥗" },
+  // { name: "Salad", wheelLabel: "Salad", emoji: "🥗" },
   // { name: "Chè", wheelLabel: "Chè", emoji: "🍧" },
 ];
 
@@ -226,12 +226,32 @@ export function FoodRoulette() {
                 aria-hidden="true"
                 className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 border-x-[14px] border-t-[24px] border-x-transparent border-t-primary drop-shadow"
               />
-              <span
-                aria-hidden="true"
-                className="absolute left-1/2 top-1/2 z-10 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-primary text-primary-foreground shadow-lg"
+              {!isSpinning && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-1/2 top-1/2 z-20 flex -translate-x-1/2 -translate-y-[calc(100%+2.5rem)] flex-col items-center"
+                >
+                  <span className="relative grid h-16 w-40 place-items-center">
+                    <Cloud className="absolute size-full fill-background text-primary/70 drop-shadow-md" />
+                    <span className="relative -mt-1 px-2 text-sm font-bold text-primary">
+                      Chạm để quay
+                    </span>
+                  </span>
+                  <span className="-mt-2 flex flex-col items-center">
+                    <span className="h-6 w-0.5 bg-primary/80" />
+                    <span className="-mt-px size-0 border-x-[7px] border-t-[9px] border-x-transparent border-t-primary" />
+                  </span>
+                </div>
+              )}
+              <button
+                aria-label="Chạm xúc xắc để quay"
+                className="absolute left-1/2 top-1/2 z-10 grid size-14 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-4 border-white bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/40 disabled:cursor-not-allowed disabled:opacity-70"
+                disabled={isSpinning || businessesLoading}
+                onClick={spin}
+                type="button"
               >
-                <Dices className="size-6" />
-              </span>
+                <Dices aria-hidden="true" className="size-6" />
+              </button>
             </div>
 
             {/* <p className="mt-5 text-sm text-muted-foreground">
@@ -249,7 +269,7 @@ export function FoodRoulette() {
               ) : businessesLoading ? (
                 <><LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> Đang tìm quán...</>
               ) : (
-                <><RotateCw aria-hidden="true" className="size-4" /> Quay thôi!</>
+                <><RotateCw aria-hidden="true" className="size-4" /> Quay</>
               )}
             </Button>
 

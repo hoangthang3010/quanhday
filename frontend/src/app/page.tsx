@@ -17,7 +17,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "Quán ăn, cà phê và dịch vụ tại Ocean Park, Gia Lâm",
   description:
-    "Tìm quán ngon, xem menu và giá, khám phá cửa hàng và dịch vụ quanh Vinhomes Ocean Park, Gia Lâm.",
+    "Tìm quán ngon, xem menu và giá, khám phá cửa hàng và dịch vụ quanh đây - Vinhomes Ocean Park, Gia Lâm.",
   alternates: { canonical: "/" },
 };
 
@@ -68,12 +68,9 @@ export default async function HomePage() {
                 <MapPin className="size-3.5" /> OCEAN PARK · GIA LÂM
               </Badge>
               <h1 className="mt-6 max-w-2xl text-4xl font-black leading-[1.08] tracking-tight sm:text-6xl">
-                Tìm đúng chỗ,
-                <span className="block text-primary">ở quanh nhà.</span>
+                Chưa biết ăn gì,
+                <span className="block text-primary">để quanh đây giúp bạn.</span>
               </h1>
-              <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
-                Từ ly cà phê buổi sáng đến bữa cơm gia đình cuối ngày — khám phá những địa điểm đáng thử ngay tại Ocean Park.
-              </p>
 
               <div className="mt-7 flex items-center justify-center gap-2 text-sm font-semibold text-primary sm:justify-end">
                 <MoveDown aria-hidden="true" className="size-4 animate-bounce motion-reduce:animate-none" />
@@ -97,7 +94,7 @@ export default async function HomePage() {
               <Button asChild className="mt-3" variant="outline">
                 <Link href="/spin">
                   <Dices aria-hidden="true" className="size-4" />
-                  Không biết ăn gì? Quay thử đê
+                  Không biết ăn gì? Thì quay thử đê
                 </Link>
               </Button>
 
@@ -140,6 +137,37 @@ export default async function HomePage() {
               <div aria-hidden className="absolute -bottom-4 -left-4 -z-10 size-28 rounded-3xl bg-primary/15 blur-xl" />
             </div>
           </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-4 pb-3 sm:px-6 sm:pb-5">
+          <a
+            aria-label="Mua sắm hoàn tiền tại hoantiennhanh.vn"
+            className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl border border-primary/15 bg-gradient-to-r from-primary/5 via-background to-amber-500/10 p-4 shadow-sm transition-colors hover:border-primary/35 hover:bg-primary/10 sm:gap-4 sm:p-5"
+            href="https://hoantiennhanh.vn/"
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            <span
+              aria-hidden="true"
+              className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary sm:size-12"
+            >
+              <ArrowUpRight className="size-5 sm:size-6" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-primary sm:text-xs">
+                GỢI Ý CHO BẠN
+              </span>
+              <span className="mt-1 block text-sm font-bold leading-snug sm:text-base">
+                Hoàn tiền khi mua hàng trên Shopee, TikTok Shop tại hoantiennhanh.vn
+              </span>
+              <span className="mt-1 block text-xs text-muted-foreground sm:text-sm">
+                Hoàn tiền 90% hoa hồng, mời bạn nhận thêm 5% hoa hồng.
+              </span>
+            </span>
+            <span className="hidden whitespace-nowrap rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-colors group-hover:bg-primary/90 sm:inline-flex">
+              Thử ngay
+            </span>
+          </a>
         </section>
 
         <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">

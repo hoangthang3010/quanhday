@@ -239,15 +239,16 @@ export function SearchExplorer({
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-14 pt-8 sm:px-6 sm:pt-12">
+    <div className="mx-auto max-w-7xl px-4 pb-8 pt-3 sm:px-6 sm:pb-14 sm:pt-12">
       <div className="max-w-3xl">
         <Badge className="bg-primary/10 text-primary">OCEAN PARK · GIA LÂM</Badge>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">Tìm một nơi thật hợp gu</h1>
-        <p className="mt-2 text-muted-foreground">Khám phá quán ăn, cà phê và những địa điểm quanh bạn.</p>
+        <p className="mt-2 text-sm text-muted-foreground sm:text-base">
+          Khám phá quán ăn, cà phê và những địa điểm quanh bạn.
+        </p>
       </div>
 
-      <div className="mt-7 grid min-w-0 gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm md:grid-cols-2 xl:grid-cols-5">
-        <div className="flex min-w-0 items-center gap-2 md:col-span-2 xl:col-span-3">
+      <div className="mt-3 grid min-w-0 grid-cols-2 gap-2 rounded-2xl border border-border bg-card p-3 shadow-sm sm:gap-3 sm:p-4 md:grid-cols-2 xl:grid-cols-5">
+        <div className="col-span-2 flex min-w-0 items-center gap-2 md:col-span-2 xl:col-span-3">
           <label className="relative min-w-0 flex-1">
             <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -271,7 +272,7 @@ export function SearchExplorer({
             {filters.lat !== undefined ? "Đang tìm gần bạn" : "Gần tôi"}
           </Button>
         </div>
-        <div className="flex gap-2 xl:col-span-2">
+        <div className="col-span-2 flex gap-2 xl:col-span-2">
           <label className="min-w-0 flex-1">
             <span className="sr-only">Giá từ</span>
             <Input
@@ -298,7 +299,7 @@ export function SearchExplorer({
         <Button
           aria-controls="additional-search-filters"
           aria-expanded={showAdditionalFilters}
-          className="justify-between md:col-span-2 xl:col-span-2"
+          className="col-span-2 justify-between md:col-span-2 xl:col-span-2"
           onClick={() => setShowAdditionalFilters((current) => !current)}
           type="button"
           variant="outline"
@@ -348,7 +349,7 @@ export function SearchExplorer({
           />
         </div>
         {filters.lat !== undefined && (
-          <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-5">
+          <div className="col-span-2 flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-5">
             <span className="text-sm text-muted-foreground">Bán kính</span>
             <Select
               aria-label="Bán kính tìm kiếm"
@@ -368,7 +369,7 @@ export function SearchExplorer({
             </Button>
           </div>
         )}
-        {locationError && <p className="text-sm text-destructive md:col-span-2 xl:col-span-5">{locationError}</p>}
+        {locationError && <p className="col-span-2 text-sm text-destructive md:col-span-2 xl:col-span-5">{locationError}</p>}
       </div>
 
       {metadataError && (
@@ -397,8 +398,8 @@ export function SearchExplorer({
         </div>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 sm:mt-8 sm:gap-3">
+        <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">
             {loading ? "Đang tìm địa điểm..." : `${results?.total ?? 0} địa điểm phù hợp`}
             {filters.lat !== undefined && results && results.missing_location_count > 0 && filters.has_location !== false
@@ -407,20 +408,6 @@ export function SearchExplorer({
           </p>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2">
-          <label className="sr-only" htmlFor="sort-order">Sắp xếp</label>
-          <Select
-            className="h-10"
-            containerClassName="w-auto"
-            clearable={false}
-            id="sort-order"
-            onValueChange={(value) => updateFilter("sort", value as BusinessFilters["sort"])}
-            options={[
-              { value: "name", label: "Tên quán" },
-              { value: "newest", label: "Mới cập nhật" },
-              ...(filters.lat !== undefined ? [{ value: "distance", label: "Gần nhất" }] : []),
-            ]}
-            value={filters.sort ?? "name"}
-          />
           <div className="flex rounded-xl border border-border p-1" role="group" aria-label="Chế độ xem">
             <Button
               aria-pressed={view === "list"}
@@ -450,7 +437,7 @@ export function SearchExplorer({
         </div>
       )}
 
-      <div className="mt-5">
+      <div className="mt-2 sm:mt-5">
         {view === "map" ? (
           <MapShell
             businesses={mapBusinesses}
