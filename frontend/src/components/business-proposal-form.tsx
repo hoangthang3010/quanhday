@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { useAuth } from "@/components/auth-provider";
 import {
   getAreas,
   getCategories,
@@ -240,6 +241,8 @@ export function BusinessProposalForm({
   menu?: MenuItem[];
 }) {
   const router = useRouter();
+  const { user, isLoading: authLoading, api } = useAuth();
+  const isAdmin = user?.role === "admin";
   const menuImageInputRef = useRef<HTMLInputElement>(null);
   const menuCameraInputRef = useRef<HTMLInputElement>(null);
   const storefrontImageInputRef = useRef<HTMLInputElement>(null);
@@ -463,6 +466,7 @@ export function BusinessProposalForm({
       return;
     }
     setSubmitting(true);
+    let submittedSuggestionId: string | null = null;
     try {
       const payload: BusinessProposalInput = {
         name: values.name.trim(),
@@ -498,16 +502,36 @@ export function BusinessProposalForm({
         note: values.note.trim() || undefined,
       };
       const imageFiles = storefrontImages.map(({ file }) => file);
+      let suggestion: { id: string };
       if (business) {
-        await submitBusinessEditSuggestion(business.slug, payload, imageFiles);
+        suggestion = await submitBusinessEditSuggestion(business.slug, payload, imageFiles);
       } else {
-        await submitBusinessSuggestion(payload, imageFiles);
+        suggestion = await submitBusinessSuggestion(payload, imageFiles);
       }
-      toast.success("Đã gửi đề xuất. Nội dung sẽ hiển thị sau khi admin duyệt.");
+      submittedSuggestionId = suggestion.id;
+      if (isAdmin) {
+        await api(`/admin/suggestions/${suggestion.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: "approved" }),
+        });
+        toast.success(
+          business
+            ? "Đã cập nhật quán trực tiếp, không cần admin duyệt."
+            : "Đã thêm quán trực tiếp, không cần admin duyệt.",
+        );
+      } else {
+        toast.success("Đã gửi đề xuất. Nội dung sẽ hiển thị sau khi admin duyệt.");
+      }
       router.push(business ? `/businesses/${business.slug}` : "/");
       router.refresh();
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không thể gửi đề xuất.");
+      const message = error instanceof Error ? error.message : "Vui lòng thử lại.";
+      toast.error(
+        isAdmin && submittedSuggestionId
+          ? `Đề xuất đã được gửi nhưng chưa thể tự duyệt: ${message}`
+          : `Không thể gửi đề xuất: ${message}`,
+      );
     } finally {
       setSubmitting(false);
     }
@@ -1034,14 +1058,31 @@ export function BusinessProposalForm({
 
       <div className="flex flex-wrap items-center gap-3">
         <Button
-          disabled={loading || submitting || recognizing || !categories.length || !areas.length}
+          disabled={
+            loading ||
+            authLoading ||
+            submitting ||
+            recognizing ||
+            !categories.length ||
+            !areas.length
+          }
           type="submit"
         >
           <Send className="size-4" />
-          {submitting ? "Đang gửi..." : "Gửi admin phê duyệt"}
+          {submitting
+            ? isAdmin
+              ? "Đang lưu..."
+              : "Đang gửi..."
+            : isAdmin
+              ? business
+                ? "Lưu thay đổi trực tiếp"
+                : "Thêm quán trực tiếp"
+              : "Gửi admin phê duyệt"}
         </Button>
         <p className="text-xs text-muted-foreground">
-          Thông tin chỉ được cập nhật công khai sau khi được duyệt.
+          {isAdmin
+            ? "Thay đổi sẽ được cập nhật công khai ngay, không cần duyệt."
+            : "Thông tin chỉ được cập nhật công khai sau khi được duyệt."}
         </p>
       </div>
     </form>

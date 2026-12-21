@@ -227,13 +227,10 @@ export function HoldToTalkButton({
   );
 }
 
-function insertTranscript(value: string, transcript: string, start: number, end: number) {
-  const before = value.slice(0, start);
-  const after = value.slice(end);
-  const separator = before && !/\s$/.test(before) ? " " : "";
+function replaceTranscript(transcript: string) {
   return {
-    value: `${before}${separator}${transcript}${after}`,
-    caret: before.length + separator.length + transcript.length,
+    value: transcript,
+    caret: transcript.length,
   };
 }
 
@@ -257,11 +254,8 @@ export function VoiceInput({
   const recordingSessionRef = useRef(0);
 
   const startVoiceInput = () => {
-    const input = inputRef.current;
-    const start = input?.selectionStart ?? value.length;
-    const end = input?.selectionEnd ?? start;
     recordingSessionRef.current += 1;
-    recordingBaseRef.current = { value, start, end };
+    recordingBaseRef.current = { value, start: 0, end: value.length };
   };
 
   const insertVoiceText = (transcript: string, isFinal: boolean) => {
@@ -272,7 +266,7 @@ export function VoiceInput({
       return;
     }
     const input = inputRef.current;
-    const insertion = insertTranscript(base.value, transcript, base.start, base.end);
+    const insertion = replaceTranscript(transcript);
     onValueChange(insertion.value);
     const session = recordingSessionRef.current;
     const editVersion = manualEditVersionRef.current;
@@ -298,12 +292,7 @@ export function VoiceInput({
               return;
             }
             if (correctedTranscript === transcript) return;
-            const correctedInsertion = insertTranscript(
-              base.value,
-              correctedTranscript,
-              base.start,
-              base.end,
-            );
+            const correctedInsertion = replaceTranscript(correctedTranscript);
             onValueChange(correctedInsertion.value);
             recordingBaseRef.current = {
               value: correctedInsertion.value,
@@ -369,11 +358,8 @@ export function VoiceTextarea({
   const recordingSessionRef = useRef(0);
 
   const startVoiceInput = () => {
-    const textarea = textareaRef.current;
-    const start = textarea?.selectionStart ?? value.length;
-    const end = textarea?.selectionEnd ?? start;
     recordingSessionRef.current += 1;
-    recordingBaseRef.current = { value, start, end };
+    recordingBaseRef.current = { value, start: 0, end: value.length };
   };
 
   const insertVoiceText = (transcript: string, isFinal: boolean) => {
@@ -384,7 +370,7 @@ export function VoiceTextarea({
       return;
     }
     const textarea = textareaRef.current;
-    const insertion = insertTranscript(base.value, transcript, base.start, base.end);
+    const insertion = replaceTranscript(transcript);
     onValueChange(insertion.value);
     const session = recordingSessionRef.current;
     const editVersion = manualEditVersionRef.current;
@@ -410,12 +396,7 @@ export function VoiceTextarea({
               return;
             }
             if (correctedTranscript === transcript) return;
-            const correctedInsertion = insertTranscript(
-              base.value,
-              correctedTranscript,
-              base.start,
-              base.end,
-            );
+            const correctedInsertion = replaceTranscript(correctedTranscript);
             onValueChange(correctedInsertion.value);
             recordingBaseRef.current = {
               value: correctedInsertion.value,
