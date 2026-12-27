@@ -23,7 +23,6 @@ import {
   CircleMarker,
   MapContainer,
   Marker,
-  Popup,
   TileLayer,
   useMap,
   useMapEvents,
@@ -299,12 +298,9 @@ export function LeafletMap({
   const mapCenter: [number, number] = center ?? [20.9955, 105.9455];
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [zoom, setZoom] = useState(16);
-  const [isMobile, setIsMobile] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
-  );
   const [selectedBusiness, setSelectedBusiness] = useState<LocatedBusiness | null>(null);
   const [selectedBusinessGroup, setSelectedBusinessGroup] = useState<LocatedBusiness[] | null>(null);
-  const mobileDialogRef = useRef<HTMLDialogElement>(null);
+  const businessDialogRef = useRef<HTMLDialogElement>(null);
   const distanceOrigin = distanceFrom ?? userLocation;
   const reportBounds = useCallback((bounds: MapBounds) => onBoundsChange?.(bounds), [onBoundsChange]);
   const reportZoom = useCallback((nextZoom: number) => setZoom(nextZoom), []);
@@ -314,106 +310,85 @@ export function LeafletMap({
   );
 
   useEffect(() => {
-    const mobileQuery = window.matchMedia("(max-width: 767px)");
-    const updateViewport = () => {
-      setIsMobile(mobileQuery.matches);
-      if (!mobileQuery.matches) {
-        setSelectedBusiness(null);
-        setSelectedBusinessGroup(null);
-      }
-    };
-    mobileQuery.addEventListener("change", updateViewport);
-    return () => mobileQuery.removeEventListener("change", updateViewport);
-  }, []);
-
-  useEffect(() => {
-    const dialog = mobileDialogRef.current;
+    const dialog = businessDialogRef.current;
     if (!dialog) return;
-    if (isMobile && selectedBusinessGroup && !dialog.open) {
+    if (selectedBusinessGroup && !dialog.open) {
       dialog.showModal();
-    } else if ((!isMobile || !selectedBusinessGroup) && dialog.open) {
+    } else if (!selectedBusinessGroup && dialog.open) {
       dialog.close();
     }
-  }, [isMobile, selectedBusinessGroup]);
+  }, [selectedBusinessGroup]);
 
   return (
-    <MapContainer
-      center={mapCenter}
-      className={`h-full min-h-[420px] w-full ${className ?? "rounded-2xl"}`}
-      maxZoom={22}
-      scrollWheelZoom
-      attributionControl={false}
-      zoomControl={false}
-      zoom={16}
-    >
-      <MapRecenter center={mapCenter} />
-      {radiusM !== undefined && radiusM > 0 && (
-        <Circle
-          center={mapCenter}
-          interactive={false}
-          pathOptions={{ color: "#2563eb", fillColor: "#3b82f6", fillOpacity: 0.08, weight: 2 }}
-          radius={radiusM}
-        />
-      )}
-      <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright" title="OpenStreetMap contributors">OpenStreetMap</a>'
-        maxNativeZoom={19}
+    <>
+      <MapContainer
+        center={mapCenter}
+        className={`h-full min-h-[420px] w-full ${className ?? "rounded-2xl"}`}
         maxZoom={22}
-        url="https://tile.openstreetmap.de/{z}/{x}/{y}.png"
-      />
-      <BoundsReporter initialBounds={initialBounds} onChange={reportBounds} />
-      <ZoomReporter onChange={reportZoom} />
-      <MapActions
-        onLocationChange={setUserLocation}
-        radiusM={radiusM}
-        showOceanParkFocus={showOceanParkFocus}
-      />
-      {userLocation && (
-        <CircleMarker
-          center={userLocation}
-          radius={8}
-          pathOptions={{
-            color: "#ffffff",
-            fillColor: "#2563eb",
-            fillOpacity: 1,
-            weight: 3,
-          }}
+        scrollWheelZoom
+        attributionControl={false}
+        zoomControl={false}
+        zoom={16}
+      >
+        <MapRecenter center={mapCenter} />
+        {radiusM !== undefined && radiusM > 0 && (
+          <Circle
+            center={mapCenter}
+            interactive={false}
+            pathOptions={{ color: "#2563eb", fillColor: "#3b82f6", fillOpacity: 0.08, weight: 2 }}
+            radius={radiusM}
+          />
+        )}
+        <TileLayer
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright" title="OpenStreetMap contributors">OpenStreetMap</a>'
+          maxNativeZoom={19}
+          maxZoom={22}
+          url="https://tile.openstreetmap.de/{z}/{x}/{y}.png"
         />
-      )}
-      {businessGroups.map((group) => {
-        const business = group[0];
-        const groupTitle = group.length > 1
-          ? `${group.length} địa điểm gần nhau`
-          : `${getCategoryLabel(business)} · ${business.name}`;
-        return (
-          <Marker
-            alt={groupTitle}
-            eventHandlers={isMobile ? {
-              click: () => {
-                setSelectedBusinessGroup(group);
-                setSelectedBusiness(group.length === 1 ? business : null);
-              },
-            } : undefined}
-            icon={businessMarkerIcon(business, group.length)}
-            key={`${business.lat},${business.lng}`}
-            position={[business.lat, business.lng]}
-            title={groupTitle}
-          >
-            {!isMobile && (
-              <Popup autoPanPaddingTopLeft={[8, 64]}>
-                <BusinessGroupPopup
-                  businesses={group}
-                  distanceOrigin={distanceOrigin}
-                  showActions={showPopupActions}
-                />
-              </Popup>
-            )}
-          </Marker>
-        );
-      })}
+        <BoundsReporter initialBounds={initialBounds} onChange={reportBounds} />
+        <ZoomReporter onChange={reportZoom} />
+        <MapActions
+          onLocationChange={setUserLocation}
+          radiusM={radiusM}
+          showOceanParkFocus={showOceanParkFocus}
+        />
+        {userLocation && (
+          <CircleMarker
+            center={userLocation}
+            radius={8}
+            pathOptions={{
+              color: "#ffffff",
+              fillColor: "#2563eb",
+              fillOpacity: 1,
+              weight: 3,
+            }}
+          />
+        )}
+        {businessGroups.map((group) => {
+          const business = group[0];
+          const groupTitle = group.length > 1
+            ? `${group.length} địa điểm gần nhau`
+            : `${getCategoryLabel(business)} · ${business.name}`;
+          return (
+            <Marker
+              alt={groupTitle}
+              eventHandlers={{
+                click: () => {
+                  setSelectedBusinessGroup(group);
+                  setSelectedBusiness(group.length === 1 ? business : null);
+                },
+              }}
+              icon={businessMarkerIcon(business, group.length)}
+              key={`${business.lat},${business.lng}`}
+              position={[business.lat, business.lng]}
+              title={groupTitle}
+            />
+          );
+        })}
+      </MapContainer>
       <dialog
-        aria-labelledby="mobile-marker-title"
-        className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-border bg-background p-4 text-foreground shadow-2xl backdrop:bg-black/60 md:hidden"
+        aria-labelledby="business-dialog-title"
+        className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-border bg-background p-4 text-foreground shadow-2xl backdrop:bg-black/60"
         onCancel={(event) => {
           event.preventDefault();
           setSelectedBusiness(null);
@@ -425,7 +400,7 @@ export function LeafletMap({
             setSelectedBusinessGroup(null);
           }
         }}
-        ref={mobileDialogRef}
+        ref={businessDialogRef}
       >
         {selectedBusiness ? (
           <>
@@ -460,7 +435,7 @@ export function LeafletMap({
               className="w-full"
               distanceOrigin={distanceOrigin}
               showActions={showPopupActions}
-              titleId="mobile-marker-title"
+              titleId="business-dialog-title"
             />
           </>
         ) : selectedBusinessGroup ? (
@@ -471,49 +446,11 @@ export function LeafletMap({
               setSelectedBusiness(null);
               setSelectedBusinessGroup(null);
             }}
-            titleId="mobile-marker-title"
+            titleId="business-dialog-title"
           />
         ) : null}
       </dialog>
-    </MapContainer>
-  );
-}
-
-function BusinessGroupPopup({
-  businesses,
-  distanceOrigin,
-  showActions,
-}: {
-  businesses: LocatedBusiness[];
-  distanceOrigin: [number, number] | null;
-  showActions: boolean;
-}) {
-  const [selectedBusiness, setSelectedBusiness] = useState<LocatedBusiness | null>(null);
-
-  if (businesses.length > 1 && !selectedBusiness) {
-    return <BusinessGroupSelector businesses={businesses} onSelect={setSelectedBusiness} />;
-  }
-
-  const business = selectedBusiness ?? businesses[0];
-  return (
-    <div className="space-y-2">
-      {businesses.length > 1 && (
-        <Button
-          className="h-8 gap-1 px-2 text-xs"
-          onClick={() => setSelectedBusiness(null)}
-          type="button"
-          variant="ghost"
-        >
-          <ArrowLeft aria-hidden="true" className="size-3.5" />
-          Chọn địa điểm khác
-        </Button>
-      )}
-      <BusinessPopupContent
-        business={business}
-        distanceOrigin={distanceOrigin}
-        showActions={showActions}
-      />
-    </div>
+    </>
   );
 }
 
