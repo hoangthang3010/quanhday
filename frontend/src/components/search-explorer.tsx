@@ -243,7 +243,7 @@ export function SearchExplorer({
       <div className="max-w-3xl">
         <Badge className="bg-primary/10 text-primary">OCEAN PARK · GIA LÂM</Badge>
         <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-          Khám phá quán ăn, cà phê và những địa điểm quanh bạn.
+          Khám phá quán ăn, cà phê và những địa điểm quanh đây.
         </p>
       </div>
 

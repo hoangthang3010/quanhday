@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Quanh Đây — Khám phá quán ngon và dịch vụ quanh bạn";
+export const alt = "Quanh Đây — Khám phá quán ngon và dịch vụ quanh đây";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -37,7 +37,7 @@ export default function OpenGraphImage() {
             Quanh Đây
           </div>
           <div style={{ color: "#6b5140", fontSize: 38, marginTop: 20 }}>
-            Quán ngon và dịch vụ quanh bạn
+            Quán ngon và dịch vụ quanh đây
           </div>
           <div style={{ color: "#8a6b55", fontSize: 26, marginTop: 28 }}>
             Xem menu · Giá cả · Chỉ đường

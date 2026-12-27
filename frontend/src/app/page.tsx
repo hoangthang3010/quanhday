@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ArrowUpRight, Dices, MapPin, Search } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Dices, MapPin, Search, Sparkles } from "lucide-react";
 
 import { BusinessCard } from "@/components/business-card";
 import { SiteFooter } from "@/components/site-footer";
@@ -57,7 +57,7 @@ export default async function HomePage() {
     <>
       <SiteHeader />
       <main className="pb-6">
-        <section className="border-b border-border/70 bg-secondary/30">
+        <section className="border-b border-amber-300/70 bg-amber-100/70 dark:border-amber-900/70 dark:bg-amber-950/25">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:px-6 sm:py-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
               <p className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
@@ -90,57 +90,61 @@ export default async function HomePage() {
 
               <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
                 {businesses && (
-                  <span className="text-muted-foreground">{businesses.total} địa điểm ăn uống</span>
+                  <span className="text-muted-foreground">{businesses.total} địa điểm</span>
                 )}
                 <Link
                   className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
                   href="/spin"
                 >
                   <Dices aria-hidden="true" className="size-3.5" />
-                  Đang không biết ăn gì. Quay thử xem sao...
+                  Không biết ăn gì? Quay thử xem sao...
                 </Link>
               </div>
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 py-2 sm:px-6 sm:py-3">
+        <section aria-labelledby="suggestions-title" className="mx-auto max-w-7xl px-4 py-4 sm:px-6 sm:py-5">
+          <div className="mb-3 flex items-center gap-2">
+            <Sparkles aria-hidden="true" className="size-5 text-primary" />
+            <h2 className="text-lg font-extrabold sm:text-xl" id="suggestions-title">Gợi ý cho bạn</h2>
+          </div>
           <a
             aria-label="Mua sắm hoàn tiền tại hoantiennhanh.vn"
-            className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-secondary/40 px-3 py-2 transition-colors hover:bg-secondary/70 sm:gap-4"
+            className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl bg-orange-100 px-4 py-3 text-orange-950 transition-colors hover:bg-orange-200 sm:gap-4 sm:px-5 sm:py-4 dark:bg-orange-950/50 dark:text-orange-50 dark:hover:bg-orange-950/70"
             href="https://hoantiennhanh.vn/"
             rel="noopener noreferrer"
             target="_blank"
           >
             <span
               aria-hidden="true"
-              className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary"
+              className="grid size-10 shrink-0 place-items-center rounded-xl bg-orange-700 text-white dark:bg-orange-400 dark:text-orange-950"
             >
               <ArrowUpRight className="size-5" />
             </span>
             <span className="min-w-0">
-              <span className="block text-[10px] font-bold uppercase tracking-[0.16em] text-primary">
-                GỢI Ý CHO BẠN
-              </span>
-              <span className="mt-0.5 block text-xs font-semibold leading-snug sm:text-sm">
+              <span className="block text-sm font-bold leading-snug sm:text-base">
                 Hoàn tiền khi mua hàng trên Shopee, TikTok Shop tại hoantiennhanh.vn
               </span>
             </span>
-            <span className="hidden whitespace-nowrap rounded-xl bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground transition-colors group-hover:bg-primary/90 sm:inline-flex">
+            <span className="hidden whitespace-nowrap rounded-xl bg-orange-700 px-3 py-2 text-xs font-bold text-white transition-colors group-hover:bg-orange-800 sm:inline-flex dark:bg-orange-400 dark:text-orange-950 dark:group-hover:bg-orange-300">
               Thử ngay
             </span>
           </a>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 py-2 sm:px-6 sm:py-3">
-          <nav aria-label="Khám phá quán theo loại" className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap">
+        <section
+          aria-label="Danh mục ăn uống"
+          className="mx-auto mt-4 max-w-7xl px-4 py-3 sm:mt-5 sm:px-6 sm:py-4"
+        >
+          <nav aria-label="Khám phá quán theo loại" className="flex gap-2.5 overflow-x-auto pb-1 sm:flex-wrap sm:gap-x-3 sm:gap-y-3">
             {foodCategories.map((category) => (
               <Link
-                className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full px-3 text-sm font-semibold transition-colors hover:bg-secondary/70"
+                className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-amber-300/80 px-3 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-orange-50 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:border-orange-900/80 dark:hover:bg-orange-950/30"
                 href={`/search?category=${category.slug}&area=ocean-park`}
                 key={category.id}
               >
-                <span aria-hidden="true" className="grid size-7 place-items-center rounded-xl bg-secondary text-base">
+                <span aria-hidden="true" className="text-xl leading-none">
                   {categoryEmojis[category.slug] ?? "🍴"}
                 </span>
                 {category.name}
@@ -152,7 +156,7 @@ export default async function HomePage() {
           )}
         </section>
 
-        <section className="border-y border-border/70 bg-muted/30">
+        <section className="border-y border-amber-200/80 bg-amber-50/70 dark:border-amber-950 dark:bg-amber-950/20">
           <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <h2 className="text-lg font-extrabold sm:text-xl">Quán mới thêm</h2>
@@ -178,14 +182,31 @@ export default async function HomePage() {
         </section>
 
         {upcomingCategories.length > 0 && (
-          <section className="mx-auto max-w-7xl px-4 py-3 text-sm text-muted-foreground sm:px-6">
-            <span className="font-semibold text-foreground">Sắp có thêm: </span>
-            {upcomingCategories.map((category, index) => (
-              <span key={category.id}>
-                {index > 0 ? ", " : ""}
-                {category.name}
-              </span>
-            ))}
+          <section
+            aria-labelledby="upcoming-categories-title"
+            className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7"
+          >
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Đang mở rộng</p>
+                <h2 className="mt-1 text-lg font-extrabold sm:text-xl" id="upcoming-categories-title">
+                  Sắp có thêm
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Nhiều lựa chọn mới đang được chuẩn bị quanh bạn.
+                </p>
+              </div>
+              <ul className="flex flex-wrap gap-x-6 gap-y-3 sm:justify-end">
+                {upcomingCategories.map((category) => (
+                  <li className="inline-flex items-center gap-2 text-sm font-semibold" key={category.id}>
+                    <span aria-hidden="true" className="text-xl leading-none">
+                      {categoryEmojis[category.slug] ?? "✨"}
+                    </span>
+                    {category.name}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </section>
         )}
 
