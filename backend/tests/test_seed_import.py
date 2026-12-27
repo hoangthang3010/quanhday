@@ -1,5 +1,7 @@
 import asyncio
+import json
 import uuid
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -59,6 +61,35 @@ def test_record_normalizes_missing_coordinates_and_hour_intervals():
     assert row["lat"] is None
     assert row["lng"] is None
     assert row["hours"][0][0] == 0
+
+
+def test_grouped_opening_hours_expand_and_explicit_days_override():
+    row = validate_record(
+        {
+            "slug": "daily-service",
+            "name": "Daily Service",
+            "category": "hieu-thuoc",
+            "area": "ocean-park",
+            "hours": {
+                "daily": ["08:00", "20:00"],
+                "mon": ["09:00", "21:00"],
+                "sun": None,
+            },
+        },
+        1,
+    )
+
+    hours_by_day = {
+        weekday: (opens_at.isoformat(), closes_at.isoformat())
+        for weekday, opens_at, closes_at in row["hours"]
+    }
+    assert len(hours_by_day) == 6
+    assert hours_by_day[0] == ("09:00:00", "21:00:00")
+    assert all(
+        hours_by_day[weekday] == ("08:00:00", "20:00:00")
+        for weekday in range(1, 6)
+    )
+    assert 6 not in hours_by_day
 
 
 def test_service_modes_validate_exclusive_online_only_mode():
@@ -225,6 +256,26 @@ def test_category_catalog_creates_services_and_preserves_food_parents():
     asyncio.run(seed._ensure_category_catalog(session))
     assert len(session.categories) == len(first_pass_ids)
     assert {slug: category.id for slug, category in session.categories.items()} == first_pass_ids
+
+
+def test_service_category_definitions_match_canonical_file():
+    category_file = Path(__file__).resolve().parents[2] / "quanhday-dich-vu-categories-de-xuat.json"
+    canonical_rows = json.loads(category_file.read_text(encoding="utf-8"))
+    canonical = {
+        row["slug"]: (row["name"], row["parent"])
+        for row in canonical_rows
+    }
+    implemented = {}
+    for parent_slug, parent_name, children in SERVICE_CATEGORY_GROUPS:
+        implemented[parent_slug] = (parent_name, None)
+        implemented.update(
+            {
+                child_slug: (child_name, parent_slug)
+                for child_slug, child_name in children
+            }
+        )
+
+    assert implemented == canonical
 
 
 def test_unknown_seed_category_is_not_silently_attached_to_food():

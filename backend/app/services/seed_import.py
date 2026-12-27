@@ -7,6 +7,14 @@ from typing import Any, Optional
 MISSING_COORDINATES = {"", "n/a", "na", "-", "0,0", "0.0,0.0"}
 SLUG_PATTERN = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 WEEKDAYS = ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+HOUR_GROUP_DAYS = {
+    "daily": WEEKDAYS,
+    "mon-fri": WEEKDAYS[:5],
+    "sat-sun": WEEKDAYS[5:],
+    "mon-sat": WEEKDAYS[:6],
+    "mon-thu": WEEKDAYS[:4],
+    "fri-sun": WEEKDAYS[4:],
+}
 OCEAN_PARK_BOUNDS = (20.9840728, 21.0047847, 105.9334479, 105.9628773)
 CATEGORY_NAMES = {
     "quan-an": "Quán ăn",
@@ -22,14 +30,14 @@ SERVICE_CATEGORY_GROUPS = (
         "Mua sắm",
         (
             ("sieu-thi", "Siêu thị"),
-            ("tap-hoa", "Tạp hóa"),
-            ("thuc-pham-sach", "Thực phẩm sạch"),
+            ("tap-hoa", "Tạp hóa / Mini mart"),
+            ("thuc-pham-sach", "Thực phẩm sạch / Chợ"),
             ("me-va-be", "Mẹ và bé"),
             ("thoi-trang", "Thời trang"),
-            ("dien-may-dien-thoai", "Điện máy & điện thoại"),
-            ("nha-sach", "Nhà sách"),
-            ("hoa-qua-tang", "Hoa & quà tặng"),
-            ("noi-that-gia-dung", "Nội thất & gia dụng"),
+            ("dien-may-dien-thoai", "Điện máy / Điện thoại"),
+            ("nha-sach", "Nhà sách / Văn phòng phẩm"),
+            ("hoa-qua-tang", "Hoa / Quà tặng"),
+            ("noi-that-gia-dung", "Nội thất / Đồ gia dụng"),
         ),
     ),
     (
@@ -41,17 +49,17 @@ SERVICE_CATEGORY_GROUPS = (
             ("nha-khoa", "Nha khoa"),
             ("mat-kinh", "Mắt kính"),
             ("vat-ly-tri-lieu", "Vật lý trị liệu"),
-            ("xet-nghiem-tiem-chung", "Xét nghiệm & tiêm chủng"),
+            ("xet-nghiem-tiem-chung", "Xét nghiệm / Tiêm chủng"),
         ),
     ),
     (
         "lam-dep",
         "Làm đẹp",
         (
-            ("toc", "Tóc"),
-            ("nail-mi", "Nail & mi"),
-            ("spa-massage", "Spa & massage"),
-            ("tham-my", "Thẩm mỹ"),
+            ("toc", "Tóc / Barber"),
+            ("nail-mi", "Nail / Mi"),
+            ("spa-massage", "Spa / Massage"),
+            ("tham-my", "Thẩm mỹ / Skincare"),
             ("phun-xam", "Phun xăm"),
         ),
     ),
@@ -59,9 +67,9 @@ SERVICE_CATEGORY_GROUPS = (
         "thu-cung",
         "Thú cưng",
         (
-            ("spa-pet", "Spa thú cưng"),
+            ("spa-pet", "Spa pet / Grooming"),
             ("thu-y", "Thú y"),
-            ("pet-shop", "Cửa hàng thú cưng"),
+            ("pet-shop", "Pet shop"),
         ),
     ),
     (
@@ -72,8 +80,8 @@ SERVICE_CATEGORY_GROUPS = (
             ("sua-dieu-hoa", "Sửa điều hòa"),
             ("sua-khoa", "Sửa khóa"),
             ("sua-do-gia-dung", "Sửa đồ gia dụng"),
-            ("tho-moc-noi-that", "Thợ mộc & nội thất"),
-            ("ve-sinh-nha", "Vệ sinh nhà"),
+            ("tho-moc-noi-that", "Thợ mộc / Nội thất"),
+            ("ve-sinh-nha", "Vệ sinh nhà / Sofa / Nệm"),
             ("diet-con-trung", "Diệt côn trùng"),
             ("chuyen-nha", "Chuyển nhà"),
         ),
@@ -82,9 +90,9 @@ SERVICE_CATEGORY_GROUPS = (
         "giat-la-may-mac",
         "Giặt là & may mặc",
         (
-            ("giat-la", "Giặt là"),
-            ("may-do-sua-quan-ao", "May đo & sửa quần áo"),
-            ("sua-giay-tui", "Sửa giày & túi"),
+            ("giat-la", "Giặt là / Giặt khô"),
+            ("may-do-sua-quan-ao", "May đo / Sửa quần áo"),
+            ("sua-giay-tui", "Sửa giày / Túi"),
         ),
     ),
     (
@@ -102,8 +110,8 @@ SERVICE_CATEGORY_GROUPS = (
         "Giáo dục",
         (
             ("mam-non", "Mầm non"),
-            ("tieng-anh", "Tiếng Anh"),
-            ("hoc-them", "Học thêm"),
+            ("tieng-anh", "Trung tâm tiếng Anh"),
+            ("hoc-them", "Học thêm / Luyện thi"),
             ("nang-khieu", "Năng khiếu"),
             ("gia-su", "Gia sư"),
         ),
@@ -113,7 +121,7 @@ SERVICE_CATEGORY_GROUPS = (
         "Thể thao & giải trí",
         (
             ("gym", "Gym"),
-            ("yoga-pilates", "Yoga & Pilates"),
+            ("yoga-pilates", "Yoga / Pilates"),
             ("be-boi", "Bể bơi"),
             ("san-the-thao", "Sân thể thao"),
             ("karaoke", "Karaoke"),
@@ -125,12 +133,12 @@ SERVICE_CATEGORY_GROUPS = (
         "dich-vu-khac",
         "Dịch vụ khác",
         (
-            ("ngan-hang-atm", "Ngân hàng & ATM"),
-            ("buu-dien-chuyen-phat", "Bưu điện & chuyển phát"),
-            ("in-an-photo", "In ấn & photocopy"),
+            ("ngan-hang-atm", "Ngân hàng / ATM"),
+            ("buu-dien-chuyen-phat", "Bưu điện / Chuyển phát"),
+            ("in-an-photo", "In ấn / Photo"),
             ("chup-anh", "Chụp ảnh"),
             ("bat-dong-san", "Bất động sản"),
-            ("du-lich-ve", "Du lịch & vé"),
+            ("du-lich-ve", "Du lịch / Vé"),
         ),
     ),
 )
@@ -254,9 +262,25 @@ def validate_record(raw: Any, index: int) -> dict[str, Any]:
         hours = {}
     if not isinstance(hours, dict):
         raise _record_error(index, slug, "hours phải là object theo thứ/ngày.")
+    grouped_hours = {}
+    for group, days in HOUR_GROUP_DAYS.items():
+        interval = hours.get(group)
+        if interval is None:
+            continue
+        if not isinstance(interval, list) or len(interval) != 2:
+            raise _record_error(index, slug, f"hours.{group} phải là null hoặc [giờ_mở, giờ_đóng].")
+        for day in days:
+            if (
+                day not in hours
+                and day in grouped_hours
+                and grouped_hours[day] != interval
+            ):
+                raise _record_error(index, slug, f"giờ {day} có nhiều khung giờ nhóm bị xung đột.")
+            grouped_hours[day] = interval
+
     normalized_hours = []
     for weekday, day in enumerate(WEEKDAYS):
-        interval = hours.get(day)
+        interval = hours[day] if day in hours else grouped_hours.get(day)
         if interval is None:
             continue
         if not isinstance(interval, list) or len(interval) != 2:
