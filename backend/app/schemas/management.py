@@ -232,7 +232,7 @@ class OcrVocabularyTermsIn(BaseModel):
 
 class BusinessSuggestionOut(BaseModel):
     id: uuid.UUID
-    kind: Literal["new_business", "edit_business", "closed_business"]
+    kind: Literal["new_business", "edit_business", "closed_business", "quality_complaint"]
     business_id: Optional[uuid.UUID]
     business_name: Optional[str]
     payload: dict[str, object]

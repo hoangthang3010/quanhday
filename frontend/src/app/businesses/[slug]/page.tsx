@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { ClosedBusinessReport } from "@/components/closed-business-report";
 import { DirectionsButton } from "@/components/directions-button";
 import { MapShell } from "@/components/map-shell";
+import { QualityComplaint } from "@/components/quality-complaint";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Badge } from "@/components/ui/badge";
@@ -301,6 +302,12 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                   </Button>
                   {!business.permanently_closed && (
                     <ClosedBusinessReport
+                      buttonClassName="h-auto min-h-9 min-w-0 flex-1 whitespace-normal px-2 py-1 text-center text-xs leading-tight"
+                      slug={business.slug}
+                    />
+                  )}
+                  {!business.permanently_closed && (
+                    <QualityComplaint
                       buttonClassName="h-auto min-h-9 min-w-0 flex-1 whitespace-normal px-2 py-1 text-center text-xs leading-tight"
                       slug={business.slug}
                     />

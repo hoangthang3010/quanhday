@@ -264,7 +264,7 @@ class BusinessSuggestion(TimestampMixin, Base):
 
     __table_args__ = (
         CheckConstraint(
-            "kind IN ('new_business', 'edit_business', 'closed_business')",
+            "kind IN ('new_business', 'edit_business', 'closed_business', 'quality_complaint')",
             name="ck_business_suggestions_kind",
         ),
         CheckConstraint(

@@ -9,6 +9,7 @@ from app.schemas.public import (
     BusinessEditProposalIn,
     BusinessLinkIn,
     BusinessProposalCreateIn,
+    BusinessQualityComplaintIn,
 )
 from app.services.management import location_point
 from app.services.menu_vocabulary import correct_service_name
@@ -138,6 +139,12 @@ def test_edit_proposal_accepts_multiple_categories():
         category_ids=[primary_category_id, secondary_category_id],
     )
     assert payload.category_ids == [primary_category_id, secondary_category_id]
+
+
+def test_quality_complaint_requires_nonblank_note_and_trims_it():
+    assert BusinessQualityComplaintIn(note="  Dịch vụ không tốt  ").note == "Dịch vụ không tốt"
+    with pytest.raises(ValidationError, match="nội dung khiếu nại"):
+        BusinessQualityComplaintIn(note="   ")
 
 
 def test_postgis_point_uses_longitude_then_latitude_and_slug_handles_vietnamese():

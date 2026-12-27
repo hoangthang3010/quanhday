@@ -216,6 +216,18 @@ class BusinessClosedReportIn(ProposalMeta):
     pass
 
 
+class BusinessQualityComplaintIn(BaseModel):
+    note: str = Field(min_length=1, max_length=3000)
+
+    @field_validator("note")
+    @classmethod
+    def normalize_note(cls, value: str) -> str:
+        note = value.strip()
+        if not note:
+            raise ValueError("Hãy nhập nội dung khiếu nại.")
+        return note
+
+
 class BusinessSuggestionCreatedOut(BaseModel):
     id: uuid.UUID
     status: Literal["pending"]

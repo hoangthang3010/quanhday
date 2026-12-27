@@ -43,6 +43,11 @@ and edits through `POST /api/v1/businesses/{slug}/suggestions`. These requests
 only create pending suggestions; admins list and decide them through
 `GET /api/v1/admin/suggestions` and `PATCH /api/v1/admin/suggestions/{id}`.
 Approval creates a new public listing or applies the proposed changes.
+The public can report poor service quality through
+`POST /api/v1/businesses/{slug}/quality-complaints`, with a required note and up
+to three JPEG, PNG, or WebP evidence images (8 MB per image, 20 MB total).
+Reports go to admins for verification; approving a quality complaint hides the
+business listing, while rejecting it leaves the listing unchanged.
 Businesses may have multiple external links, each categorized as `social` or
 `review`; only HTTP(S) URLs are accepted.
 Admins can also review listings, update locations, manage user access, and

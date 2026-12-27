@@ -197,7 +197,7 @@ export function getBusinessMenu(id: string, revalidate = 300) {
   return request<MenuItem[]>(`/businesses/${encodeURIComponent(id)}/menu`, { revalidate });
 }
 
-function proposalRequestBody(payload: BusinessProposalInput, images: File[]) {
+function proposalRequestBody(payload: BusinessProposalInput | { note: string }, images: File[]) {
   if (!images.length) {
     return {
       headers: { "Content-Type": "application/json" },
@@ -238,6 +238,16 @@ export function submitBusinessClosedReport(slug: string, note: string) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ note: note.trim() || undefined }),
+    },
+  );
+}
+
+export function submitBusinessQualityComplaint(slug: string, note: string, images: File[]) {
+  return callApi<{ id: string; status: "pending" }>(
+    `/businesses/${encodeURIComponent(slug)}/quality-complaints`,
+    {
+      method: "POST",
+      ...proposalRequestBody({ note: note.trim() }, images),
     },
   );
 }

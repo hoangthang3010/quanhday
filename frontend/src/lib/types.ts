@@ -219,7 +219,7 @@ export type BusinessProposalInput = {
 
 export type BusinessSuggestion = {
   id: string;
-  kind: "new_business" | "edit_business" | "closed_business";
+  kind: "new_business" | "edit_business" | "closed_business" | "quality_complaint";
   business_id: string | null;
   business_name: string | null;
   payload: Record<string, unknown>;

@@ -23,6 +23,7 @@ from app.schemas.public import (
     BusinessOut,
     BusinessPage,
     BusinessProposalCreateIn,
+    BusinessQualityComplaintIn,
     BusinessSuggestionCreatedOut,
     CategoryOut,
     MenuItemOut,
@@ -46,11 +47,18 @@ router = APIRouter()
 MAX_MENU_IMAGE_BYTES = 8 * 1024 * 1024
 _menu_ocr_lock = asyncio.Lock()
 _BUSINESS_IMAGE_CONTENT_TYPES = {"image/jpeg", "image/png", "image/webp"}
+MAX_QUALITY_COMPLAINT_IMAGES = 3
 
 
 async def _proposal_request_data(
     request: Request,
-    schema: type[BusinessProposalCreateIn] | type[BusinessEditProposalIn],
+    schema: (
+        type[BusinessProposalCreateIn]
+        | type[BusinessEditProposalIn]
+        | type[BusinessQualityComplaintIn]
+    ),
+    *,
+    max_images: int = MAX_BUSINESS_IMAGES,
 ):
     image_uploads: list[tuple[bytes, str]] = []
     if request.headers.get("content-type", "").startswith("multipart/form-data"):
@@ -63,30 +71,33 @@ async def _proposal_request_data(
         except json.JSONDecodeError as error:
             raise HTTPException(status_code=422, detail="Nội dung đề xuất không hợp lệ.") from error
         uploads = form.getlist("images")
-        if len(uploads) > MAX_BUSINESS_IMAGES:
+        if len(uploads) > max_images:
             raise HTTPException(
                 status_code=413,
-                detail=f"Chỉ được tải tối đa {MAX_BUSINESS_IMAGES} ảnh cửa hàng.",
+                detail=f"Chỉ được tải tối đa {max_images} ảnh.",
             )
         total_bytes = 0
         for upload in uploads:
             if not isinstance(upload, StarletteUploadFile):
-                raise HTTPException(status_code=422, detail="Tệp ảnh cửa hàng không hợp lệ.")
+                raise HTTPException(status_code=422, detail="Tệp ảnh không hợp lệ.")
             if upload.content_type not in _BUSINESS_IMAGE_CONTENT_TYPES:
                 raise HTTPException(
                     status_code=415,
-                    detail="Chỉ hỗ trợ ảnh cửa hàng JPEG, PNG hoặc WebP.",
+                    detail="Chỉ hỗ trợ ảnh JPEG, PNG hoặc WebP.",
                 )
             content = await upload.read(MAX_BUSINESS_IMAGE_BYTES + 1)
             await upload.close()
             if len(content) > MAX_BUSINESS_IMAGE_BYTES:
                 raise HTTPException(
                     status_code=413,
-                    detail="Mỗi ảnh cửa hàng không được vượt quá 8 MB.",
+                    detail="Mỗi ảnh không được vượt quá 8 MB.",
                 )
             total_bytes += len(content)
             if total_bytes > MAX_BUSINESS_IMAGE_TOTAL_BYTES:
-                raise HTTPException(status_code=413, detail="Tổng dung lượng ảnh quá lớn.")
+                raise HTTPException(
+                    status_code=413,
+                    detail="Tổng dung lượng ảnh không được vượt quá 20 MB.",
+                )
             image_uploads.append((content, upload.filename or f"Ảnh {len(image_uploads) + 1}"))
         if not isinstance(payload_data, dict):
             raise HTTPException(status_code=422, detail="Nội dung đề xuất không hợp lệ.")
@@ -378,6 +389,58 @@ async def suggest_business_closed(
     )
     session.add(suggestion)
     await session.commit()
+    await session.refresh(suggestion)
+    return {"id": suggestion.id, "status": suggestion.status}
+
+
+@router.post(
+    "/businesses/{slug}/quality-complaints",
+    response_model=BusinessSuggestionCreatedOut,
+    status_code=status.HTTP_201_CREATED,
+)
+async def submit_business_quality_complaint(
+    slug: str,
+    request: Request,
+    session: AsyncSession = Depends(get_session),
+):
+    business = await session.scalar(
+        select(Business).where(
+            Business.slug == slug,
+            Business.status == "approved",
+            Business.deleted_at.is_(None),
+        )
+    )
+    if business is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
+    payload, image_uploads = await _proposal_request_data(
+        request,
+        BusinessQualityComplaintIn,
+        max_images=MAX_QUALITY_COMPLAINT_IMAGES,
+    )
+    stored_images = await _store_proposal_images_async(image_uploads)
+    suggestion = BusinessSuggestion(
+        kind="quality_complaint",
+        business_id=business.id,
+        payload={
+            "images": [
+                {key: value for key, value in image.items() if key != "id"}
+                for image in stored_images
+            ],
+            "_uploaded_media_ids": [str(image["id"]) for image in stored_images],
+        },
+        note=payload.note,
+    )
+    session.add(suggestion)
+    try:
+        await session.commit()
+    except SQLAlchemyError as error:
+        await session.rollback()
+        await run_in_threadpool(
+            delete_business_media, [str(image["id"]) for image in stored_images]
+        )
+        if isinstance(error, IntegrityError):
+            raise HTTPException(status_code=409, detail="Không thể lưu khiếu nại.") from error
+        raise
     await session.refresh(suggestion)
     return {"id": suggestion.id, "status": suggestion.status}
 

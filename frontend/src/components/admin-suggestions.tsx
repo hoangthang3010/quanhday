@@ -78,6 +78,13 @@ export function AdminSuggestions() {
   }, [load]);
 
   const review = async (item: BusinessSuggestion, status: "approved" | "rejected") => {
+    if (
+      item.kind === "quality_complaint" &&
+      status === "approved" &&
+      !window.confirm("Xác minh khiếu nại và ẩn dịch vụ này khỏi hệ thống?")
+    ) {
+      return;
+    }
     setProcessingId(item.id);
     try {
       await api(`/admin/suggestions/${item.id}`, {
@@ -86,7 +93,15 @@ export function AdminSuggestions() {
         body: JSON.stringify({ status }),
       });
       setSuggestions((current) => current.filter((suggestion) => suggestion.id !== item.id));
-      toast.success(status === "approved" ? "Đã duyệt đề xuất." : "Đã từ chối đề xuất.");
+      toast.success(
+        item.kind === "quality_complaint"
+          ? status === "approved"
+            ? "Đã xác minh khiếu nại và ẩn địa điểm."
+            : "Đã đánh dấu khiếu nại không được xác nhận."
+          : status === "approved"
+            ? "Đã duyệt đề xuất."
+            : "Đã từ chối đề xuất.",
+      );
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Không thể xử lý đề xuất.");
     } finally {
@@ -114,7 +129,9 @@ export function AdminSuggestions() {
                     ? "Đề xuất thêm quán"
                     : item.kind === "closed_business"
                       ? "Báo quán đã đóng cửa"
-                      : "Góp ý chỉnh sửa"}
+                      : item.kind === "quality_complaint"
+                        ? "Khiếu nại chất lượng"
+                        : "Góp ý chỉnh sửa"}
                 </Badge>
                 <h3 className="mt-2 text-lg font-bold">
                   {item.kind === "new_business"
@@ -133,7 +150,7 @@ export function AdminSuggestions() {
                   onClick={() => void review(item, "approved")}
                   size="sm"
                 >
-                  Duyệt
+                  {item.kind === "quality_complaint" ? "Xác minh & ẩn dịch vụ" : "Duyệt"}
                 </Button>
                 <Button
                   disabled={processingId === item.id}
@@ -141,7 +158,7 @@ export function AdminSuggestions() {
                   size="sm"
                   variant="outline"
                 >
-                  Từ chối
+                  {item.kind === "quality_complaint" ? "Không xác nhận" : "Từ chối"}
                 </Button>
               </div>
             </div>
@@ -149,7 +166,9 @@ export function AdminSuggestions() {
               {Object.entries(item.payload).map(([key, value]) => (
                 <div className={key === "description" || key === "links" || key === "menu" ? "sm:col-span-2" : ""} key={key}>
                   <dt className="text-xs font-semibold text-muted-foreground">
-                    {fieldLabels[key] ?? key}
+                    {key === "images" && item.kind === "quality_complaint"
+                      ? "Ảnh minh chứng"
+                      : fieldLabels[key] ?? key}
                   </dt>
                   {key === "images" && Array.isArray(value) ? (
                     <dd className="mt-1 flex flex-wrap gap-2">
@@ -166,7 +185,13 @@ export function AdminSuggestions() {
                             target="_blank"
                           >
                             <Image
-                              alt={typeof raw.alt_text === "string" ? raw.alt_text : "Ảnh cửa hàng"}
+                              alt={
+                                typeof raw.alt_text === "string"
+                                  ? raw.alt_text
+                                  : item.kind === "quality_complaint"
+                                    ? "Ảnh minh chứng"
+                                    : "Ảnh cửa hàng"
+                              }
                               className="size-24 rounded-lg object-cover"
                               height={96}
                               src={raw.image_url}

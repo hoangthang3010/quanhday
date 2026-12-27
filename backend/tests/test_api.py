@@ -1,5 +1,7 @@
 import asyncio
+import json
 import uuid
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -41,6 +43,7 @@ def test_health_and_openapi_are_available():
     assert "menu_q" in business_parameters
     assert "/api/v1/businesses/{slug}" in schema["paths"]
     assert "/api/v1/businesses/{slug}/suggestions" in schema["paths"]
+    assert "/api/v1/businesses/{slug}/quality-complaints" in schema["paths"]
     assert "/api/v1/business-suggestions" in schema["paths"]
     assert "/api/v1/admin/suggestions" in schema["paths"]
     assert "/api/v1/admin/ocr-vocabulary" in schema["paths"]
@@ -374,3 +377,142 @@ def test_service_modes_do_not_allow_online_only_with_in_person_services():
             area_id="00000000-0000-0000-0000-000000000002",
             service_modes=["online_only", "dine_in"],
         )
+
+
+def test_public_quality_complaint_creates_pending_admin_suggestion(monkeypatch):
+    business = SimpleNamespace(id=uuid.uuid4())
+
+    class FakeSession:
+        suggestion = None
+
+        async def scalar(self, _statement):
+            return business
+
+        def add(self, suggestion):
+            self.suggestion = suggestion
+            suggestion.id = uuid.uuid4()
+            suggestion.status = "pending"
+
+        async def commit(self):
+            return None
+
+        async def refresh(self, _suggestion):
+            return None
+
+    session = FakeSession()
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: session)
+
+    async def parse_complaint(_request, _schema, **_kwargs):
+        return (
+            public.BusinessQualityComplaintIn(note="Dịch vụ không đúng mô tả"),
+            [(b"photo", "evidence.jpg")],
+        )
+
+    async def store_images(_uploads):
+        return [{"id": "media-id", "image_url": "/api/v1/media/media-id", "sort_order": 0}]
+
+    monkeypatch.setattr(public, "_proposal_request_data", parse_complaint)
+    monkeypatch.setattr(public, "_store_proposal_images_async", store_images)
+
+    response = client.post(
+        "/api/v1/businesses/sample/quality-complaints",
+        json={"note": "Dịch vụ không đúng mô tả"},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["status"] == "pending"
+    assert session.suggestion.kind == "quality_complaint"
+    assert session.suggestion.note == "Dịch vụ không đúng mô tả"
+    assert session.suggestion.payload["images"][0]["image_url"] == "/api/v1/media/media-id"
+    assert session.suggestion.payload["_uploaded_media_ids"] == ["media-id"]
+
+
+def test_quality_complaint_rejects_more_than_three_images(monkeypatch):
+    business = SimpleNamespace(id=uuid.uuid4())
+
+    class FakeSession:
+        async def scalar(self, _statement):
+            return business
+
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: FakeSession())
+    files = [
+        ("images", (f"evidence-{index}.jpg", b"image", "image/jpeg"))
+        for index in range(4)
+    ]
+    response = client.post(
+        "/api/v1/businesses/sample/quality-complaints",
+        data={"payload": json.dumps({"note": "Dịch vụ không tốt"})},
+        files=files,
+    )
+
+    assert response.status_code == 413
+    assert response.json()["detail"] == "Chỉ được tải tối đa 3 ảnh."
+
+
+def test_quality_complaint_rejects_images_larger_than_eight_megabytes(monkeypatch):
+    business = SimpleNamespace(id=uuid.uuid4())
+
+    class FakeSession:
+        async def scalar(self, _statement):
+            return business
+
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: FakeSession())
+    response = client.post(
+        "/api/v1/businesses/sample/quality-complaints",
+        data={"payload": json.dumps({"note": "Dịch vụ không tốt"})},
+        files=[
+            (
+                "images",
+                (
+                    "evidence.jpg",
+                    b"x" * (public.MAX_BUSINESS_IMAGE_BYTES + 1),
+                    "image/jpeg",
+                ),
+            )
+        ],
+    )
+
+    assert response.status_code == 413
+    assert response.json()["detail"] == "Mỗi ảnh không được vượt quá 8 MB."
+
+
+def test_admin_confirmation_of_quality_complaint_hides_business(monkeypatch):
+    business = SimpleNamespace(name="Quán mẫu", deleted_at=None, status="approved")
+    suggestion = SimpleNamespace(
+        id=uuid.uuid4(),
+        kind="quality_complaint",
+        business_id=uuid.uuid4(),
+        business=business,
+        payload={"images": []},
+        submitter_name=None,
+        submitter_contact=None,
+        note="Dịch vụ không đạt chất lượng",
+        status="pending",
+        review_note=None,
+        reviewed_by=None,
+        reviewed_at=None,
+        created_at=datetime.now(timezone.utc),
+    )
+
+    class FakeSession:
+        async def scalar(self, _statement):
+            return suggestion
+
+        async def commit(self):
+            return None
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_admin_user,
+        lambda: SimpleNamespace(id=uuid.uuid4(), role="admin", is_active=True),
+    )
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: FakeSession())
+
+    response = client.patch(
+        f"/api/v1/admin/suggestions/{suggestion.id}",
+        json={"status": "approved"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["kind"] == "quality_complaint"
+    assert business.status == "hidden"
