@@ -5,7 +5,6 @@ import { ArrowRight, ArrowUpRight, Dices, MapPin, Search } from "lucide-react";
 import { BusinessCard } from "@/components/business-card";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApiError, getBusinesses, getCategories, isNotFound } from "@/lib/api";
@@ -57,105 +56,93 @@ export default async function HomePage() {
   return (
     <>
       <SiteHeader />
-      <main className="pb-12">
+      <main className="pb-6">
         <section className="border-b border-border/70 bg-secondary/30">
-          <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-            <div className="text-center">
-              <Badge className="gap-1.5 bg-primary/10 text-primary">
-                <MapPin aria-hidden="true" className="size-3.5" /> OCEAN PARK · GIA LÂM
-              </Badge>
-              <h1 className="mt-3 text-3xl font-black tracking-tight sm:text-5xl">
+          <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:px-6 sm:py-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0">
+              <p className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+                <MapPin aria-hidden="true" className="size-3.5 text-primary" />
+                OCEAN PARK · GIA LÂM
+              </p>
+              <h1 className="mt-1 text-2xl font-black leading-tight tracking-tight sm:text-3xl">
                 Tìm quán ngon <span className="text-primary">quanh nhà</span>
               </h1>
-              <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground sm:text-base">
-                Tìm quán ăn, cà phê hoặc món bạn đang thèm ở Ocean Park.
-              </p>
             </div>
 
-            <form action="/search" className="mx-auto mt-5 flex max-w-2xl flex-col gap-2 rounded-2xl border border-border bg-card p-2 shadow-md shadow-primary/5 sm:flex-row">
-              <label className="relative flex-1">
-                <Search aria-hidden="true" className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  aria-label="Tìm quán ăn, cà phê hoặc món ngon"
-                  className="h-12 border-0 bg-transparent pl-11 shadow-none focus-visible:ring-0"
-                  name="q"
-                  placeholder="Nhập tên quán, món ăn hoặc tòa nhà..."
-                />
-              </label>
-              <input name="area" type="hidden" value="ocean-park" />
-              <Button className="h-12 shrink-0" size="lg" type="submit">
-                Tìm quán <ArrowRight aria-hidden="true" className="size-4" />
-              </Button>
-            </form>
+            <div className="w-full lg:max-w-xl">
+              <form action="/search" className="flex items-center gap-1 rounded-xl border border-border bg-card p-1 shadow-sm">
+                <label className="relative min-w-0 flex-1">
+                  <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    aria-label="Tìm quán ăn, cà phê hoặc món ngon"
+                    className="h-10 border-0 bg-transparent pl-9 text-sm shadow-none focus-visible:ring-0"
+                    name="q"
+                    placeholder="Tên quán, món ăn, tòa nhà..."
+                  />
+                </label>
+                <input name="area" type="hidden" value="ocean-park" />
+                <Button aria-label="Tìm quán" className="h-10 shrink-0 px-3" type="submit">
+                  <span className="sm:hidden">Tìm</span>
+                  <span className="hidden sm:inline">Tìm quán</span>
+                  <ArrowRight aria-hidden="true" className="size-4" />
+                </Button>
+              </form>
 
-            <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm">
-              {businesses && (
-                <span className="text-muted-foreground">
-                  {businesses.total} địa điểm ăn uống quanh bạn
-                </span>
-              )}
-              <Link
-                className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline"
-                href="/spin"
-              >
-                <Dices aria-hidden="true" className="size-4" />
-                Chọn món giúp tôi
-              </Link>
+              <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
+                {businesses && (
+                  <span className="text-muted-foreground">{businesses.total} địa điểm ăn uống</span>
+                )}
+                <Link
+                  className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+                  href="/spin"
+                >
+                  <Dices aria-hidden="true" className="size-3.5" />
+                  Chọn ngẫu nhiên
+                </Link>
+              </div>
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Tìm nhanh</p>
-              <h2 className="mt-1 text-xl font-extrabold sm:text-2xl">Chọn theo danh mục</h2>
-            </div>
-            <Link className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline" href="/search">
-              Tất cả <ArrowRight aria-hidden="true" className="size-4" />
-            </Link>
-          </div>
-          <div aria-label="Danh mục ăn uống" className="mt-4 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap">
+        <section className="mx-auto max-w-7xl px-4 py-3 sm:px-6 sm:py-4">
+          <nav aria-label="Khám phá quán theo loại" className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap">
             {foodCategories.map((category) => (
               <Link
-                className="inline-flex min-h-12 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold transition-colors hover:border-primary/40 hover:bg-primary/5"
+                className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-2xl border border-border/70 bg-card px-3 text-sm font-semibold shadow-sm transition-colors hover:border-primary/40 hover:bg-primary/5"
                 href={`/search?category=${category.slug}&area=ocean-park`}
                 key={category.id}
               >
-                <span aria-hidden="true" className="text-lg">
+                <span aria-hidden="true" className="grid size-7 place-items-center rounded-xl bg-secondary text-base">
                   {categoryEmojis[category.slug] ?? "🍴"}
                 </span>
                 {category.name}
               </Link>
             ))}
-          </div>
+          </nav>
           {!foodCategories.length && !error && (
             <p className="mt-3 text-sm text-muted-foreground">Danh mục ăn uống chưa được cấu hình.</p>
           )}
         </section>
 
         <section className="border-y border-border/70 bg-muted/30">
-          <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+          <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Vừa cập nhật</p>
-                <h2 className="mt-1 text-xl font-extrabold sm:text-2xl">Quán mới thêm</h2>
-              </div>
+              <h2 className="text-lg font-extrabold sm:text-xl">Quán mới thêm</h2>
               <Button asChild size="sm" variant="outline">
                 <Link href="/search">Xem tất cả địa điểm <ArrowRight aria-hidden="true" className="size-4" /></Link>
               </Button>
             </div>
 
             {error ? (
-              <div className="mt-5 rounded-2xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive" role="alert">
+              <div className="mt-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive" role="alert">
                 Không tải được dữ liệu: {error}
               </div>
             ) : businesses?.items.length ? (
-              <div className="mt-5 grid gap-3 md:grid-cols-2">
+              <div className="mt-3 grid gap-3 md:grid-cols-2">
                 {businesses.items.map((business) => <BusinessCard business={business} key={business.id} />)}
               </div>
             ) : (
-              <div className="mt-5 rounded-2xl border border-dashed border-border bg-card p-8 text-center text-sm text-muted-foreground">
+              <div className="mt-3 rounded-2xl border border-dashed border-border bg-card p-6 text-center text-sm text-muted-foreground">
                 Chưa có địa điểm được duyệt tại khu vực này.
               </div>
             )}
@@ -163,7 +150,7 @@ export default async function HomePage() {
         </section>
 
         {upcomingCategories.length > 0 && (
-          <section className="mx-auto max-w-7xl px-4 py-6 text-sm text-muted-foreground sm:px-6">
+          <section className="mx-auto max-w-7xl px-4 py-3 text-sm text-muted-foreground sm:px-6">
             <span className="font-semibold text-foreground">Sắp có thêm: </span>
             {upcomingCategories.map((category, index) => (
               <span key={category.id}>
