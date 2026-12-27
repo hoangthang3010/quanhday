@@ -247,8 +247,8 @@ export function SearchExplorer({
         </p>
       </div>
 
-      <div className="mt-3 grid min-w-0 grid-cols-2 gap-2 rounded-2xl border border-border bg-card p-3 shadow-sm sm:gap-3 sm:p-4 md:grid-cols-2 xl:grid-cols-5">
-        <div className="col-span-2 flex min-w-0 items-center gap-2 md:col-span-2 xl:col-span-3">
+      <div className="mt-3 grid min-w-0 grid-cols-2 gap-2 rounded-2xl border border-border bg-card p-3 shadow-sm sm:gap-3 sm:p-4 lg:grid-cols-12 lg:items-center">
+        <div className="col-span-2 flex min-w-0 items-center gap-2 lg:col-span-6">
           <label className="relative min-w-0 flex-1">
             <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -272,7 +272,7 @@ export function SearchExplorer({
             {filters.lat !== undefined ? "Đang tìm gần bạn" : "Gần tôi"}
           </Button>
         </div>
-        <div className="col-span-2 flex gap-2 xl:col-span-2">
+        <div className="col-span-2 flex gap-2 lg:col-span-3">
           <label className="min-w-0 flex-1">
             <span className="sr-only">Giá từ</span>
             <Input
@@ -299,7 +299,7 @@ export function SearchExplorer({
         <Button
           aria-controls="additional-search-filters"
           aria-expanded={showAdditionalFilters}
-          className="col-span-2 justify-between md:col-span-2 xl:col-span-2"
+          className="col-span-2 justify-between lg:col-span-3"
           onClick={() => setShowAdditionalFilters((current) => !current)}
           type="button"
           variant="outline"
@@ -311,7 +311,7 @@ export function SearchExplorer({
           />
         </Button>
         <div
-          className={showAdditionalFilters ? "col-span-full grid gap-3 md:grid-cols-2 xl:grid-cols-5" : "hidden"}
+          className={showAdditionalFilters ? "col-span-full grid gap-3 md:grid-cols-2 lg:col-span-12 lg:grid-cols-4 xl:grid-cols-5" : "hidden"}
           id="additional-search-filters"
         >
           <Select
@@ -349,7 +349,7 @@ export function SearchExplorer({
           />
         </div>
         {filters.lat !== undefined && (
-          <div className="col-span-2 flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-5">
+          <div className="col-span-2 flex flex-wrap items-center gap-2 lg:col-span-12">
             <span className="text-sm text-muted-foreground">Bán kính</span>
             <Select
               aria-label="Bán kính tìm kiếm"
