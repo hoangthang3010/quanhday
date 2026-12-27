@@ -28,6 +28,14 @@ import {
 import type { Business, MenuItem } from "@/lib/types";
 
 export const revalidate = 300;
+const FOOD_CATEGORY_SLUGS = new Set([
+  "quan-an",
+  "cafe",
+  "nha-hang",
+  "tra-sua",
+  "fast-food",
+  "bakery",
+]);
 
 type PageProps = { params: Promise<{ slug: string }> };
 
@@ -95,6 +103,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
   const { business, menu } = await loadBusiness(slug);
   const openingStatus = getOpeningStatus(business.opening_status, business.is_open_now);
   const businessPrice = formatBusinessPrice(business);
+  const isFoodBusiness = FOOD_CATEGORY_SLUGS.has(business.category_slug);
   const serviceModes = (business.service_modes ?? []).filter((mode) => mode !== "delivery");
   const menuGroups = menu.reduce<Record<string, MenuItem[]>>((groups, item) => {
     const category = item.category_name?.trim() ?? "";
@@ -173,7 +182,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                 />
               ) : (
                 <div aria-hidden className="absolute inset-0 grid place-items-center text-8xl">
-                  {business.category_slug === "cafe" ? "☕" : "🍜"}
+                  {business.category_slug === "cafe" ? "☕" : business.category_slug === "quan-an" ? "🍜" : "🏪"}
                 </div>
               )}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 pt-20 text-white sm:p-7 sm:pt-24">
@@ -219,7 +228,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
               )}
               {business.permanently_closed && (
                 <Badge className="mt-3 bg-destructive/10 text-destructive">
-                  Quán đã đóng cửa
+                  Địa điểm đã đóng cửa
                 </Badge>
               )}
               {business.description && <p className="mt-5 leading-7 text-muted-foreground">{business.description}</p>}
@@ -382,10 +391,16 @@ export default async function BusinessDetailPage({ params }: PageProps) {
         <section className="mt-10 min-w-0" id="menu">
           <div className="flex items-end justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-sm font-semibold text-primary">THỰC ĐƠN</p>
-              <h2 className="mt-1 text-2xl font-extrabold">Menu & bảng giá</h2>
+              <p className="text-sm font-semibold text-primary">
+                {isFoodBusiness ? "THỰC ĐƠN" : "DỊCH VỤ"}
+              </p>
+              <h2 className="mt-1 text-2xl font-extrabold">
+                {isFoodBusiness ? "Menu & bảng giá" : "Dịch vụ & bảng giá"}
+              </h2>
             </div>
-            <span className="text-sm text-muted-foreground">{menu.length} món</span>
+            <span className="text-sm text-muted-foreground">
+              {menu.length} {isFoodBusiness ? "món" : "mục"}
+            </span>
           </div>
           {menu.length ? (
             hasMenuCategories ? (
@@ -402,7 +417,9 @@ export default async function BusinessDetailPage({ params }: PageProps) {
             )
           ) : (
             <div className="mt-5 rounded-2xl border border-dashed border-border bg-card p-6 text-sm text-muted-foreground">
-              Cơ sở chưa cập nhật menu hoặc bảng giá.
+              {isFoodBusiness
+                ? "Cơ sở chưa cập nhật menu hoặc bảng giá."
+                : "Cơ sở chưa cập nhật thông tin dịch vụ hoặc giá."}
             </div>
           )}
         </section>

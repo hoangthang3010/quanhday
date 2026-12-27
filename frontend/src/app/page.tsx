@@ -13,9 +13,9 @@ import type { BusinessPage, Category } from "@/lib/types";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "Quán ăn, cà phê và dịch vụ tại Ocean Park, Gia Lâm",
+  title: "Quán ăn, cửa hàng và dịch vụ tại Ocean Park, Gia Lâm",
   description:
-    "Tìm quán ngon, xem menu và giá, khám phá cửa hàng và dịch vụ quanh đây - Vinhomes Ocean Park, Gia Lâm.",
+    "Khám phá quán ăn, cửa hàng và dịch vụ quanh đây - Vinhomes Ocean Park, Gia Lâm.",
   alternates: { canonical: "/" },
 };
 
@@ -26,11 +26,29 @@ const categoryEmojis: Record<string, string> = {
   "tra-sua": "🧋",
   "fast-food": "🍔",
   bakery: "🥐",
-  spa: "🧖",
-  "pet-spa": "🐾",
-  "hair-salon": "✂️",
-  entertainment: "🎳",
+  "mua-sam": "🛍️",
+  "suc-khoe": "💊",
+  "lam-dep": "💇",
+  "thu-cung": "🐾",
+  "sua-chua-nha-cua": "🛠️",
+  "giat-la-may-mac": "🧺",
+  "xe-co": "🚗",
+  "giao-duc": "📚",
+  "the-thao-giai-tri": "🎾",
+  "dich-vu-khac": "🧰",
 };
+const SERVICE_CATEGORY_SLUGS = new Set([
+  "mua-sam",
+  "suc-khoe",
+  "lam-dep",
+  "thu-cung",
+  "sua-chua-nha-cua",
+  "giat-la-may-mac",
+  "xe-co",
+  "giao-duc",
+  "the-thao-giai-tri",
+  "dich-vu-khac",
+]);
 
 async function loadHomeData() {
   try {
@@ -50,8 +68,15 @@ async function loadHomeData() {
 export default async function HomePage() {
   const { categories, businesses, error } = await loadHomeData();
   const foodRoot = categories.find((category) => category.slug === "an-uong");
-  const foodCategories = categories.filter((category) => category.parent_id === foodRoot?.id);
-  const upcomingCategories = categories.filter((category) => category.coming_soon);
+  const foodCategories = categories.filter(
+    (category) => category.parent_id === foodRoot?.id && !category.coming_soon,
+  );
+  const serviceCategories = categories.filter(
+    (category) =>
+      category.parent_id === null &&
+      SERVICE_CATEGORY_SLUGS.has(category.slug) &&
+      !category.coming_soon,
+  );
 
   return (
     <>
@@ -65,7 +90,7 @@ export default async function HomePage() {
                 OCEAN PARK · GIA LÂM
               </p>
               <h1 className="mt-1 text-2xl font-black leading-tight tracking-tight sm:text-3xl">
-                Tìm quán ngon <span className="text-primary">quanh đây</span>
+                Tìm địa điểm <span className="text-primary">quanh đây</span>
               </h1>
             </div>
 
@@ -74,16 +99,16 @@ export default async function HomePage() {
                 <label className="relative min-w-0 flex-1">
                   <Search aria-hidden="true" className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                   <Input
-                    aria-label="Tìm quán ăn, cà phê hoặc món ngon"
+                    aria-label="Tìm quán ăn, cửa hàng hoặc dịch vụ"
                     className="h-10 border-0 bg-transparent pl-9 text-sm shadow-none focus-visible:ring-0"
                     name="q"
-                    placeholder="Tên quán, món ăn, tòa nhà..."
+                    placeholder="Tên địa điểm, dịch vụ, tòa nhà..."
                   />
                 </label>
                 <input name="area" type="hidden" value="ocean-park" />
-                <Button aria-label="Tìm quán" className="h-10 shrink-0 rounded-xl px-4" type="submit">
+                <Button aria-label="Tìm kiếm" className="h-10 shrink-0 rounded-xl px-4" type="submit">
                   <span className="sm:hidden">Tìm</span>
-                  <span className="hidden sm:inline">Tìm quán</span>
+                  <span className="hidden sm:inline">Tìm kiếm</span>
                   <ArrowRight aria-hidden="true" className="size-4" />
                 </Button>
               </form>
@@ -134,11 +159,11 @@ export default async function HomePage() {
 
         <section className="border-y border-border/70 bg-background">
           <div
-            aria-label="Danh mục ăn uống"
+            aria-label="Danh mục địa điểm"
             className="mx-auto max-w-7xl px-4 pb-1 pt-4 sm:px-6 sm:pt-5"
           >
-            <nav aria-label="Khám phá quán theo loại" className="flex gap-2.5 overflow-x-auto pb-1 sm:flex-wrap sm:gap-x-3 sm:gap-y-3">
-              {foodCategories.map((category) => (
+            <nav aria-label="Khám phá địa điểm theo danh mục" className="flex gap-2.5 overflow-x-auto pb-1 sm:flex-wrap sm:gap-x-3 sm:gap-y-3">
+              {[...foodCategories, ...serviceCategories].map((category) => (
                 <Link
                   className="inline-flex min-h-10 shrink-0 items-center gap-2 rounded-full border border-amber-300/80 px-3 text-sm font-semibold text-foreground transition-colors hover:border-primary hover:bg-orange-50 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary dark:border-orange-900/80 dark:hover:bg-orange-950/30"
                   href={`/search?category=${category.slug}&area=ocean-park`}
@@ -151,14 +176,14 @@ export default async function HomePage() {
                 </Link>
               ))}
             </nav>
-            {!foodCategories.length && !error && (
-              <p className="mt-3 text-sm text-muted-foreground">Danh mục ăn uống chưa được cấu hình.</p>
+            {!foodCategories.length && !serviceCategories.length && !error && (
+              <p className="mt-3 text-sm text-muted-foreground">Danh mục địa điểm chưa được cấu hình.</p>
             )}
           </div>
 
           <div className="mx-auto max-w-7xl px-4 pb-5 pt-4 sm:px-6 sm:pb-7 sm:pt-5">
             <div className="flex flex-wrap items-end justify-between gap-3">
-              <h2 className="text-lg font-extrabold sm:text-xl">Quán mới thêm</h2>
+              <h2 className="text-lg font-extrabold sm:text-xl">Địa điểm mới thêm</h2>
               <Button asChild className="h-10 rounded-xl px-4" size="sm" variant="outline">
                 <Link href="/search">Xem tất cả địa điểm <ArrowRight aria-hidden="true" className="size-4" /></Link>
               </Button>
@@ -202,35 +227,6 @@ export default async function HomePage() {
             </Button>
           </div>
         </section>
-
-        {upcomingCategories.length > 0 && (
-          <section
-            aria-labelledby="upcoming-categories-title"
-            className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7"
-          >
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Đang mở rộng</p>
-                <h2 className="mt-1 text-lg font-extrabold sm:text-xl" id="upcoming-categories-title">
-                  Sắp có thêm
-                </h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Nhiều lựa chọn mới đang được chuẩn bị quanh bạn.
-                </p>
-              </div>
-              <ul className="flex flex-wrap gap-x-6 gap-y-3 sm:justify-end">
-                {upcomingCategories.map((category) => (
-                  <li className="inline-flex items-center gap-2 text-sm font-semibold" key={category.id}>
-                    <span aria-hidden="true" className="text-xl leading-none">
-                      {categoryEmojis[category.slug] ?? "✨"}
-                    </span>
-                    {category.name}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )}
 
       </main>
       <SiteFooter />

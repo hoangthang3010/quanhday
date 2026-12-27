@@ -63,7 +63,7 @@ export function BusinessCard({
           <div className="mt-2 flex flex-wrap gap-1.5">
             {!business.has_location && <Badge className="bg-muted text-muted-foreground">Chưa có tọa độ</Badge>}
             {business.permanently_closed && (
-              <Badge className="bg-destructive/10 text-destructive">Quán đã đóng cửa</Badge>
+              <Badge className="bg-destructive/10 text-destructive">Địa điểm đã đóng cửa</Badge>
             )}
             {serviceModes.map((mode) => (
               <Badge className="bg-secondary text-secondary-foreground" key={mode}>{serviceModeLabels[mode]}</Badge>

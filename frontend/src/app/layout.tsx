@@ -11,7 +11,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: SITE_URL,
   title: {
-    default: "Quanh Đây — Quán ngon và dịch vụ quanh đây",
+    default: "Quanh Đây — Quán ăn, cửa hàng và dịch vụ quanh đây",
     template: "%s | Quanh Đây",
   },
   description:
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   keywords: [
     "quán ăn Ocean Park",
-    "quán ngon Gia Lâm",
+    "địa điểm Ocean Park",
     "cà phê Vinhomes Ocean Park",
     "dịch vụ quanh đây",
     "menu quán ăn",
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "vi_VN",
     siteName: SITE_NAME,
-    title: "Quanh Đây — Quán ngon và dịch vụ quanh đây",
+    title: "Quanh Đây — Quán ăn, cửa hàng và dịch vụ quanh đây",
     description:
       "Khám phá quán ăn, cà phê và dịch vụ tại Vinhomes Ocean Park, Gia Lâm. Xem menu, giá và chỉ đường.",
     url: SITE_URL,
@@ -42,7 +42,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Quanh Đây — Quán ngon và dịch vụ quanh đây",
+    title: "Quanh Đây — Quán ăn, cửa hàng và dịch vụ quanh đây",
     description: "Khám phá địa điểm, xem menu và tìm đường tại Ocean Park, Gia Lâm.",
     images: ["/opengraph-image"],
   },

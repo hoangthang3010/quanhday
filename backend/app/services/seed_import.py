@@ -16,13 +16,126 @@ CATEGORY_NAMES = {
     "fast-food": "Đồ ăn nhanh",
     "bakery": "Tiệm bánh",
 }
-SERVICE_MODES = {"dine_in", "takeaway", "delivery", "online_only"}
-COMING_SOON_CATEGORIES = (
-    ("spa", "Spa", 20),
-    ("pet-spa", "Pet spa", 21),
-    ("hair-salon", "Cắt tóc", 22),
-    ("entertainment", "Giải trí", 23),
+SERVICE_CATEGORY_GROUPS = (
+    (
+        "mua-sam",
+        "Mua sắm",
+        (
+            ("sieu-thi", "Siêu thị"),
+            ("tap-hoa", "Tạp hóa"),
+            ("thuc-pham-sach", "Thực phẩm sạch"),
+            ("me-va-be", "Mẹ và bé"),
+            ("thoi-trang", "Thời trang"),
+            ("dien-may-dien-thoai", "Điện máy & điện thoại"),
+            ("nha-sach", "Nhà sách"),
+            ("hoa-qua-tang", "Hoa & quà tặng"),
+            ("noi-that-gia-dung", "Nội thất & gia dụng"),
+        ),
+    ),
+    (
+        "suc-khoe",
+        "Sức khỏe",
+        (
+            ("hieu-thuoc", "Hiệu thuốc"),
+            ("phong-kham", "Phòng khám"),
+            ("nha-khoa", "Nha khoa"),
+            ("mat-kinh", "Mắt kính"),
+            ("vat-ly-tri-lieu", "Vật lý trị liệu"),
+            ("xet-nghiem-tiem-chung", "Xét nghiệm & tiêm chủng"),
+        ),
+    ),
+    (
+        "lam-dep",
+        "Làm đẹp",
+        (
+            ("toc", "Tóc"),
+            ("nail-mi", "Nail & mi"),
+            ("spa-massage", "Spa & massage"),
+            ("tham-my", "Thẩm mỹ"),
+            ("phun-xam", "Phun xăm"),
+        ),
+    ),
+    (
+        "thu-cung",
+        "Thú cưng",
+        (
+            ("spa-pet", "Spa thú cưng"),
+            ("thu-y", "Thú y"),
+            ("pet-shop", "Cửa hàng thú cưng"),
+        ),
+    ),
+    (
+        "sua-chua-nha-cua",
+        "Sửa chữa & nhà cửa",
+        (
+            ("tho-dien-nuoc", "Thợ điện nước"),
+            ("sua-dieu-hoa", "Sửa điều hòa"),
+            ("sua-khoa", "Sửa khóa"),
+            ("sua-do-gia-dung", "Sửa đồ gia dụng"),
+            ("tho-moc-noi-that", "Thợ mộc & nội thất"),
+            ("ve-sinh-nha", "Vệ sinh nhà"),
+            ("diet-con-trung", "Diệt côn trùng"),
+            ("chuyen-nha", "Chuyển nhà"),
+        ),
+    ),
+    (
+        "giat-la-may-mac",
+        "Giặt là & may mặc",
+        (
+            ("giat-la", "Giặt là"),
+            ("may-do-sua-quan-ao", "May đo & sửa quần áo"),
+            ("sua-giay-tui", "Sửa giày & túi"),
+        ),
+    ),
+    (
+        "xe-co",
+        "Xe cộ",
+        (
+            ("sua-xe-may", "Sửa xe máy"),
+            ("gara-o-to", "Gara ô tô"),
+            ("rua-xe", "Rửa xe"),
+            ("thue-xe", "Thuê xe"),
+        ),
+    ),
+    (
+        "giao-duc",
+        "Giáo dục",
+        (
+            ("mam-non", "Mầm non"),
+            ("tieng-anh", "Tiếng Anh"),
+            ("hoc-them", "Học thêm"),
+            ("nang-khieu", "Năng khiếu"),
+            ("gia-su", "Gia sư"),
+        ),
+    ),
+    (
+        "the-thao-giai-tri",
+        "Thể thao & giải trí",
+        (
+            ("gym", "Gym"),
+            ("yoga-pilates", "Yoga & Pilates"),
+            ("be-boi", "Bể bơi"),
+            ("san-the-thao", "Sân thể thao"),
+            ("karaoke", "Karaoke"),
+            ("bi-a", "Bi-a"),
+            ("khu-vui-choi-tre-em", "Khu vui chơi trẻ em"),
+        ),
+    ),
+    (
+        "dich-vu-khac",
+        "Dịch vụ khác",
+        (
+            ("ngan-hang-atm", "Ngân hàng & ATM"),
+            ("buu-dien-chuyen-phat", "Bưu điện & chuyển phát"),
+            ("in-an-photo", "In ấn & photocopy"),
+            ("chup-anh", "Chụp ảnh"),
+            ("bat-dong-san", "Bất động sản"),
+            ("du-lich-ve", "Du lịch & vé"),
+        ),
+    ),
 )
+LEGACY_COMING_SOON_CATEGORIES = ("spa", "pet-spa", "hair-salon", "entertainment")
+SERVICE_MODES = {"dine_in", "takeaway", "delivery", "online_only"}
 
 
 class SeedValidationError(ValueError):

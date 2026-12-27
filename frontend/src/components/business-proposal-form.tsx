@@ -597,7 +597,9 @@ export function BusinessProposalForm({
                 }
                 options={categories.map((category) => ({
                   value: category.id,
-                  label: category.name,
+                  label: category.parent_id
+                    ? `${categories.find((parent) => parent.id === category.parent_id)?.name ?? ""} · ${category.name}`
+                    : `${category.name} (toàn nhóm)`,
                 }))}
                 placeholder="Chọn danh mục"
                 required

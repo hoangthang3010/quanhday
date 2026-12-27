@@ -21,10 +21,10 @@ export function MapSearchControls({
     <div aria-label="Bộ lọc bản đồ" className="flex flex-wrap items-center justify-center gap-1" role="group">
       <label
         className={`${fieldClassName} flex cursor-pointer items-center gap-1.5 px-2`}
-        title="Chỉ hiện quán đang mở"
+        title="Chỉ hiện địa điểm đang mở"
       >
         <input
-          aria-label="Chỉ hiện quán đang mở"
+          aria-label="Chỉ hiện địa điểm đang mở"
           checked={filters.open_now ?? false}
           className="size-3.5 accent-primary"
           onChange={(event) => onChange("open_now", event.target.checked ? true : undefined)}
@@ -49,8 +49,13 @@ export function MapSearchControls({
           keepOpenOnMapInteraction
           onValueChange={(value) => onChange("category", value || undefined)}
           options={[
-            { value: "", label: "Tất cả" },
-            ...categories.map((category) => ({ value: category.slug, label: category.name })),
+            { value: "", label: "Tất cả địa điểm" },
+            ...categories.map((category) => ({
+              value: category.slug,
+              label: category.parent_id
+                ? `${categories.find((parent) => parent.id === category.parent_id)?.name ?? ""} · ${category.name}`
+                : category.name,
+            })),
           ]}
           value={filters.category ?? ""}
         />

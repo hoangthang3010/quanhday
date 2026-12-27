@@ -3,9 +3,13 @@ import uuid
 from types import SimpleNamespace
 
 import pytest
+from sqlalchemy import select
 
 from app.scripts import seed
 from app.services.seed_import import (
+    CATEGORY_NAMES,
+    LEGACY_COMING_SOON_CATEGORIES,
+    SERVICE_CATEGORY_GROUPS,
     SeedValidationError,
     is_outside_ocean_park,
     parse_coordinates,
@@ -96,7 +100,7 @@ def test_new_business_has_required_fields_before_flush(monkeypatch):
     async def get_area(*_args):
         return area
 
-    monkeypatch.setattr(seed, "_ensure_coming_soon_categories", no_op)
+    monkeypatch.setattr(seed, "_ensure_category_catalog", no_op)
     monkeypatch.setattr(seed, "_get_or_create_category", get_category)
     monkeypatch.setattr(seed, "_get_or_create_area", get_area)
 
@@ -150,3 +154,83 @@ def test_new_business_has_required_fields_before_flush(monkeypatch):
     summary = asyncio.run(seed.import_records([row], ImportSession()))
 
     assert summary["added"] == 1
+
+
+def test_category_catalog_creates_services_and_preserves_food_parents():
+    class CategorySession:
+        def __init__(self):
+            food_parent_id = uuid.uuid4()
+            self.categories = {
+                "an-uong": seed.Category(
+                    id=food_parent_id,
+                    slug="an-uong",
+                    name="Ăn uống",
+                    sort_order=1,
+                ),
+                "cafe": seed.Category(
+                    id=uuid.uuid4(),
+                    parent_id=food_parent_id,
+                    slug="cafe",
+                    name="Cà phê cũ",
+                ),
+                "spa": seed.Category(
+                    id=uuid.uuid4(),
+                    slug="spa",
+                    name="Spa",
+                    coming_soon=True,
+                    is_active=True,
+                ),
+            }
+            self.food_parent_id = food_parent_id
+            self.food_child_parent_id = self.categories["cafe"].parent_id
+            self.pending = []
+
+        async def scalar(self, statement):
+            for criterion in statement._where_criteria:
+                if getattr(criterion.left, "key", None) == "slug":
+                    return self.categories.get(criterion.right.value)
+            raise AssertionError("Expected a category slug lookup.")
+
+        def add(self, category):
+            self.pending.append(category)
+
+        async def flush(self):
+            for category in self.pending:
+                if category.id is None:
+                    category.id = uuid.uuid4()
+                self.categories[category.slug] = category
+            self.pending.clear()
+
+    session = CategorySession()
+    asyncio.run(seed._ensure_category_catalog(session))
+
+    assert len(SERVICE_CATEGORY_GROUPS) == 10
+    assert sum(len(children) for _, _, children in SERVICE_CATEGORY_GROUPS) == 56
+    assert len(session.categories) == 1 + len(CATEGORY_NAMES) + 10 + 56 + 1
+    assert session.categories["an-uong"].sort_order == 1
+    assert session.categories["cafe"].parent_id == session.food_child_parent_id
+
+    shopping = session.categories["mua-sam"]
+    pharmacy = session.categories["hieu-thuoc"]
+    health = session.categories["suc-khoe"]
+    assert shopping.name == "Mua sắm"
+    assert shopping.sort_order == 2
+    assert pharmacy.name == "Hiệu thuốc"
+    assert pharmacy.parent_id == health.id
+    assert session.categories["spa"].coming_soon is False
+    assert session.categories["spa"].is_active is False
+    first_pass_ids = {
+        slug: category.id for slug, category in session.categories.items()
+    }
+    asyncio.run(seed._ensure_category_catalog(session))
+    assert len(session.categories) == len(first_pass_ids)
+    assert {slug: category.id for slug, category in session.categories.items()} == first_pass_ids
+
+
+def test_unknown_seed_category_is_not_silently_attached_to_food():
+    class EmptyCategorySession:
+        async def scalar(self, statement):
+            return None
+
+    with pytest.raises(SeedValidationError, match="chưa có trong taxonomy seed"):
+        asyncio.run(seed._get_or_create_category(EmptyCategorySession(), "unknown-service"))

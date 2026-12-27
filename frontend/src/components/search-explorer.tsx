@@ -144,11 +144,17 @@ export function SearchExplorer({
     return () => controller.abort();
   }, [filters, view]);
 
-  const foodCategory = categories.find((category) => category.slug === "an-uong");
-  const foodSubcategories = useMemo(
-    () => categories.filter((category) => category.parent_id === foodCategory?.id && !category.coming_soon),
-    [categories, foodCategory?.id],
-  );
+  const categoryOptions = useMemo(() => {
+    const availableCategories = categories.filter((category) => !category.coming_soon);
+    const categoriesById = new Map(availableCategories.map((category) => [category.id, category]));
+    return availableCategories.map((category) => {
+      const parent = category.parent_id ? categoriesById.get(category.parent_id) : undefined;
+      return {
+        value: category.slug,
+        label: parent ? `${parent.name} · ${category.name}` : category.name,
+      };
+    });
+  }, [categories]);
   const showOceanParkFocus = useMemo(
     () => areaIsInOceanPark(filters.area, areas),
     [areas, filters.area],
@@ -243,7 +249,7 @@ export function SearchExplorer({
       <div className="max-w-3xl">
         <Badge className="bg-primary/10 text-primary">OCEAN PARK · GIA LÂM</Badge>
         <p className="mt-2 text-sm text-muted-foreground sm:text-base">
-          Khám phá quán ăn, cà phê và những địa điểm quanh đây.
+          Tìm quán ăn, cửa hàng và dịch vụ quanh đây.
         </p>
       </div>
 
@@ -258,7 +264,7 @@ export function SearchExplorer({
                 const query = event.target.value || undefined;
                 setFilters((current) => ({ ...current, q: query, menu_q: undefined, page: 1 }));
               }}
-              placeholder="Tên quán, món ăn, địa chỉ..."
+              placeholder="Tên địa điểm, dịch vụ, địa chỉ..."
               value={filters.q ?? filters.menu_q ?? ""}
             />
           </label>
@@ -318,8 +324,8 @@ export function SearchExplorer({
             aria-label="Danh mục"
             onValueChange={(value) => updateFilter("category", value || undefined)}
             options={[
-              { value: "", label: "Tất cả ăn uống" },
-              ...foodSubcategories.map((category) => ({ value: category.slug, label: category.name })),
+              { value: "", label: "Tất cả địa điểm" },
+              ...categoryOptions,
             ]}
             value={filters.category ?? ""}
           />
@@ -386,7 +392,7 @@ export function SearchExplorer({
       {results && view === "map" && results.missing_location_count > 0 && filters.has_location !== false && (
         <div className="mt-4 rounded-xl border border-amber-300/70 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
           <p>
-            Có thêm <strong>{results.missing_location_count} quán chưa có tọa độ</strong>, nên chưa hiển thị trên bản đồ.
+            Có thêm <strong>{results.missing_location_count} địa điểm chưa có tọa độ</strong>, nên chưa hiển thị trên bản đồ.
             <button
               className="ml-2 inline-flex cursor-pointer font-semibold text-amber-900 underline decoration-amber-700 underline-offset-2 hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 dark:text-amber-100 dark:decoration-amber-200 dark:hover:text-white"
               onClick={showBusinessesWithoutLocation}
@@ -403,7 +409,7 @@ export function SearchExplorer({
           <p className="text-sm text-muted-foreground">
             {loading ? "Đang tìm địa điểm..." : `${results?.total ?? 0} địa điểm phù hợp`}
             {filters.lat !== undefined && results && results.missing_location_count > 0 && filters.has_location !== false
-              ? ` · ${results.missing_location_count} quán thiếu tọa độ không nằm trong kết quả gần bạn`
+              ? ` · ${results.missing_location_count} địa điểm thiếu tọa độ không nằm trong kết quả gần bạn`
               : ""}
           </p>
         </div>
@@ -449,7 +455,7 @@ export function SearchExplorer({
             bleedOnMobile
             controls={
               <MapSearchControls
-                categories={foodSubcategories}
+                categories={categories.filter((category) => !category.coming_soon)}
                 filters={filters}
                 onChange={updateFilter}
               />
@@ -475,7 +481,7 @@ export function SearchExplorer({
           </div>
         ) : !error ? (
           <EmptyState
-            title={filters.has_location === false ? "Không còn quán thiếu tọa độ" : undefined}
+            title={filters.has_location === false ? "Không còn địa điểm thiếu tọa độ" : undefined}
             description={filters.has_location === false ? "Tất cả địa điểm hiện có đã được định vị." : undefined}
           />
         ) : null}

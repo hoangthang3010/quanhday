@@ -5,8 +5,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
-  title: "Tìm địa điểm ăn uống tại Ocean Park",
-  description: "Tìm quán ăn, cà phê và địa điểm ăn uống tại Vinhomes Ocean Park, Gia Lâm.",
+  title: "Tìm quán ăn, cửa hàng và dịch vụ tại Ocean Park",
+  description: "Tìm quán ăn, cửa hàng và dịch vụ tại Vinhomes Ocean Park, Gia Lâm.",
   alternates: { canonical: "/search" },
 };
 

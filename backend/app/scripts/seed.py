@@ -4,6 +4,7 @@ import json
 import sys
 from pathlib import Path
 from typing import Any
+from uuid import UUID
 
 from geoalchemy2 import Geometry, WKTElement
 from sqlalchemy import cast, func, select
@@ -13,7 +14,8 @@ from app.db.session import SessionLocal
 from app.models import Area, Business, BusinessHour, BusinessImage, Category, MenuItem
 from app.services.seed_import import (
     CATEGORY_NAMES,
-    COMING_SOON_CATEGORIES,
+    LEGACY_COMING_SOON_CATEGORIES,
+    SERVICE_CATEGORY_GROUPS,
     SeedValidationError,
     is_outside_ocean_park,
     validate_records,
@@ -29,22 +31,10 @@ def load_records(path: Path) -> list[dict[str, Any]]:
 
 
 async def _get_or_create_category(session: AsyncSession, slug: str) -> Category:
-    root = await session.scalar(select(Category).where(Category.slug == "an-uong"))
-    if root is None:
-        root = Category(slug="an-uong", name="Ăn uống", sort_order=1)
-        session.add(root)
-        await session.flush()
     category = await session.scalar(select(Category).where(Category.slug == slug))
-    if category is None:
-        category = Category(
-            slug=slug,
-            name=CATEGORY_NAMES.get(slug, slug.replace("-", " ").title()),
-            parent_id=root.id,
-            sort_order=10,
-        )
-        session.add(category)
-        await session.flush()
-    return category
+    if category is not None:
+        return category
+    raise SeedValidationError(f"Danh mục {slug!r} chưa có trong taxonomy seed.")
 
 
 async def _get_or_create_area(session: AsyncSession, slug: str) -> Area:
@@ -56,19 +46,87 @@ async def _get_or_create_area(session: AsyncSession, slug: str) -> Area:
     return area
 
 
-async def _ensure_coming_soon_categories(session: AsyncSession) -> None:
-    for slug, name, sort_order in COMING_SOON_CATEGORIES:
-        category = await session.scalar(select(Category).where(Category.slug == slug))
-        if category is None:
-            session.add(
-                Category(
-                    slug=slug,
-                    name=name,
-                    coming_soon=True,
-                    is_active=True,
-                    sort_order=sort_order,
-                )
+async def _find_category(session: AsyncSession, slug: str) -> Category | None:
+    return await session.scalar(select(Category).where(Category.slug == slug))
+
+
+async def _ensure_category(
+    session: AsyncSession,
+    slug: str,
+    name: str,
+    sort_order: int,
+    parent_id: UUID | None = None,
+    *,
+    preserve_parent: bool = False,
+) -> Category:
+    category = await _find_category(session, slug)
+    if category is None:
+        category = Category(
+            slug=slug,
+            name=name,
+            parent_id=parent_id,
+            is_active=True,
+            coming_soon=False,
+            sort_order=sort_order,
+        )
+        session.add(category)
+        await session.flush()
+        return category
+
+    category.name = name
+    category.is_active = True
+    category.coming_soon = False
+    category.sort_order = sort_order
+    if not preserve_parent:
+        category.parent_id = parent_id
+    return category
+
+
+async def _ensure_category_catalog(session: AsyncSession) -> None:
+    food_root = await _find_category(session, "an-uong")
+    if food_root is None:
+        food_root = Category(slug="an-uong", name="Ăn uống", sort_order=1)
+        session.add(food_root)
+        await session.flush()
+    else:
+        food_root.name = "Ăn uống"
+        food_root.is_active = True
+        food_root.coming_soon = False
+        food_root.sort_order = 1
+
+    for index, (slug, name) in enumerate(CATEGORY_NAMES.items(), start=1):
+        await _ensure_category(
+            session,
+            slug,
+            name,
+            10 + index,
+            food_root.id,
+            preserve_parent=True,
+        )
+
+    for parent_order, (parent_slug, parent_name, children) in enumerate(
+        SERVICE_CATEGORY_GROUPS, start=2
+    ):
+        parent = await _ensure_category(
+            session,
+            parent_slug,
+            parent_name,
+            parent_order,
+        )
+        for child_order, (child_slug, child_name) in enumerate(children, start=1):
+            await _ensure_category(
+                session,
+                child_slug,
+                child_name,
+                parent_order * 100 + child_order,
+                parent.id,
             )
+
+    for slug in LEGACY_COMING_SOON_CATEGORIES:
+        category = await _find_category(session, slug)
+        if category is not None:
+            category.coming_soon = False
+            category.is_active = False
 
 
 async def _same_record(session: AsyncSession, business: Business, row: dict[str, Any]) -> bool:
@@ -191,7 +249,7 @@ async def _replace_children(session: AsyncSession, business: Business, row: dict
 
 async def import_records(records: list[dict[str, Any]], session: AsyncSession) -> dict[str, int]:
     summary = {"total": len(records), "added": 0, "updated": 0, "skipped": 0, "without_location": 0}
-    await _ensure_coming_soon_categories(session)
+    await _ensure_category_catalog(session)
     for row in records:
         if row["lat"] is None:
             summary["without_location"] += 1
