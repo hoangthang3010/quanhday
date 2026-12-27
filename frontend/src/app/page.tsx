@@ -57,7 +57,7 @@ export default async function HomePage() {
     <>
       <SiteHeader />
       <main className="pb-6">
-        <section className="border-b border-amber-300/70 bg-amber-100/70 dark:border-amber-900/70 dark:bg-amber-950/25">
+        <section className="border-b border-border/70 bg-secondary/30">
           <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:px-6 sm:py-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0">
               <p className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
@@ -132,7 +132,7 @@ export default async function HomePage() {
           </a>
         </section>
 
-        <section className="border-y border-amber-200/80 bg-amber-50/70 dark:border-amber-950 dark:bg-amber-950/20">
+        <section className="border-y border-border/70 bg-background">
           <div
             aria-label="Danh mục ăn uống"
             className="mx-auto max-w-7xl px-4 pb-1 pt-4 sm:px-6 sm:pt-5"
@@ -181,9 +181,9 @@ export default async function HomePage() {
         </section>
 
         <section aria-labelledby="quality-complaint-title" className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-7">
-          <div className="flex flex-col gap-4 rounded-2xl border border-amber-300/80 bg-amber-50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:border-amber-900 dark:bg-amber-950/30">
+          <div className="flex flex-col gap-4 rounded-2xl border border-amber-200/70 bg-amber-50/40 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5 dark:border-amber-950/70 dark:bg-amber-950/15">
             <div className="flex items-start gap-3">
-              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-200 text-amber-900 dark:bg-amber-900 dark:text-amber-100">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-100">
                 <TriangleAlert aria-hidden="true" className="size-5" />
               </span>
               <div>
