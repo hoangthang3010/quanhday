@@ -1,0 +1,332 @@
+[
+ {
+  "name": "Mua sắm",
+  "parent": null,
+  "slug": "mua-sam"
+ },
+ {
+  "name": "Siêu thị",
+  "parent": "mua-sam",
+  "slug": "sieu-thi"
+ },
+ {
+  "name": "Tạp hóa / Mini mart",
+  "parent": "mua-sam",
+  "slug": "tap-hoa"
+ },
+ {
+  "name": "Thực phẩm sạch / Chợ",
+  "parent": "mua-sam",
+  "slug": "thuc-pham-sach"
+ },
+ {
+  "name": "Mẹ và bé",
+  "parent": "mua-sam",
+  "slug": "me-va-be"
+ },
+ {
+  "name": "Thời trang",
+  "parent": "mua-sam",
+  "slug": "thoi-trang"
+ },
+ {
+  "name": "Điện máy / Điện thoại",
+  "parent": "mua-sam",
+  "slug": "dien-may-dien-thoai"
+ },
+ {
+  "name": "Nhà sách / Văn phòng phẩm",
+  "parent": "mua-sam",
+  "slug": "nha-sach"
+ },
+ {
+  "name": "Hoa / Quà tặng",
+  "parent": "mua-sam",
+  "slug": "hoa-qua-tang"
+ },
+ {
+  "name": "Nội thất / Đồ gia dụng",
+  "parent": "mua-sam",
+  "slug": "noi-that-gia-dung"
+ },
+ {
+  "name": "Sức khỏe",
+  "parent": null,
+  "slug": "suc-khoe"
+ },
+ {
+  "name": "Hiệu thuốc",
+  "parent": "suc-khoe",
+  "slug": "hieu-thuoc"
+ },
+ {
+  "name": "Phòng khám",
+  "parent": "suc-khoe",
+  "slug": "phong-kham"
+ },
+ {
+  "name": "Nha khoa",
+  "parent": "suc-khoe",
+  "slug": "nha-khoa"
+ },
+ {
+  "name": "Mắt kính",
+  "parent": "suc-khoe",
+  "slug": "mat-kinh"
+ },
+ {
+  "name": "Vật lý trị liệu",
+  "parent": "suc-khoe",
+  "slug": "vat-ly-tri-lieu"
+ },
+ {
+  "name": "Xét nghiệm / Tiêm chủng",
+  "parent": "suc-khoe",
+  "slug": "xet-nghiem-tiem-chung"
+ },
+ {
+  "name": "Làm đẹp",
+  "parent": null,
+  "slug": "lam-dep"
+ },
+ {
+  "name": "Tóc / Barber",
+  "parent": "lam-dep",
+  "slug": "toc"
+ },
+ {
+  "name": "Nail / Mi",
+  "parent": "lam-dep",
+  "slug": "nail-mi"
+ },
+ {
+  "name": "Spa / Massage",
+  "parent": "lam-dep",
+  "slug": "spa-massage"
+ },
+ {
+  "name": "Thẩm mỹ / Skincare",
+  "parent": "lam-dep",
+  "slug": "tham-my"
+ },
+ {
+  "name": "Phun xăm",
+  "parent": "lam-dep",
+  "slug": "phun-xam"
+ },
+ {
+  "name": "Thú cưng",
+  "parent": null,
+  "slug": "thu-cung"
+ },
+ {
+  "name": "Spa pet / Grooming",
+  "parent": "thu-cung",
+  "slug": "spa-pet"
+ },
+ {
+  "name": "Thú y",
+  "parent": "thu-cung",
+  "slug": "thu-y"
+ },
+ {
+  "name": "Pet shop",
+  "parent": "thu-cung",
+  "slug": "pet-shop"
+ },
+ {
+  "name": "Sửa chữa & nhà cửa",
+  "parent": null,
+  "slug": "sua-chua-nha-cua"
+ },
+ {
+  "name": "Thợ điện nước",
+  "parent": "sua-chua-nha-cua",
+  "slug": "tho-dien-nuoc"
+ },
+ {
+  "name": "Sửa điều hòa",
+  "parent": "sua-chua-nha-cua",
+  "slug": "sua-dieu-hoa"
+ },
+ {
+  "name": "Sửa khóa",
+  "parent": "sua-chua-nha-cua",
+  "slug": "sua-khoa"
+ },
+ {
+  "name": "Sửa đồ gia dụng",
+  "parent": "sua-chua-nha-cua",
+  "slug": "sua-do-gia-dung"
+ },
+ {
+  "name": "Thợ mộc / Nội thất",
+  "parent": "sua-chua-nha-cua",
+  "slug": "tho-moc-noi-that"
+ },
+ {
+  "name": "Vệ sinh nhà / Sofa / Nệm",
+  "parent": "sua-chua-nha-cua",
+  "slug": "ve-sinh-nha"
+ },
+ {
+  "name": "Diệt côn trùng",
+  "parent": "sua-chua-nha-cua",
+  "slug": "diet-con-trung"
+ },
+ {
+  "name": "Chuyển nhà",
+  "parent": "sua-chua-nha-cua",
+  "slug": "chuyen-nha"
+ },
+ {
+  "name": "Giặt là & may mặc",
+  "parent": null,
+  "slug": "giat-la-may-mac"
+ },
+ {
+  "name": "Giặt là / Giặt khô",
+  "parent": "giat-la-may-mac",
+  "slug": "giat-la"
+ },
+ {
+  "name": "May đo / Sửa quần áo",
+  "parent": "giat-la-may-mac",
+  "slug": "may-do-sua-quan-ao"
+ },
+ {
+  "name": "Sửa giày / Túi",
+  "parent": "giat-la-may-mac",
+  "slug": "sua-giay-tui"
+ },
+ {
+  "name": "Xe cộ",
+  "parent": null,
+  "slug": "xe-co"
+ },
+ {
+  "name": "Sửa xe máy",
+  "parent": "xe-co",
+  "slug": "sua-xe-may"
+ },
+ {
+  "name": "Gara ô tô",
+  "parent": "xe-co",
+  "slug": "gara-o-to"
+ },
+ {
+  "name": "Rửa xe",
+  "parent": "xe-co",
+  "slug": "rua-xe"
+ },
+ {
+  "name": "Thuê xe",
+  "parent": "xe-co",
+  "slug": "thue-xe"
+ },
+ {
+  "name": "Giáo dục",
+  "parent": null,
+  "slug": "giao-duc"
+ },
+ {
+  "name": "Mầm non",
+  "parent": "giao-duc",
+  "slug": "mam-non"
+ },
+ {
+  "name": "Trung tâm tiếng Anh",
+  "parent": "giao-duc",
+  "slug": "tieng-anh"
+ },
+ {
+  "name": "Học thêm / Luyện thi",
+  "parent": "giao-duc",
+  "slug": "hoc-them"
+ },
+ {
+  "name": "Năng khiếu",
+  "parent": "giao-duc",
+  "slug": "nang-khieu"
+ },
+ {
+  "name": "Gia sư",
+  "parent": "giao-duc",
+  "slug": "gia-su"
+ },
+ {
+  "name": "Thể thao & giải trí",
+  "parent": null,
+  "slug": "the-thao-giai-tri"
+ },
+ {
+  "name": "Gym",
+  "parent": "the-thao-giai-tri",
+  "slug": "gym"
+ },
+ {
+  "name": "Yoga / Pilates",
+  "parent": "the-thao-giai-tri",
+  "slug": "yoga-pilates"
+ },
+ {
+  "name": "Bể bơi",
+  "parent": "the-thao-giai-tri",
+  "slug": "be-boi"
+ },
+ {
+  "name": "Sân thể thao",
+  "parent": "the-thao-giai-tri",
+  "slug": "san-the-thao"
+ },
+ {
+  "name": "Karaoke",
+  "parent": "the-thao-giai-tri",
+  "slug": "karaoke"
+ },
+ {
+  "name": "Bi-a",
+  "parent": "the-thao-giai-tri",
+  "slug": "bi-a"
+ },
+ {
+  "name": "Khu vui chơi trẻ em",
+  "parent": "the-thao-giai-tri",
+  "slug": "khu-vui-choi-tre-em"
+ },
+ {
+  "name": "Dịch vụ khác",
+  "parent": null,
+  "slug": "dich-vu-khac"
+ },
+ {
+  "name": "Ngân hàng / ATM",
+  "parent": "dich-vu-khac",
+  "slug": "ngan-hang-atm"
+ },
+ {
+  "name": "Bưu điện / Chuyển phát",
+  "parent": "dich-vu-khac",
+  "slug": "buu-dien-chuyen-phat"
+ },
+ {
+  "name": "In ấn / Photo",
+  "parent": "dich-vu-khac",
+  "slug": "in-an-photo"
+ },
+ {
+  "name": "Chụp ảnh",
+  "parent": "dich-vu-khac",
+  "slug": "chup-anh"
+ },
+ {
+  "name": "Bất động sản",
+  "parent": "dich-vu-khac",
+  "slug": "bat-dong-san"
+ },
+ {
+  "name": "Du lịch / Vé",
+  "parent": "dich-vu-khac",
+  "slug": "du-lich-ve"
+ }
+]
