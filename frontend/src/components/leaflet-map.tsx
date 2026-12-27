@@ -2,7 +2,7 @@
 
 import L from "leaflet";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -89,8 +89,15 @@ function businessMarkerIcon(business: Business, groupSize = 1) {
   });
 }
 
-function BoundsReporter({ onChange }: { onChange?: (bounds: MapBounds) => void }) {
+function BoundsReporter({
+  initialBounds,
+  onChange,
+}: {
+  initialBounds?: MapBounds;
+  onChange?: (bounds: MapBounds) => void;
+}) {
   const ignoreAutoPanBoundsChange = useRef(false);
+  const restoredInitialBounds = useRef(false);
   const map = useMapEvents({
     autopanstart: () => {
       ignoreAutoPanBoundsChange.current = true;
@@ -111,6 +118,16 @@ function BoundsReporter({ onChange }: { onChange?: (bounds: MapBounds) => void }
   });
 
   useEffect(() => {
+    if (!restoredInitialBounds.current && initialBounds) {
+      restoredInitialBounds.current = true;
+      map.fitBounds(
+        [
+          [initialBounds.south, initialBounds.west],
+          [initialBounds.north, initialBounds.east],
+        ],
+        { animate: false },
+      );
+    }
     const bounds = map.getBounds();
     onChange?.({
       west: bounds.getWest(),
@@ -118,7 +135,18 @@ function BoundsReporter({ onChange }: { onChange?: (bounds: MapBounds) => void }
       east: bounds.getEast(),
       north: bounds.getNorth(),
     });
-  }, [map, onChange]);
+  }, [initialBounds, map, onChange]);
+
+  return null;
+}
+
+function ZoomReporter({ onChange }: { onChange: (zoom: number) => void }) {
+  const map = useMap();
+  useMapEvents({
+    zoomend: () => onChange(map.getZoom()),
+  });
+
+  useEffect(() => onChange(map.getZoom()), [map, onChange]);
 
   return null;
 }
@@ -250,6 +278,7 @@ function MapActions({
 export function LeafletMap({
   businesses,
   onBoundsChange,
+  initialBounds,
   center,
   distanceFrom,
   radiusM,
@@ -259,6 +288,7 @@ export function LeafletMap({
 }: {
   businesses: Business[];
   onBoundsChange?: (bounds: MapBounds) => void;
+  initialBounds?: MapBounds;
   center?: [number, number];
   distanceFrom?: [number, number];
   radiusM?: number;
@@ -268,6 +298,7 @@ export function LeafletMap({
 }) {
   const mapCenter: [number, number] = center ?? [20.9955, 105.9455];
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [zoom, setZoom] = useState(16);
   const [isMobile, setIsMobile] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches,
   );
@@ -276,7 +307,11 @@ export function LeafletMap({
   const mobileDialogRef = useRef<HTMLDialogElement>(null);
   const distanceOrigin = distanceFrom ?? userLocation;
   const reportBounds = useCallback((bounds: MapBounds) => onBoundsChange?.(bounds), [onBoundsChange]);
-  const businessGroups = groupBusinessesByLocation(businesses);
+  const reportZoom = useCallback((nextZoom: number) => setZoom(nextZoom), []);
+  const businessGroups = useMemo(
+    () => groupBusinessesByLocation(businesses, zoom),
+    [businesses, zoom],
+  );
 
   useEffect(() => {
     const mobileQuery = window.matchMedia("(max-width: 767px)");
@@ -326,7 +361,8 @@ export function LeafletMap({
         maxZoom={22}
         url="https://tile.openstreetmap.de/{z}/{x}/{y}.png"
       />
-      <BoundsReporter onChange={reportBounds} />
+      <BoundsReporter initialBounds={initialBounds} onChange={reportBounds} />
+      <ZoomReporter onChange={reportZoom} />
       <MapActions
         onLocationChange={setUserLocation}
         radiusM={radiusM}
@@ -347,7 +383,7 @@ export function LeafletMap({
       {businessGroups.map((group) => {
         const business = group[0];
         const groupTitle = group.length > 1
-          ? `${group.length} địa điểm cùng vị trí`
+          ? `${group.length} địa điểm gần nhau`
           : `${getCategoryLabel(business)} · ${business.name}`;
         return (
           <Marker
@@ -496,7 +532,7 @@ function BusinessGroupSelector({
     <div className="w-full space-y-2">
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm font-semibold" id={titleId}>
-          Có {businesses.length} địa điểm cùng vị trí. Chọn một địa điểm:
+          Có {businesses.length} địa điểm gần nhau. Chọn một địa điểm:
         </p>
         {onClose && (
           <Button
@@ -663,12 +699,25 @@ function hasCoordinates(business: Business): business is LocatedBusiness {
   return business.has_location && business.lat !== null && business.lng !== null;
 }
 
-function groupBusinessesByLocation(businesses: Business[]): LocatedBusiness[][] {
+function groupBusinessesByLocation(businesses: Business[], zoom: number): LocatedBusiness[][] {
   const groups = new Map<string, LocatedBusiness[]>();
+  const worldPixelSize = 256 * 2 ** zoom;
+  const clusterPixelSize = 64;
 
   for (const business of businesses) {
     if (!hasCoordinates(business)) continue;
-    const key = `${business.lat},${business.lng}`;
+    const latitude = Math.max(-85.05112878, Math.min(85.05112878, business.lat));
+    const latitudeRadians = (latitude * Math.PI) / 180;
+    const x = ((business.lng + 180) / 360) * worldPixelSize;
+    const y =
+      ((1 -
+        Math.log(
+          (1 + Math.sin(latitudeRadians)) / (1 - Math.sin(latitudeRadians)),
+        ) /
+          (2 * Math.PI)) /
+        2) *
+      worldPixelSize;
+    const key = `${Math.floor(x / clusterPixelSize)},${Math.floor(y / clusterPixelSize)}`;
     const group = groups.get(key);
     if (group) {
       group.push(business);

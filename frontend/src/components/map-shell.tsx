@@ -18,6 +18,7 @@ type MapBounds = { west: number; south: number; east: number; north: number };
 export function MapShell({
   businesses,
   onBoundsChange,
+  initialBounds,
   center,
   distanceFrom,
   radiusM,
@@ -28,6 +29,7 @@ export function MapShell({
 }: {
   businesses: Business[];
   onBoundsChange?: (bounds: MapBounds) => void;
+  initialBounds?: MapBounds;
   center?: [number, number];
   distanceFrom?: [number, number];
   radiusM?: number;
@@ -46,6 +48,7 @@ export function MapShell({
         businesses={businesses}
         center={center}
         distanceFrom={distanceFrom}
+        initialBounds={initialBounds}
         onBoundsChange={onBoundsChange}
         radiusM={radiusM}
         showOceanParkFocus={showOceanParkFocus}

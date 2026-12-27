@@ -2,6 +2,7 @@
 
 import { AlertCircle, ChevronDown, LocateFixed, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { BusinessCard } from "@/components/business-card";
@@ -18,10 +19,8 @@ import type { Area, BusinessFilters, BusinessPage, Category } from "@/lib/types"
 import { getGeolocationErrorMessage } from "@/lib/utils";
 
 type Props = {
-  initialQuery?: string;
-  initialMenuQuery?: string;
-  initialCategory?: string;
-  initialArea?: string;
+  initialFilters: BusinessFilters;
+  initialView: "list" | "map";
 };
 
 type MapBounds = { west: number; south: number; east: number; north: number };
@@ -41,25 +40,17 @@ function areaIsInOceanPark(slug: string | undefined, areas: Area[]) {
 }
 
 export function SearchExplorer({
-  initialQuery = "",
-  initialMenuQuery = "",
-  initialCategory = "",
-  initialArea = "",
+  initialFilters,
+  initialView,
 }: Props) {
-  const [filters, setFilters] = useState<BusinessFilters>({
-    q: initialQuery,
-    menu_q: initialMenuQuery,
-    category: initialCategory,
-    area: initialArea,
-    sort: "name",
-    page: 1,
-    page_size: 24,
-  });
+  const pathname = usePathname();
+  const router = useRouter();
+  const [filters, setFilters] = useState<BusinessFilters>(initialFilters);
   const [categories, setCategories] = useState<Category[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const [results, setResults] = useState<BusinessPage | null>(null);
   const [mapBusinesses, setMapBusinesses] = useState<BusinessPage["items"]>([]);
-  const [view, setView] = useState<"list" | "map">("map");
+  const [view, setView] = useState<"list" | "map">(initialView);
   const [showAdditionalFilters, setShowAdditionalFilters] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -106,7 +97,42 @@ export function SearchExplorer({
   }, [filters]);
 
   useEffect(() => {
-    if (view !== "map") return;
+    const timer = window.setTimeout(() => {
+      const params = new URLSearchParams();
+      for (const [key, value] of Object.entries(filters)) {
+        if (value === undefined || value === null || value === "") continue;
+        if (
+          (key === "area" && value === "ocean-park") ||
+          (key === "sort" && value === "name") ||
+          (key === "page" && value === 1) ||
+          (key === "page_size" && value === 24)
+        ) {
+          continue;
+        }
+        params.set(key, String(value));
+      }
+      if (view !== "map") params.set("view", view);
+
+      const query = params.toString();
+      const nextUrl = query ? `${pathname}?${query}` : pathname;
+      if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+        router.replace(nextUrl, { scroll: false });
+      }
+    }, 250);
+
+    return () => window.clearTimeout(timer);
+  }, [filters, pathname, router, view]);
+
+  useEffect(() => {
+    if (
+      view !== "map" ||
+      filters.west === undefined ||
+      filters.south === undefined ||
+      filters.east === undefined ||
+      filters.north === undefined
+    ) {
+      return;
+    }
 
     const controller = new AbortController();
     const loadMapBusinesses = async () => {
@@ -160,6 +186,18 @@ export function SearchExplorer({
     [areas, filters.area],
   );
   const pageCount = results ? Math.max(1, Math.ceil(results.total / results.page_size)) : 1;
+  const initialBounds =
+    filters.west !== undefined &&
+    filters.south !== undefined &&
+    filters.east !== undefined &&
+    filters.north !== undefined
+      ? {
+          west: filters.west,
+          south: filters.south,
+          east: filters.east,
+          north: filters.north,
+        }
+      : undefined;
 
   const updateFilter = useCallback(
     <K extends keyof BusinessFilters>(key: K, value: BusinessFilters[K]) => {
@@ -449,6 +487,7 @@ export function SearchExplorer({
             businesses={mapBusinesses}
             center={filters.lat !== undefined && filters.lng !== undefined ? [filters.lat, filters.lng] : undefined}
             distanceFrom={filters.lat !== undefined && filters.lng !== undefined ? [filters.lat, filters.lng] : undefined}
+            initialBounds={initialBounds}
             onBoundsChange={handleMapBounds}
             radiusM={filters.lat !== undefined ? filters.radius_m : undefined}
             showOceanParkFocus={showOceanParkFocus}
