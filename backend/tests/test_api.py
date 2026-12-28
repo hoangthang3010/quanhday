@@ -5,11 +5,13 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import pytest
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
-from fastapi import HTTPException
 from pydantic import ValidationError
+from starlette.middleware.cors import CORSMiddleware
 
 from app.core.security import get_admin_user, get_business_manager
+from app.core.rate_limit import PUBLIC_DEVICE_COOKIE, PublicDataRateLimitMiddleware
 from app.db.session import get_session
 from app.main import app
 from app.routers import management, public
@@ -17,6 +19,179 @@ from app.schemas.management import BusinessCreateIn
 from app.schemas.public import BusinessOut, BusinessProposalCreateIn
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def avoid_database_calls_from_rate_limit_middleware(monkeypatch):
+    async def not_blacklisted(_device_hash):
+        return False
+
+    async def record_violation(_device_hash):
+        return False
+
+    monkeypatch.setattr(
+        PublicDataRateLimitMiddleware,
+        "_is_device_blacklisted",
+        staticmethod(not_blacklisted),
+    )
+    monkeypatch.setattr(
+        PublicDataRateLimitMiddleware,
+        "_record_device_violation",
+        staticmethod(record_violation),
+    )
+
+
+def test_public_data_rate_limiter_rejects_bursts_and_expires_old_requests():
+    now = [0.0]
+    limiter = PublicDataRateLimitMiddleware(
+        app,
+        api_prefix="/api/v1",
+        max_requests=2,
+        window_seconds=60,
+        clock=lambda: now[0],
+    )
+
+    assert limiter._allow_request("192.0.2.1", now[0]) == (True, 0)
+    assert limiter._allow_request("192.0.2.1", now[0]) == (True, 0)
+    assert limiter._allow_request("192.0.2.1", now[0]) == (False, 60)
+
+    now[0] = 60.0
+    assert limiter._allow_request("192.0.2.1", now[0]) == (True, 0)
+
+
+@pytest.mark.parametrize(
+    ("method", "path", "expected"),
+    [
+        ("GET", "/api/v1/businesses", True),
+        ("GET", "/api/v1/businesses/slug", True),
+        ("GET", "/api/v1/businesses/id/menu", True),
+        ("POST", "/api/v1/businesses", False),
+        ("GET", "/api/v1/categories", False),
+        ("GET", "/api/v1/businesses-extra", False),
+    ],
+)
+def test_public_data_rate_limiter_only_matches_business_reads(method, path, expected):
+    limiter = PublicDataRateLimitMiddleware(app, api_prefix="/api/v1")
+    request = client.build_request(method, path)
+
+    assert limiter._is_public_data_request(request) is expected
+
+
+def test_public_data_rate_limiter_uses_cloudflare_client_ip_when_valid():
+    limiter = PublicDataRateLimitMiddleware(app, api_prefix="/api/v1")
+    request = SimpleNamespace(
+        headers={"cf-connecting-ip": "2001:db8::1"},
+        client=SimpleNamespace(host="127.0.0.1"),
+    )
+
+    assert limiter._client_ip(request) == "2001:db8::1"
+
+
+def test_public_business_endpoint_returns_429_with_retry_after_and_cors(monkeypatch):
+    async def not_blacklisted(_device_hash):
+        return False
+
+    async def record_violation(_device_hash):
+        return False
+
+    monkeypatch.setattr(
+        PublicDataRateLimitMiddleware,
+        "_is_device_blacklisted",
+        staticmethod(not_blacklisted),
+    )
+    monkeypatch.setattr(
+        PublicDataRateLimitMiddleware,
+        "_record_device_violation",
+        staticmethod(record_violation),
+    )
+
+    rate_limited_app = FastAPI()
+    rate_limited_app.add_middleware(
+        PublicDataRateLimitMiddleware,
+        api_prefix="/api/v1",
+        max_requests=1,
+        clock=lambda: 0.0,
+    )
+    rate_limited_app.add_middleware(
+        CORSMiddleware,
+        allow_origins=["http://localhost:3000"],
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @rate_limited_app.get("/api/v1/businesses")
+    async def businesses():
+        return {"items": []}
+
+    rate_limited_client = TestClient(rate_limited_app)
+    first_response = rate_limited_client.get("/api/v1/businesses")
+    assert first_response.status_code == 200
+    assert PUBLIC_DEVICE_COOKIE in first_response.headers["set-cookie"]
+
+    response = rate_limited_client.get(
+        "/api/v1/businesses",
+        headers={"Origin": "http://localhost:3000"},
+    )
+    assert response.status_code == 429
+    assert response.headers["retry-after"] == "60"
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+
+
+def test_browser_is_permanently_blocked_after_three_distinct_rate_limit_incidents(monkeypatch):
+    blocked_devices = set()
+    violations = {}
+    last_violation_at = {}
+    now = [0.0]
+
+    async def is_blacklisted(device_hash):
+        return device_hash in blocked_devices
+
+    async def record_violation(device_hash):
+        if now[0] - last_violation_at.get(device_hash, float("-inf")) >= 300:
+            violations[device_hash] = violations.get(device_hash, 0) + 1
+            last_violation_at[device_hash] = now[0]
+        if violations[device_hash] >= 3:
+            blocked_devices.add(device_hash)
+            return True
+        return False
+
+    monkeypatch.setattr(
+        PublicDataRateLimitMiddleware,
+        "_is_device_blacklisted",
+        staticmethod(is_blacklisted),
+    )
+    monkeypatch.setattr(
+        PublicDataRateLimitMiddleware,
+        "_record_device_violation",
+        staticmethod(record_violation),
+    )
+
+    rate_limited_app = FastAPI()
+    rate_limited_app.add_middleware(
+        PublicDataRateLimitMiddleware,
+        api_prefix="/api/v1",
+        max_requests=1,
+        clock=lambda: now[0],
+    )
+
+    @rate_limited_app.get("/api/v1/businesses")
+    async def businesses():
+        return {"items": []}
+
+    rate_limited_client = TestClient(rate_limited_app)
+    assert rate_limited_client.get("/api/v1/businesses").status_code == 200
+    assert rate_limited_client.get("/api/v1/businesses").status_code == 429
+    assert rate_limited_client.get("/api/v1/businesses").status_code == 429
+
+    now[0] = 300.0
+    assert rate_limited_client.get("/api/v1/businesses").status_code == 200
+    assert rate_limited_client.get("/api/v1/businesses").status_code == 429
+
+    now[0] = 600.0
+    assert rate_limited_client.get("/api/v1/businesses").status_code == 200
+    assert rate_limited_client.get("/api/v1/businesses").status_code == 403
+    assert rate_limited_client.get("/api/v1/businesses").status_code == 403
+    assert rate_limited_client.get("/api/v1/businesses").status_code == 403
 
 
 @pytest.mark.parametrize("role", ["owner", "admin"])

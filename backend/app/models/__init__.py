@@ -8,6 +8,7 @@ from app.models.entities import (
     Category,
     MenuItem,
     OcrVocabularyTerm,
+    PublicDeviceAbuse,
     RefreshToken,
     User,
 )
@@ -22,6 +23,7 @@ __all__ = [
     "Category",
     "MenuItem",
     "OcrVocabularyTerm",
+    "PublicDeviceAbuse",
     "RefreshToken",
     "User",
 ]

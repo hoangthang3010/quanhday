@@ -129,6 +129,16 @@ class OcrVocabularyTerm(TimestampMixin, Base):
     normalized_term: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
 
 
+class PublicDeviceAbuse(Base):
+    __tablename__ = "public_device_abuse"
+
+    device_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    violations: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")
+    window_started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    last_violation_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    blocked_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+
+
 class Business(TimestampMixin, Base):
     __tablename__ = "businesses"
 

@@ -70,6 +70,24 @@ that have not opened yet today and those without configured hours. Responses
 also include `opening_status` (`open`, `not_yet_open`, `closed`, or `unknown`);
 detail endpoints can still describe a closed business.
 
+Public business data reads (`GET /api/v1/businesses` and its detail/menu routes)
+are limited to 60 requests per minute per client IP. Excess requests receive
+HTTP 429 and a `Retry-After` header. The API issues an HTTP-only browser cookie
+and stores only its SHA-256 hash. A browser is permanently blacklisted after
+three separate rate-limit incidents within 24 hours; repeated 429 responses
+within five minutes count as one incident. Deleting the cookie or changing
+browsers can bypass this device identification, and User-Agent is not treated
+as a unique device identifier. Remove a blocked entry from
+`public_device_abuse` to unblock it.
+
+The IP rate limit is in-process and assumes one API worker; use a shared rate
+limiter or an edge/WAF rule if scaling to multiple workers or replicas. The
+device blacklist is stored in the database and persists across restarts.
+Rate limiting slows bulk collection but cannot prevent copying public data.
+When behind Cloudflare, the API uses the validated `CF-Connecting-IP` address
+when syntactically valid; restrict direct origin access so clients cannot
+spoof that header.
+
 Address search is publicly available through `/api/v1/geocoding/search`;
 typeahead suggestions use `/api/v1/geocoding/suggest` via Photon because public
 Nominatim does not permit autocomplete. Both are cached and serialized to at
