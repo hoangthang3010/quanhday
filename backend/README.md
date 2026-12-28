@@ -80,6 +80,11 @@ browsers can bypass this device identification, and User-Agent is not treated
 as a unique device identifier. Remove a blocked entry from
 `public_device_abuse` to unblock it.
 
+Map viewport searches that include all four bounds (`west`, `south`, `east`,
+`north`) use a separate limit of 600 requests per minute per IP, so panning the
+map does not consume the regular 60-request quota. The separate ceiling still
+limits automated bulk requests using viewport queries.
+
 The IP rate limit is in-process and assumes one API worker; use a shared rate
 limiter or an edge/WAF rule if scaling to multiple workers or replicas. The
 device blacklist is stored in the database and persists across restarts.

@@ -19,6 +19,7 @@ from app.models import PublicDeviceAbuse
 
 PUBLIC_DATA_RATE_LIMIT = 60
 PUBLIC_DATA_RATE_WINDOW_SECONDS = 60
+MAP_VIEWPORT_RATE_LIMIT = 600
 PUBLIC_DEVICE_COOKIE = "quanhday_device"
 PUBLIC_DEVICE_COOKIE_MAX_AGE = 365 * 24 * 60 * 60
 PUBLIC_DEVICE_VIOLATION_LIMIT = 3
@@ -42,6 +43,7 @@ class PublicDataRateLimitMiddleware(BaseHTTPMiddleware):
         self.window_seconds = window_seconds
         self.clock = clock
         self.requests: dict[str, deque[float]] = defaultdict(deque)
+        self.map_viewport_requests: dict[str, deque[float]] = defaultdict(deque)
         self.last_cleanup = 0.0
 
     def _is_public_data_request(self, request: Request) -> bool:
@@ -50,6 +52,13 @@ class PublicDataRateLimitMiddleware(BaseHTTPMiddleware):
         businesses_path = f"{self.api_prefix}/businesses"
         return request.url.path == businesses_path or request.url.path.startswith(
             f"{businesses_path}/"
+        )
+
+    def _is_map_viewport_request(self, request: Request) -> bool:
+        return (
+            request.method == "GET"
+            and request.url.path == f"{self.api_prefix}/businesses"
+            and {"west", "south", "east", "north"}.issubset(request.query_params.keys())
         )
 
     @staticmethod
@@ -146,22 +155,31 @@ class PublicDataRateLimitMiddleware(BaseHTTPMiddleware):
             path="/",
         )
 
-    def _allow_request(self, client_ip: str, now: float) -> tuple[bool, int]:
+    def _allow_request(
+        self,
+        client_ip: str,
+        now: float,
+        *,
+        map_viewport: bool = False,
+    ) -> tuple[bool, int]:
+        request_store = self.map_viewport_requests if map_viewport else self.requests
+        request_limit = MAP_VIEWPORT_RATE_LIMIT if map_viewport else self.max_requests
         if now - self.last_cleanup >= self.window_seconds:
             cutoff = now - self.window_seconds
-            for ip, timestamps in list(self.requests.items()):
-                while timestamps and timestamps[0] <= cutoff:
-                    timestamps.popleft()
-                if not timestamps:
-                    del self.requests[ip]
+            for store in (self.requests, self.map_viewport_requests):
+                for ip, timestamps in list(store.items()):
+                    while timestamps and timestamps[0] <= cutoff:
+                        timestamps.popleft()
+                    if not timestamps:
+                        del store[ip]
             self.last_cleanup = now
 
-        timestamps = self.requests[client_ip]
+        timestamps = request_store[client_ip]
         cutoff = now - self.window_seconds
         while timestamps and timestamps[0] <= cutoff:
             timestamps.popleft()
 
-        if len(timestamps) >= self.max_requests:
+        if len(timestamps) >= request_limit:
             retry_after = max(1, math.ceil(timestamps[0] + self.window_seconds - now))
             return False, retry_after
 
@@ -187,9 +205,16 @@ class PublicDataRateLimitMiddleware(BaseHTTPMiddleware):
             )
             return response
 
-        allowed, retry_after = self._allow_request(self._client_ip(request), self.clock())
+        map_viewport = self._is_map_viewport_request(request)
+        allowed, retry_after = self._allow_request(
+            self._client_ip(request), self.clock(), map_viewport=map_viewport
+        )
         if not allowed:
-            blacklisted = await self._record_device_violation(device_hash)
+            blacklisted = (
+                False
+                if map_viewport
+                else await self._record_device_violation(device_hash)
+            )
             response = JSONResponse(
                 status_code=403 if blacklisted else 429,
                 content={

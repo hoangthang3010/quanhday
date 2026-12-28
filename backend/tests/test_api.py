@@ -9,6 +9,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 from starlette.middleware.cors import CORSMiddleware
+from starlette.requests import Request
 
 from app.core.security import get_admin_user, get_business_manager
 from app.core.rate_limit import PUBLIC_DEVICE_COOKIE, PublicDataRateLimitMiddleware
@@ -59,6 +60,30 @@ def test_public_data_rate_limiter_rejects_bursts_and_expires_old_requests():
     assert limiter._allow_request("192.0.2.1", now[0]) == (True, 0)
 
 
+def test_map_viewport_requests_do_not_consume_regular_ip_quota():
+    rate_limited_app = FastAPI()
+    rate_limited_app.add_middleware(
+        PublicDataRateLimitMiddleware,
+        api_prefix="/api/v1",
+        max_requests=1,
+        clock=lambda: 0.0,
+    )
+
+    @rate_limited_app.get("/api/v1/businesses")
+    async def businesses():
+        return {"items": []}
+
+    rate_limited_client = TestClient(rate_limited_app)
+    assert rate_limited_client.get("/api/v1/businesses").status_code == 200
+    assert rate_limited_client.get("/api/v1/businesses").status_code == 429
+    assert (
+        rate_limited_client.get(
+            "/api/v1/businesses?west=1&south=2&east=3&north=4"
+        ).status_code
+        == 200
+    )
+
+
 @pytest.mark.parametrize(
     ("method", "path", "expected"),
     [
@@ -75,6 +100,44 @@ def test_public_data_rate_limiter_only_matches_business_reads(method, path, expe
     request = client.build_request(method, path)
 
     assert limiter._is_public_data_request(request) is expected
+
+
+@pytest.mark.parametrize(
+    ("path", "expected"),
+    [
+        ("/api/v1/businesses?west=1&south=2&east=3&north=4", True),
+        ("/api/v1/businesses?west=1&south=2&east=3", False),
+        ("/api/v1/businesses/sample?west=1&south=2&east=3&north=4", False),
+        ("/api/v1/businesses", False),
+    ],
+)
+def test_map_viewport_request_requires_complete_bounds(path, expected):
+    limiter = PublicDataRateLimitMiddleware(app, api_prefix="/api/v1", max_requests=1)
+    path_info, _, query = path.partition("?")
+    request = Request(
+        {
+            "type": "http",
+            "method": "GET",
+            "scheme": "http",
+            "path": path_info,
+            "query_string": query.encode(),
+            "headers": [],
+            "server": ("testserver", 80),
+            "client": ("127.0.0.1", 1234),
+        }
+    )
+
+    assert limiter._is_map_viewport_request(request) is expected
+
+
+def test_map_viewport_requests_have_separate_higher_limit():
+    limiter = PublicDataRateLimitMiddleware(app, api_prefix="/api/v1", max_requests=1)
+
+    assert limiter._allow_request("192.0.2.1", 0.0) == (True, 0)
+    for _ in range(600):
+        assert limiter._allow_request("192.0.2.1", 0.0, map_viewport=True) == (True, 0)
+    assert limiter._allow_request("192.0.2.1", 0.0, map_viewport=True) == (False, 60)
+    assert limiter._allow_request("192.0.2.1", 0.0) == (False, 60)
 
 
 def test_public_data_rate_limiter_uses_cloudflare_client_ip_when_valid():
