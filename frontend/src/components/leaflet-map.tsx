@@ -639,7 +639,7 @@ function hasCoordinates(business: Business): business is LocatedBusiness {
 function groupBusinessesByLocation(businesses: Business[], zoom: number): LocatedBusiness[][] {
   const groups = new Map<string, LocatedBusiness[]>();
   const worldPixelSize = 256 * 2 ** zoom;
-  const clusterPixelSize = 64;
+  const clusterPixelSize = 32;
 
   for (const business of businesses) {
     if (!hasCoordinates(business)) continue;
