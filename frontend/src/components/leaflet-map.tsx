@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Crosshair,
+  Layers,
   LocateFixed,
   MapPinned,
   Minus,
@@ -165,10 +166,14 @@ function MapActions({
   showOceanParkFocus,
   radiusM,
   onLocationChange,
+  groupingEnabled,
+  onGroupingChange,
 }: {
   showOceanParkFocus: boolean;
   radiusM?: number;
   onLocationChange: (location: [number, number]) => void;
+  groupingEnabled: boolean;
+  onGroupingChange: (enabled: boolean) => void;
 }) {
   const map = useMap();
   const [locating, setLocating] = useState(false);
@@ -200,6 +205,21 @@ function MapActions({
     <>
       <div className="leaflet-bottom leaflet-right pointer-events-none z-[1000] p-2">
         <div className="pointer-events-auto flex flex-col items-center gap-1.5">
+          <Button
+            aria-label={groupingEnabled ? "Bỏ gom điểm" : "Gom điểm"}
+            aria-pressed={groupingEnabled}
+            className="size-9 bg-background/95 p-0 shadow-md"
+            onClick={(event) => {
+              event.stopPropagation();
+              onGroupingChange(!groupingEnabled);
+            }}
+            size="icon"
+            title={groupingEnabled ? "Bỏ gom các địa điểm gần nhau" : "Gom các địa điểm gần nhau"}
+            type="button"
+            variant={groupingEnabled ? "secondary" : "outline"}
+          >
+            <Layers aria-hidden="true" className="size-4" />
+          </Button>
           <button
             aria-label="Hiển thị vị trí hiện tại của bạn"
             aria-busy={locating}
@@ -298,6 +318,7 @@ export function LeafletMap({
   const mapCenter: [number, number] = center ?? [20.9955, 105.9455];
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [zoom, setZoom] = useState(16);
+  const [groupingEnabled, setGroupingEnabled] = useState(true);
   const [selectedBusiness, setSelectedBusiness] = useState<LocatedBusiness | null>(null);
   const [selectedBusinessGroup, setSelectedBusinessGroup] = useState<LocatedBusiness[] | null>(null);
   const businessDialogRef = useRef<HTMLDialogElement>(null);
@@ -305,8 +326,11 @@ export function LeafletMap({
   const reportBounds = useCallback((bounds: MapBounds) => onBoundsChange?.(bounds), [onBoundsChange]);
   const reportZoom = useCallback((nextZoom: number) => setZoom(nextZoom), []);
   const businessGroups = useMemo(
-    () => groupBusinessesByLocation(businesses, zoom),
-    [businesses, zoom],
+    () =>
+      groupingEnabled
+        ? groupBusinessesByLocation(businesses, zoom)
+        : businesses.filter(hasCoordinates).map((business) => [business]),
+    [businesses, groupingEnabled, zoom],
   );
 
   useEffect(() => {
@@ -348,7 +372,9 @@ export function LeafletMap({
         <BoundsReporter initialBounds={initialBounds} onChange={reportBounds} />
         <ZoomReporter onChange={reportZoom} />
         <MapActions
+          groupingEnabled={groupingEnabled}
           onLocationChange={setUserLocation}
+          onGroupingChange={setGroupingEnabled}
           radiusM={radiusM}
           showOceanParkFocus={showOceanParkFocus}
         />
@@ -379,7 +405,7 @@ export function LeafletMap({
                 },
               }}
               icon={businessMarkerIcon(business, group.length)}
-              key={`${business.lat},${business.lng}`}
+              key={business.id}
               position={[business.lat, business.lng]}
               title={groupTitle}
             />
