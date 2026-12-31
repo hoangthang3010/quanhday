@@ -172,6 +172,9 @@ class Business(TimestampMixin, Base):
     permanently_closed: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")
     )
+    admin_modified: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
     status: Mapped[str] = mapped_column(String(20), nullable=False, server_default="pending")
     location = mapped_column(Geography(geometry_type="POINT", srid=4326, spatial_index=False))
     has_location: Mapped[bool] = mapped_column(

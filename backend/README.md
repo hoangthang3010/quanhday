@@ -104,7 +104,8 @@ a contact email or website, and retain OpenStreetMap attribution in the UI.
 ## Seed import
 
 The supplied JSON file is imported using its unique `slug`; repeated imports
-update changed records and leave unchanged records alone. Validation occurs
+update changed records and leave unchanged records alone. Businesses changed
+by an admin are marked and skipped by later seed imports. Validation occurs
 before database writes and reports the source record number on errors.
 
 ```sh

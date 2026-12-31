@@ -16,7 +16,7 @@ from app.core.rate_limit import PUBLIC_DEVICE_COOKIE, PublicDataRateLimitMiddlew
 from app.db.session import get_session
 from app.main import app
 from app.routers import management, public
-from app.schemas.management import BusinessCreateIn
+from app.schemas.management import BusinessCreateIn, BusinessUpdateIn
 from app.schemas.public import BusinessOut, BusinessProposalCreateIn
 
 client = TestClient(app)
@@ -347,6 +347,43 @@ def test_business_creation_status_depends_on_role(role, expected_status):
 def test_business_edit_status_depends_on_role(role, current_status, expected_status):
     user = SimpleNamespace(role=role)
     assert management._business_status_after_edit(current_status, user) == expected_status
+
+
+def test_direct_admin_business_edit_sets_seed_protection_flag(monkeypatch):
+    business = SimpleNamespace(
+        id=uuid.uuid4(),
+        name="Tên cũ",
+        status="approved",
+        price_min=None,
+        price_max=None,
+        admin_modified=False,
+    )
+
+    async def get_business(*_args):
+        return business
+
+    async def get_managed(*_args, **_kwargs):
+        return business
+
+    class FakeSession:
+        async def commit(self):
+            return None
+
+    monkeypatch.setattr(management, "get_business_for_owner", get_business)
+    monkeypatch.setattr(management, "get_managed_business", get_managed)
+    admin = SimpleNamespace(id=uuid.uuid4(), role="admin")
+
+    result = asyncio.run(
+        management.update_business(
+            business.id,
+            BusinessUpdateIn(name="Tên admin sửa"),
+            admin,
+            FakeSession(),
+        )
+    )
+
+    assert result.name == "Tên admin sửa"
+    assert business.admin_modified is True
 
 
 def test_owner_business_list_lets_admin_manage_all_businesses(monkeypatch):
@@ -762,6 +799,7 @@ def test_admin_approval_of_closed_business_report_hides_business(monkeypatch):
         deleted_at=None,
         status="approved",
         permanently_closed=False,
+        admin_modified=False,
     )
     suggestion = SimpleNamespace(
         id=uuid.uuid4(),
@@ -802,3 +840,4 @@ def test_admin_approval_of_closed_business_report_hides_business(monkeypatch):
     assert response.json()["kind"] == "closed_business"
     assert business.permanently_closed is True
     assert business.status == "hidden"
+    assert business.admin_modified is True

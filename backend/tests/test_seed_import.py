@@ -187,6 +187,64 @@ def test_new_business_has_required_fields_before_flush(monkeypatch):
     assert summary["added"] == 1
 
 
+def test_seed_skips_admin_modified_business(monkeypatch):
+    business = SimpleNamespace(name="Tên admin đã sửa", admin_modified=True)
+    category = SimpleNamespace(id=uuid.uuid4())
+    area = SimpleNamespace(id=uuid.uuid4())
+
+    async def no_op(*_args):
+        return None
+
+    async def get_category(*_args):
+        return category
+
+    async def get_area(*_args):
+        return area
+
+    async def unexpected_same_record(*_args):
+        raise AssertionError("Admin-modified businesses should be skipped before comparison.")
+
+    monkeypatch.setattr(seed, "_ensure_category_catalog", no_op)
+    monkeypatch.setattr(seed, "_get_or_create_category", get_category)
+    monkeypatch.setattr(seed, "_get_or_create_area", get_area)
+    monkeypatch.setattr(seed, "_same_record", unexpected_same_record)
+
+    class ImportSession:
+        async def scalar(self, _statement):
+            return business
+
+        async def commit(self):
+            pass
+
+    row = {
+        "slug": "sample-cafe",
+        "name": "Tên seed",
+        "category": "cafe",
+        "area": "ocean-park",
+        "lat": None,
+        "lng": None,
+        "description": None,
+        "address": None,
+        "sub_area_text": None,
+        "phone": None,
+        "zalo": None,
+        "facebook": None,
+        "website": None,
+        "price_level": None,
+        "service_modes": [],
+        "status": "approved",
+        "hours": [],
+        "menu": [],
+        "images": [],
+    }
+
+    summary = asyncio.run(seed.import_records([row], ImportSession()))
+
+    assert summary["skipped"] == 1
+    assert summary["updated"] == 0
+    assert business.name == "Tên admin đã sửa"
+
+
 def test_category_catalog_creates_services_and_preserves_food_parents():
     class CategorySession:
         def __init__(self):

@@ -256,6 +256,9 @@ async def import_records(records: list[dict[str, Any]], session: AsyncSession) -
         category = await _get_or_create_category(session, row["category"])
         area = await _get_or_create_area(session, row["area"])
         business = await session.scalar(select(Business).where(Business.slug == row["slug"]))
+        if business is not None and business.admin_modified:
+            summary["skipped"] += 1
+            continue
         is_new = business is None
         if business is None:
             business = Business(

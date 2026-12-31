@@ -246,6 +246,7 @@ async def create_business(
         delivery_available=payload.delivery_available,
         delivery_info=payload.delivery_info,
         status=_business_status_on_create(user),
+        admin_modified=user.role == "admin",
         location=location_point(payload.lat, payload.lng),
     )
     business.categories = categories
@@ -350,6 +351,8 @@ async def update_business(
         replace_images(business, payload.images or [])
     if "links" in changes and changes["links"] is not None:
         replace_links(business, payload.links or [])
+    if user.role == "admin":
+        business.admin_modified = True
     business.status = _business_status_after_edit(business.status, user)
     await _commit_or_conflict(session, "Không thể cập nhật cơ sở.")
     output = await get_managed_business(
@@ -375,6 +378,8 @@ async def delete_business(
         raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
     business.deleted_at = datetime.now(timezone.utc)
     business.status = "hidden"
+    if user.role == "admin":
+        business.admin_modified = True
     await session.commit()
 
 
@@ -424,6 +429,8 @@ async def update_owner_menu(
         )
         for item in payload
     )
+    if user.role == "admin":
+        business.admin_modified = True
     business.status = _business_status_after_edit(business.status, user)
     await session.commit()
     return sorted(
@@ -661,6 +668,7 @@ async def review_suggestion(
                     )
                     for index, item in enumerate(data["menu"] or [])
                 )
+        business.admin_modified = True
         suggestion.status = "approved"
     else:
         suggestion.status = "rejected"
@@ -697,6 +705,7 @@ async def set_business_status(
     if business is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
     business.status = payload.status
+    business.admin_modified = True
     await session.commit()
     output = await get_managed_business(session, business_id)
     if output is None:
@@ -719,6 +728,7 @@ async def delete_admin_business(
         raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
     business.deleted_at = datetime.now(timezone.utc)
     business.status = "hidden"
+    business.admin_modified = True
     await session.commit()
 
 
@@ -737,6 +747,7 @@ async def set_business_location(
     if business is None:
         raise HTTPException(status_code=404, detail="Không tìm thấy cơ sở.")
     business.location = location_point(payload.lat, payload.lng)
+    business.admin_modified = True
     await session.commit()
     output = await get_managed_business(session, business_id)
     if output is None:
