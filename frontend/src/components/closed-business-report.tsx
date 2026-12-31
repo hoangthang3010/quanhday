@@ -42,7 +42,7 @@ export function ClosedBusinessReport({
         type="button"
         variant="outline"
       >
-        Báo quán đã đóng cửa
+        Báo dịch vụ đã dừng hoạt động
       </Button>
     );
   }

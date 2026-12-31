@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { X } from "lucide-react";
 import { toast } from "sonner";
 
 import { useAuth } from "@/components/auth-provider";
@@ -94,6 +95,7 @@ export function OwnerDashboard() {
   const [imageText, setImageText] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const isAdmin = user?.role === "admin";
 
   const loadBusinesses = useCallback(async () => {
@@ -274,14 +276,20 @@ export function OwnerDashboard() {
   };
 
   const removeBusiness = async (business: ManagedBusiness) => {
-    if (!window.confirm(`Ẩn cơ sở “${business.name}” khỏi danh sách quản lý?`)) return;
+    const message = isAdmin
+      ? `Xóa “${business.name}”? Cơ sở sẽ bị ẩn khỏi website và không thể khôi phục từ trang quản trị.`
+      : `Ẩn cơ sở “${business.name}” khỏi danh sách quản lý?`;
+    if (!window.confirm(message)) return;
+    setDeletingId(business.id);
     try {
       await api(`/owner/businesses/${business.id}`, { method: "DELETE" });
       setBusinesses((current) => current.filter((item) => item.id !== business.id));
       if (selectedId === business.id) startNew();
-      toast.success("Đã ẩn cơ sở.");
+      toast.success(isAdmin ? "Đã xóa cơ sở." : "Đã ẩn cơ sở.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Không thể ẩn cơ sở.");
+      toast.error(error instanceof Error ? error.message : isAdmin ? "Không thể xóa cơ sở." : "Không thể ẩn cơ sở.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -328,9 +336,9 @@ export function OwnerDashboard() {
                 key={business.id}
                 className={`${mobileBleedCardClassName} ${selectedId === business.id ? "border-primary" : ""}`}
               >
-                <CardContent className="p-4">
+                <CardContent className="relative p-4">
                   <Button
-                    className="h-auto w-full flex-col items-start whitespace-normal p-3 text-left"
+                    className={`h-auto w-full flex-col items-start whitespace-normal p-3 text-left ${isAdmin ? "pr-12" : ""}`}
                     onClick={() => void editBusiness(business)}
                     type="button"
                     variant="ghost"
@@ -341,6 +349,20 @@ export function OwnerDashboard() {
                       {business.status === "approved" ? "Đã duyệt" : business.status === "hidden" ? "Đang ẩn" : "Chờ duyệt"}
                     </Badge>
                   </Button>
+                  {isAdmin && (
+                    <Button
+                      aria-label={`Xóa ${business.name}`}
+                      className="absolute right-4 top-4 size-8 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                      disabled={deletingId === business.id}
+                      onClick={() => void removeBusiness(business)}
+                      size="icon"
+                      title="Xóa cơ sở"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <X className="size-4" />
+                    </Button>
+                  )}
                 </CardContent>
               </Card>
             ))}

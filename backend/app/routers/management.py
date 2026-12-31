@@ -561,6 +561,7 @@ async def review_suggestion(
             if business is None or business.deleted_at is not None:
                 raise HTTPException(status_code=404, detail="Cơ sở trong đề xuất không còn tồn tại.")
             business.permanently_closed = True
+            business.status = "hidden"
         elif suggestion.kind == "quality_complaint":
             business = suggestion.business
             if business is None or business.deleted_at is not None:

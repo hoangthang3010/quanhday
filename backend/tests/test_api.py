@@ -754,3 +754,51 @@ def test_admin_confirmation_of_quality_complaint_hides_business(monkeypatch):
     assert response.status_code == 200
     assert response.json()["kind"] == "quality_complaint"
     assert business.status == "hidden"
+
+
+def test_admin_approval_of_closed_business_report_hides_business(monkeypatch):
+    business = SimpleNamespace(
+        name="Quán mẫu",
+        deleted_at=None,
+        status="approved",
+        permanently_closed=False,
+    )
+    suggestion = SimpleNamespace(
+        id=uuid.uuid4(),
+        kind="closed_business",
+        business_id=uuid.uuid4(),
+        business=business,
+        payload={},
+        submitter_name=None,
+        submitter_contact=None,
+        note=None,
+        status="pending",
+        review_note=None,
+        reviewed_by=None,
+        reviewed_at=None,
+        created_at=datetime.now(timezone.utc),
+    )
+
+    class FakeSession:
+        async def scalar(self, _statement):
+            return suggestion
+
+        async def commit(self):
+            return None
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_admin_user,
+        lambda: SimpleNamespace(id=uuid.uuid4(), role="admin", is_active=True),
+    )
+    monkeypatch.setitem(app.dependency_overrides, get_session, lambda: FakeSession())
+
+    response = client.patch(
+        f"/api/v1/admin/suggestions/{suggestion.id}",
+        json={"status": "approved"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["kind"] == "closed_business"
+    assert business.permanently_closed is True
+    assert business.status == "hidden"

@@ -128,7 +128,7 @@ export function AdminSuggestions() {
                   {item.kind === "new_business"
                     ? "Đề xuất thêm quán"
                     : item.kind === "closed_business"
-                      ? "Báo quán đã đóng cửa"
+                      ? "Báo dịch vụ đã dừng hoạt động"
                       : item.kind === "quality_complaint"
                         ? "Khiếu nại chất lượng"
                         : "Góp ý chỉnh sửa"}
