@@ -25,6 +25,7 @@ export function MapShell({
   showOceanParkFocus = false,
   showPopupActions = true,
   controls,
+  overlay,
   bleedOnMobile = false,
 }: {
   businesses: Business[];
@@ -36,6 +37,7 @@ export function MapShell({
   showOceanParkFocus?: boolean;
   showPopupActions?: boolean;
   controls?: ReactNode;
+  overlay?: ReactNode;
   bleedOnMobile?: boolean;
 }) {
   const shellClassName = bleedOnMobile
@@ -58,6 +60,11 @@ export function MapShell({
       {controls && (
         <div className="pointer-events-none absolute left-2 right-2 top-2 z-[1200]">
           <div className="pointer-events-auto">{controls}</div>
+        </div>
+      )}
+      {overlay && (
+        <div className="pointer-events-none absolute bottom-2 left-2 z-[1200]">
+          <div className="pointer-events-auto">{overlay}</div>
         </div>
       )}
     </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, ChevronDown, LocateFixed, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
@@ -52,10 +52,12 @@ export function SearchExplorer({
   const [mapBusinesses, setMapBusinesses] = useState<BusinessPage["items"]>([]);
   const [view, setView] = useState<"list" | "map">(initialView);
   const [showAdditionalFilters, setShowAdditionalFilters] = useState(false);
+  const [showMissingLocationDialog, setShowMissingLocationDialog] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [metadataError, setMetadataError] = useState<string | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
+  const missingLocationDialogRef = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -122,6 +124,16 @@ export function SearchExplorer({
 
     return () => window.clearTimeout(timer);
   }, [filters, pathname, router, view]);
+
+  useEffect(() => {
+    const dialog = missingLocationDialogRef.current;
+    if (!dialog) return;
+    if (showMissingLocationDialog && !dialog.open) {
+      dialog.showModal();
+    } else if (!showMissingLocationDialog && dialog.open) {
+      dialog.close();
+    }
+  }, [showMissingLocationDialog]);
 
   useEffect(() => {
     if (
@@ -279,6 +291,7 @@ export function SearchExplorer({
       delete next.north;
       return { ...next, has_location: false, sort: "name", page: 1 };
     });
+    setShowMissingLocationDialog(false);
     setView("list");
   };
 
@@ -427,21 +440,6 @@ export function SearchExplorer({
           <Button onClick={() => updateFilter("has_location", undefined)} size="sm" variant="ghost">Xóa bộ lọc</Button>
         </div>
       )}
-      {results && view === "map" && results.missing_location_count > 0 && filters.has_location !== false && (
-        <div className="mt-4 rounded-xl border border-amber-300/70 bg-amber-50 p-4 text-sm text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
-          <p>
-            Có thêm <strong>{results.missing_location_count} địa điểm chưa có tọa độ</strong>, nên chưa hiển thị trên bản đồ.
-            <button
-              className="ml-2 inline-flex cursor-pointer font-semibold text-amber-900 underline decoration-amber-700 underline-offset-2 hover:text-amber-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-800 dark:text-amber-100 dark:decoration-amber-200 dark:hover:text-white"
-              onClick={showBusinessesWithoutLocation}
-              type="button"
-            >
-              Xem
-            </button>
-          </p>
-        </div>
-      )}
-
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 sm:mt-8 sm:gap-3">
         <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">
@@ -492,6 +490,21 @@ export function SearchExplorer({
             radiusM={filters.lat !== undefined ? filters.radius_m : undefined}
             showOceanParkFocus={showOceanParkFocus}
             bleedOnMobile
+            overlay={
+              results && results.missing_location_count > 0 && filters.has_location !== false ? (
+                <Button
+                  aria-haspopup="dialog"
+                  className="border-amber-300/70 bg-amber-50 text-amber-950 shadow-md hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/80 dark:text-amber-100 dark:hover:bg-amber-900"
+                  onClick={() => setShowMissingLocationDialog(true)}
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                >
+                  <AlertCircle aria-hidden="true" className="size-4" />
+                  {results.missing_location_count} địa điểm thiếu tọa độ
+                </Button>
+              ) : undefined
+            }
             controls={
               <MapSearchControls
                 categories={categories.filter((category) => !category.coming_soon)}
@@ -545,6 +558,49 @@ export function SearchExplorer({
           </Button>
         </div>
       )}
+
+      <dialog
+        aria-describedby="missing-location-description"
+        aria-labelledby="missing-location-title"
+        className="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-border bg-background p-5 text-foreground shadow-2xl backdrop:bg-black/60"
+        onCancel={(event) => {
+          event.preventDefault();
+          setShowMissingLocationDialog(false);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) {
+            setShowMissingLocationDialog(false);
+          }
+        }}
+        ref={missingLocationDialogRef}
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-bold" id="missing-location-title">Địa điểm chưa có tọa độ</h2>
+            <p className="mt-2 text-sm text-muted-foreground" id="missing-location-description">
+              Có thêm <strong>{results?.missing_location_count ?? 0} địa điểm chưa có tọa độ</strong>, nên chưa hiển thị trên bản đồ.
+            </p>
+          </div>
+          <Button
+            aria-label="Đóng thông báo"
+            className="size-9 shrink-0 p-0"
+            onClick={() => setShowMissingLocationDialog(false)}
+            size="icon"
+            type="button"
+            variant="ghost"
+          >
+            <X aria-hidden="true" className="size-4" />
+          </Button>
+        </div>
+        <div className="mt-5 flex justify-end gap-2">
+          <Button onClick={() => setShowMissingLocationDialog(false)} type="button" variant="ghost">
+            Đóng
+          </Button>
+          <Button onClick={showBusinessesWithoutLocation} type="button">
+            Xem danh sách
+          </Button>
+        </div>
+      </dialog>
     </div>
   );
 }

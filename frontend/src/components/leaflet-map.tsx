@@ -64,6 +64,7 @@ const CATEGORY_MARKER_STYLES: Record<string, string> = {
 };
 type MapBounds = { west: number; south: number; east: number; north: number };
 type LocatedBusiness = Business & { lat: number; lng: number };
+const GROUPING_AUTO_ENABLE_THRESHOLD = 1000;
 
 function OpeningStatusTag({ business }: { business: Business }) {
   const status = getOpeningStatus(business.opening_status, business.is_open_now);
@@ -168,12 +169,14 @@ function MapActions({
   onLocationChange,
   groupingEnabled,
   onGroupingChange,
+  showGroupingToggle,
 }: {
   showOceanParkFocus: boolean;
   radiusM?: number;
   onLocationChange: (location: [number, number]) => void;
   groupingEnabled: boolean;
   onGroupingChange: (enabled: boolean) => void;
+  showGroupingToggle: boolean;
 }) {
   const map = useMap();
   const [locating, setLocating] = useState(false);
@@ -205,21 +208,23 @@ function MapActions({
     <>
       <div className="leaflet-bottom leaflet-right pointer-events-none z-[1000] p-2">
         <div className="pointer-events-auto flex flex-col items-center gap-1.5">
-          <Button
-            aria-label={groupingEnabled ? "Bỏ gom điểm" : "Gom điểm"}
-            aria-pressed={groupingEnabled}
-            className="size-9 bg-background/95 p-0 shadow-md"
-            onClick={(event) => {
-              event.stopPropagation();
-              onGroupingChange(!groupingEnabled);
-            }}
-            size="icon"
-            title={groupingEnabled ? "Bỏ gom các địa điểm gần nhau" : "Gom các địa điểm gần nhau"}
-            type="button"
-            variant={groupingEnabled ? "secondary" : "outline"}
-          >
-            <Layers aria-hidden="true" className="size-4" />
-          </Button>
+          {showGroupingToggle && (
+            <Button
+              aria-label={groupingEnabled ? "Bỏ gom điểm" : "Gom điểm"}
+              aria-pressed={groupingEnabled}
+              className="size-9 bg-background/95 p-0 shadow-md"
+              onClick={(event) => {
+                event.stopPropagation();
+                onGroupingChange(!groupingEnabled);
+              }}
+              size="icon"
+              title={groupingEnabled ? "Bỏ gom các địa điểm gần nhau" : "Gom các địa điểm gần nhau"}
+              type="button"
+              variant={groupingEnabled ? "secondary" : "outline"}
+            >
+              <Layers aria-hidden="true" className="size-4" />
+            </Button>
+          )}
           <button
             aria-label="Hiển thị vị trí hiện tại của bạn"
             aria-busy={locating}
@@ -325,12 +330,18 @@ export function LeafletMap({
   const distanceOrigin = distanceFrom ?? userLocation;
   const reportBounds = useCallback((bounds: MapBounds) => onBoundsChange?.(bounds), [onBoundsChange]);
   const reportZoom = useCallback((nextZoom: number) => setZoom(nextZoom), []);
+  const mappableBusinessCount = useMemo(
+    () => businesses.filter(hasCoordinates).length,
+    [businesses],
+  );
+  const groupingForcedByCount = mappableBusinessCount >= GROUPING_AUTO_ENABLE_THRESHOLD;
+  const effectiveGroupingEnabled = groupingEnabled || groupingForcedByCount;
   const businessGroups = useMemo(
     () =>
-      groupingEnabled
+      effectiveGroupingEnabled
         ? groupBusinessesByLocation(businesses, zoom)
         : businesses.filter(hasCoordinates).map((business) => [business]),
-    [businesses, groupingEnabled, zoom],
+    [businesses, effectiveGroupingEnabled, zoom],
   );
 
   useEffect(() => {
@@ -372,10 +383,11 @@ export function LeafletMap({
         <BoundsReporter initialBounds={initialBounds} onChange={reportBounds} />
         <ZoomReporter onChange={reportZoom} />
         <MapActions
-          groupingEnabled={groupingEnabled}
+          groupingEnabled={effectiveGroupingEnabled}
           onLocationChange={setUserLocation}
           onGroupingChange={setGroupingEnabled}
           radiusM={radiusM}
+          showGroupingToggle={!groupingForcedByCount}
           showOceanParkFocus={showOceanParkFocus}
         />
         {userLocation && (
