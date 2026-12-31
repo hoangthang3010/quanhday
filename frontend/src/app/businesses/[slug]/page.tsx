@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 
 import { ClosedBusinessReport } from "@/components/closed-business-report";
 import { DirectionsButton } from "@/components/directions-button";
+import { MobileBackButton } from "@/components/mobile-back-button";
 import { MapShell } from "@/components/map-shell";
 import { QualityComplaint } from "@/components/quality-complaint";
 import { SiteFooter } from "@/components/site-footer";
@@ -163,7 +164,8 @@ export default async function BusinessDetailPage({ params }: PageProps) {
     <>
       <SiteHeader />
       <main className="mx-auto min-w-0 max-w-7xl px-4 pb-14 pt-7 sm:px-6 sm:pt-10">
-        <Link className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground" href="/search">
+        <MobileBackButton fallbackHref="/search" />
+        <Link className="hidden items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground sm:inline-flex" href="/search">
           <ArrowLeft className="size-4" /> Quay lại danh sách
         </Link>
 

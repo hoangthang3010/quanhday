@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft, MapPin, Sparkles } from "lucide-react";
 
 import { BusinessProposalForm } from "@/components/business-proposal-form";
+import { MobileBackButton } from "@/components/mobile-back-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,8 @@ export default function NewBusinessSuggestionPage() {
     <>
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 py-7 sm:px-6 sm:py-12">
-        <Button asChild className="-ml-3" variant="ghost">
+        <MobileBackButton fallbackHref="/" />
+        <Button asChild className="-ml-3 hidden sm:inline-flex" variant="ghost">
           <Link href="/">
             <ArrowLeft className="size-4" />
             Trang chủ

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BusinessProposalForm } from "@/components/business-proposal-form";
+import { MobileBackButton } from "@/components/mobile-back-button";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { getBusiness, getBusinessMenu, isNotFound } from "@/lib/api";
@@ -34,8 +35,9 @@ export default async function SuggestBusinessEditPage({
     <>
       <SiteHeader />
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+        <MobileBackButton fallbackHref={`/businesses/${business.slug}`} />
         <Link
-          className="text-sm font-medium text-muted-foreground hover:text-foreground"
+          className="hidden text-sm font-medium text-muted-foreground hover:text-foreground sm:inline"
           href={`/businesses/${business.slug}`}
         >
           ← Quay lại {business.name}

@@ -490,27 +490,27 @@ export function SearchExplorer({
             radiusM={filters.lat !== undefined ? filters.radius_m : undefined}
             showOceanParkFocus={showOceanParkFocus}
             bleedOnMobile
-            overlay={
-              results && results.missing_location_count > 0 && filters.has_location !== false ? (
-                <Button
-                  aria-haspopup="dialog"
-                  className="border-amber-300/70 bg-amber-50 text-amber-950 shadow-md hover:bg-amber-100 dark:border-amber-900 dark:bg-amber-950/80 dark:text-amber-100 dark:hover:bg-amber-900"
-                  onClick={() => setShowMissingLocationDialog(true)}
-                  size="sm"
-                  type="button"
-                  variant="outline"
-                >
-                  <AlertCircle aria-hidden="true" className="size-4" />
-                  {results.missing_location_count} địa điểm thiếu tọa độ
-                </Button>
-              ) : undefined
-            }
             controls={
-              <MapSearchControls
-                categories={categories.filter((category) => !category.coming_soon)}
-                filters={filters}
-                onChange={updateFilter}
-              />
+              <div className="flex flex-col items-center gap-2">
+                <MapSearchControls
+                  categories={categories.filter((category) => !category.coming_soon)}
+                  filters={filters}
+                  onChange={updateFilter}
+                />
+                {results && results.missing_location_count > 0 && filters.has_location !== false && (
+                  <Button
+                    aria-haspopup="dialog"
+                    className="border-amber-300/70 bg-amber-50/80 text-amber-950 shadow-md backdrop-blur-sm hover:bg-amber-100/90 dark:border-amber-900 dark:bg-amber-950/70 dark:text-amber-100 dark:hover:bg-amber-900/80"
+                    onClick={() => setShowMissingLocationDialog(true)}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    <AlertCircle aria-hidden="true" className="size-4" />
+                    {results.missing_location_count} địa điểm thiếu tọa độ
+                  </Button>
+                )}
+              </div>
             }
           />
         ) : loading ? (

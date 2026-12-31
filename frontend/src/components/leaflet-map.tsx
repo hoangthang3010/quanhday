@@ -426,7 +426,7 @@ export function LeafletMap({
       </MapContainer>
       <dialog
         aria-labelledby="business-dialog-title"
-        className="fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border border-border bg-background p-4 text-foreground shadow-2xl backdrop:bg-black/60"
+        className={`fixed inset-0 m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-border bg-background p-4 text-foreground shadow-2xl backdrop:bg-black/60 ${selectedBusinessGroup && !selectedBusiness ? "overflow-hidden" : "overflow-y-auto"}`}
         onCancel={(event) => {
           event.preventDefault();
           setSelectedBusiness(null);
@@ -522,7 +522,7 @@ function BusinessGroupSelector({
           </Button>
         )}
       </div>
-      <ul className="space-y-1">
+      <ul className="max-h-[calc(85dvh-6rem)] space-y-1 overflow-y-auto overscroll-contain pr-1">
         {businesses.map((business, index) => (
           <li key={business.id}>
             <Button

@@ -5,6 +5,7 @@ import { getLocale, getMessages } from "next-intl/server";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/components/auth-provider";
+import { BackToTopButton } from "@/components/back-to-top-button";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -80,6 +81,7 @@ gtag('js', new Date());`}
           <NextIntlClientProvider locale={locale} messages={messages}>
             <AuthProvider>
               {children}
+              <BackToTopButton />
               <Toaster closeButton position="top-center" richColors />
             </AuthProvider>
           </NextIntlClientProvider>
