@@ -65,10 +65,11 @@ language packs as well; the Python dependency is only its wrapper.
 Public business responses include `service_modes` and `is_open_now`; the latter
 is derived from the configured hours in the `Asia/Ho_Chi_Minh` time zone and is
 `null` when hours are unavailable.
-The business list omits businesses known to be closed now, but includes those
+Public list, detail, and menu endpoints omit permanently closed businesses. The
+business list also omits businesses known to be closed now, but includes those
 that have not opened yet today and those without configured hours. Responses
-also include `opening_status` (`open`, `not_yet_open`, `closed`, or `unknown`);
-detail endpoints can still describe a closed business.
+include `opening_status` (`open`, `not_yet_open`, `closed`, or `unknown`), so
+active businesses can still have a closed status outside their operating hours.
 
 Public business data reads (`GET /api/v1/businesses` and its detail/menu routes)
 are limited to 60 requests per minute per client IP. Excess requests receive

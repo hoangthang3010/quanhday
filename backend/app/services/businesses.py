@@ -126,6 +126,7 @@ async def list_businesses(
     base_conditions = [
         Business.status == "approved",
         Business.deleted_at.is_(None),
+        Business.permanently_closed.is_(False),
     ]
     if category:
         matching_category_ids = select(_descendant_ids(Category, category).c.id)
@@ -191,9 +192,7 @@ async def list_businesses(
         )
     )
     if open_now:
-        base_conditions.extend(
-            (Business.permanently_closed.is_(False), _open_now_condition(now))
-        )
+        base_conditions.append(_open_now_condition(now))
 
     spatial_conditions = []
     if has_location is not None:
@@ -361,6 +360,7 @@ async def get_business(session: AsyncSession, slug: str) -> Optional[BusinessOut
                 Business.slug == slug,
                 Business.status == "approved",
                 Business.deleted_at.is_(None),
+                Business.permanently_closed.is_(False),
             )
         )
     ).first()
@@ -425,6 +425,7 @@ async def get_menu(session: AsyncSession, business_id: uuid.UUID):
             Business.id == business_id,
             Business.status == "approved",
             Business.deleted_at.is_(None),
+            Business.permanently_closed.is_(False),
         )
     )
     if exists is None:
