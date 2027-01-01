@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Crosshair,
+  Info,
   Layers,
   LocateFixed,
   Maximize2,
@@ -15,7 +16,6 @@ import {
   Minus,
   Plus,
   Utensils,
-  Ungroup,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -203,6 +203,9 @@ function MapActions({
   showGroupingToggle,
   isFullscreen,
   onFullscreenChange,
+  missingLocationCount,
+  missingLocationNoticeCollapsed,
+  onMissingLocationInfoClick,
 }: {
   showOceanParkFocus: boolean;
   radiusM?: number;
@@ -212,6 +215,9 @@ function MapActions({
   showGroupingToggle: boolean;
   isFullscreen: boolean;
   onFullscreenChange: (fullscreen: boolean) => void;
+  missingLocationCount: number;
+  missingLocationNoticeCollapsed: boolean;
+  onMissingLocationInfoClick?: () => void;
 }) {
   const map = useMap();
   const [locating, setLocating] = useState(false);
@@ -300,11 +306,7 @@ function MapActions({
               type="button"
               variant="outline"
             >
-              {groupingEnabled ? (
-                <Ungroup aria-hidden="true" className="size-4" />
-              ) : (
-                <Layers aria-hidden="true" className="size-4" />
-              )}
+              <Layers aria-hidden="true" className="size-4" />
             </Button>
           )}
           <Button
@@ -323,6 +325,24 @@ function MapActions({
           >
             <LocateFixed className={`size-4 text-primary ${locating ? "animate-pulse" : ""}`} />
           </Button>
+          {missingLocationNoticeCollapsed &&
+            missingLocationCount > 0 &&
+            onMissingLocationInfoClick && (
+              <Button
+                aria-label={`${missingLocationCount} địa điểm thiếu tọa độ`}
+                className={`${MAP_CONTROL_BUTTON_CLASS} missing-location-info-fly-in`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onMissingLocationInfoClick();
+                }}
+                size="icon"
+                title="Xem địa điểm thiếu tọa độ"
+                type="button"
+                variant="outline"
+              >
+                <Info aria-hidden="true" className="size-4" />
+              </Button>
+            )}
           <Button
             aria-label="Zoom in"
             className={MAP_CONTROL_BUTTON_CLASS}
@@ -396,6 +416,9 @@ export function LeafletMap({
   radiusM,
   showOceanParkFocus = false,
   showPopupActions = true,
+  missingLocationCount = 0,
+  missingLocationNoticeCollapsed = false,
+  onMissingLocationInfoClick,
   className,
 }: {
   businesses: Business[];
@@ -407,6 +430,9 @@ export function LeafletMap({
   radiusM?: number;
   showOceanParkFocus?: boolean;
   showPopupActions?: boolean;
+  missingLocationCount?: number;
+  missingLocationNoticeCollapsed?: boolean;
+  onMissingLocationInfoClick?: () => void;
   className?: string;
 }) {
   const mapCenter: [number, number] = center ?? [20.9955, 105.9455];
@@ -485,6 +511,9 @@ export function LeafletMap({
           onGroupingChange={setGroupingEnabled}
           isFullscreen={isFullscreen}
           onFullscreenChange={setIsFullscreen}
+          missingLocationCount={missingLocationCount}
+          missingLocationNoticeCollapsed={missingLocationNoticeCollapsed}
+          onMissingLocationInfoClick={onMissingLocationInfoClick}
           radiusM={radiusM}
           showGroupingToggle={groupingAvailable && !groupingForcedByCount}
           showOceanParkFocus={showOceanParkFocus}

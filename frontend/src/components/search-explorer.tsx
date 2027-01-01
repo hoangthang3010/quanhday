@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, ChevronDown, LocateFixed, Map as MapIcon, Search, SlidersHorizontal, X } from "lucide-react";
+import { AlertCircle, ChevronDown, LocateFixed, Map as MapIcon, Minus, Search, SlidersHorizontal, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -72,6 +72,7 @@ export function SearchExplorer({
   );
   const [showAdditionalFilters, setShowAdditionalFilters] = useState(false);
   const [showMissingLocationDialog, setShowMissingLocationDialog] = useState(false);
+  const [missingLocationNoticeCollapsed, setMissingLocationNoticeCollapsed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [metadataError, setMetadataError] = useState<string | null>(null);
@@ -521,6 +522,11 @@ export function SearchExplorer({
             onBoundsChange={handleMapBounds}
             radiusM={filters.lat !== undefined ? filters.radius_m : undefined}
             showOceanParkFocus={showOceanParkFocus}
+            missingLocationCount={
+              filters.has_location === false ? 0 : results?.missing_location_count ?? 0
+            }
+            missingLocationNoticeCollapsed={missingLocationNoticeCollapsed}
+            onMissingLocationInfoClick={() => setShowMissingLocationDialog(true)}
             bleedOnMobile
             controls={
               <div className="flex flex-col items-center gap-2">
@@ -529,18 +535,34 @@ export function SearchExplorer({
                   filters={filters}
                   onChange={updateFilter}
                 />
-                {results && results.missing_location_count > 0 && filters.has_location !== false && (
-                  <Button
-                    aria-haspopup="dialog"
-                    className="border-amber-300/70 bg-amber-50/50 text-amber-950 shadow-md backdrop-blur-md hover:bg-amber-100/70 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-100 dark:hover:bg-amber-900/70"
-                    onClick={() => setShowMissingLocationDialog(true)}
-                    size="sm"
-                    type="button"
-                    variant="outline"
-                  >
-                    <AlertCircle aria-hidden="true" className="size-4" />
-                    {results.missing_location_count} địa điểm thiếu tọa độ
-                  </Button>
+                {results &&
+                  results.missing_location_count > 0 &&
+                  filters.has_location !== false &&
+                  !missingLocationNoticeCollapsed && (
+                    <div className="flex items-center gap-1">
+                      <Button
+                        aria-haspopup="dialog"
+                        className="border-amber-300/70 bg-amber-50/50 text-amber-950 shadow-md backdrop-blur-md hover:bg-amber-100/70 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-100 dark:hover:bg-amber-900/70"
+                        onClick={() => setShowMissingLocationDialog(true)}
+                        size="sm"
+                        type="button"
+                        variant="outline"
+                      >
+                        <AlertCircle aria-hidden="true" className="size-4" />
+                        {results.missing_location_count} địa điểm thiếu tọa độ
+                      </Button>
+                      <Button
+                        aria-label="Thu nhỏ thông báo địa điểm thiếu tọa độ"
+                        className="size-9 shrink-0 rounded-xl border border-amber-300/70 bg-amber-50/50 p-0 shadow-md backdrop-blur-md hover:bg-amber-100/70 dark:border-amber-900 dark:bg-amber-950/50 dark:hover:bg-amber-900/70"
+                        onClick={() => setMissingLocationNoticeCollapsed(true)}
+                        size="icon"
+                        title="Thu nhỏ thông báo"
+                        type="button"
+                        variant="outline"
+                      >
+                        <Minus aria-hidden="true" className="size-4" />
+                      </Button>
+                    </div>
                 )}
               </div>
             }

@@ -25,6 +25,9 @@ export function MapShell({
   radiusM,
   showOceanParkFocus = false,
   showPopupActions = true,
+  missingLocationCount = 0,
+  missingLocationNoticeCollapsed = false,
+  onMissingLocationInfoClick,
   controls,
   bleedOnMobile = false,
 }: {
@@ -37,6 +40,9 @@ export function MapShell({
   radiusM?: number;
   showOceanParkFocus?: boolean;
   showPopupActions?: boolean;
+  missingLocationCount?: number;
+  missingLocationNoticeCollapsed?: boolean;
+  onMissingLocationInfoClick?: () => void;
   controls?: ReactNode;
   bleedOnMobile?: boolean;
 }) {
@@ -56,6 +62,9 @@ export function MapShell({
         radiusM={radiusM}
         showOceanParkFocus={showOceanParkFocus}
         showPopupActions={showPopupActions}
+        missingLocationCount={missingLocationCount}
+        missingLocationNoticeCollapsed={missingLocationNoticeCollapsed}
+        onMissingLocationInfoClick={onMissingLocationInfoClick}
         className={bleedOnMobile ? "rounded-none md:rounded-2xl" : undefined}
       />
       {controls && (

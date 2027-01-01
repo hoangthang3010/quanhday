@@ -113,6 +113,18 @@ body {
   }
 }
 
+@keyframes missing-location-info-fly-in {
+  from {
+    transform: translateY(20px) scale(0.75);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
 .mobile-bottom-nav {
   animation: mobile-bottom-nav-enter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
@@ -129,10 +141,15 @@ body {
   animation: mobile-nav-icon-pop 360ms ease-out both;
 }
 
+.missing-location-info-fly-in {
+  animation: missing-location-info-fly-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mobile-bottom-nav,
   .mobile-bottom-nav-link,
-  .mobile-bottom-nav-link[aria-current="page"] > svg {
+  .mobile-bottom-nav-link[aria-current="page"] > svg,
+  .missing-location-info-fly-in {
     animation: none;
     transition: none;
   }
@@ -179,7 +196,7 @@ body {
   left: 1px;
   width: 42px;
   height: 42px;
-  border: 2px solid white;
+  border: 1px solid white;
   border-radius: 50%;
   background: var(--map-marker-background);
   content: "";
@@ -188,13 +205,11 @@ body {
 .quanh-day-map-marker::after {
   position: absolute;
   z-index: 0;
-  bottom: 2px;
-  left: 15px;
-  width: 14px;
-  height: 14px;
-  transform: rotate(45deg);
-  border-right: 2px solid white;
-  border-bottom: 2px solid white;
+  bottom: 0;
+  left: 14px;
+  width: 16px;
+  height: 22px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
   background: var(--map-marker-background);
   content: "";
 }
@@ -213,8 +228,8 @@ body {
 
 .quanh-day-map-marker-icon img {
   display: block;
-  width: 33px;
-  height: 33px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   object-fit: contain;
 }
