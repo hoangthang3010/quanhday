@@ -63,6 +63,8 @@ type MapBounds = { west: number; south: number; east: number; north: number };
 type LocatedBusiness = Business & { lat: number; lng: number };
 const GROUPING_MIN_MARKER_COUNT = 400;
 const GROUPING_AUTO_ENABLE_THRESHOLD = 1000;
+const MAP_CONTROL_BUTTON_CLASS =
+  "size-9 rounded-xl border border-border bg-background/95 p-0 shadow-md hover:bg-secondary";
 
 function OpeningStatusTag({ business }: { business: Business }) {
   const status = getOpeningStatus(business.opening_status, business.is_open_now);
@@ -268,7 +270,7 @@ function MapActions({
         <div className="pointer-events-auto flex flex-col items-center gap-1.5">
           <Button
             aria-label={isFullscreen ? "Thoát bản đồ toàn màn hình" : "Mở bản đồ toàn màn hình"}
-            className="size-9 bg-background/95 p-0 shadow-md"
+            className={MAP_CONTROL_BUTTON_CLASS}
             onClick={(event) => {
               event.stopPropagation();
               onFullscreenChange(!isFullscreen);
@@ -288,7 +290,7 @@ function MapActions({
             <Button
               aria-label={groupingEnabled ? "Bỏ gom điểm" : "Gom điểm"}
               aria-pressed={groupingEnabled}
-              className="size-9 bg-background/95 p-0 shadow-md"
+              className={MAP_CONTROL_BUTTON_CLASS}
               onClick={(event) => {
                 event.stopPropagation();
                 onGroupingChange(!groupingEnabled);
@@ -296,7 +298,7 @@ function MapActions({
               size="icon"
               title={groupingEnabled ? "Bỏ gom các địa điểm gần nhau" : "Gom các địa điểm gần nhau"}
               type="button"
-              variant={groupingEnabled ? "secondary" : "outline"}
+              variant="outline"
             >
               {groupingEnabled ? (
                 <Ungroup aria-hidden="true" className="size-4" />
@@ -305,45 +307,50 @@ function MapActions({
               )}
             </Button>
           )}
-          <button
+          <Button
             aria-label="Hiển thị vị trí hiện tại của bạn"
             aria-busy={locating}
-            className="inline-flex size-9 items-center justify-center rounded-xl border border-border bg-background/95 shadow-md transition-colors hover:bg-secondary disabled:opacity-60"
+            className={MAP_CONTROL_BUTTON_CLASS}
             disabled={locating}
             onClick={(event) => {
               event.stopPropagation();
               locateUser();
             }}
             title="Vị trí hiện tại"
+            size="icon"
             type="button"
+            variant="outline"
           >
             <LocateFixed className={`size-4 text-primary ${locating ? "animate-pulse" : ""}`} />
-          </button>
-          <div className="flex flex-col overflow-hidden rounded-xl border border-border bg-background/95 shadow-md">
-            <button
-              aria-label="Zoom in"
-              className="inline-flex size-9 items-center justify-center transition-colors hover:bg-secondary"
-              onClick={(event) => {
-                event.stopPropagation();
-                map.zoomIn();
-              }}
-              type="button"
-            >
-              <Plus className="size-4" />
-            </button>
-            <div className="mx-1 border-t border-border" />
-            <button
-              aria-label="Zoom out"
-              className="inline-flex size-9 items-center justify-center transition-colors hover:bg-secondary"
-              onClick={(event) => {
-                event.stopPropagation();
-                map.zoomOut();
-              }}
-              type="button"
-            >
-              <Minus className="size-4" />
-            </button>
-          </div>
+          </Button>
+          <Button
+            aria-label="Zoom in"
+            className={MAP_CONTROL_BUTTON_CLASS}
+            onClick={(event) => {
+              event.stopPropagation();
+              map.zoomIn();
+            }}
+            size="icon"
+            title="Phóng to bản đồ"
+            type="button"
+            variant="outline"
+          >
+            <Plus className="size-4" />
+          </Button>
+          <Button
+            aria-label="Zoom out"
+            className={MAP_CONTROL_BUTTON_CLASS}
+            onClick={(event) => {
+              event.stopPropagation();
+              map.zoomOut();
+            }}
+            size="icon"
+            title="Thu nhỏ bản đồ"
+            type="button"
+            variant="outline"
+          >
+            <Minus className="size-4" />
+          </Button>
         </div>
       </div>
       <div className="pointer-events-none absolute bottom-1 left-1/2 z-[1200] -translate-x-1/2">
@@ -357,7 +364,7 @@ function MapActions({
           {showOceanParkFocus && (
             <button
               aria-label="Đưa bản đồ về khu vực Ocean Park"
-              className="inline-flex size-5 items-center justify-center rounded-full text-primary transition-colors hover:bg-secondary"
+              className="inline-flex size-7 items-center justify-center rounded-xl border border-border bg-background/75 text-primary shadow-sm transition-colors hover:bg-background/95"
               onClick={(event) => {
                 event.stopPropagation();
                 map.fitBounds(OCEAN_PARK_BOUNDS, {
@@ -464,7 +471,7 @@ export function LeafletMap({
           />
         )}
         <TileLayer
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright" title="OpenStreetMap contributors">OpenStreetMap</a>'
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright" title="OpenStreetMap contributors">OSM</a> contributors'
           maxNativeZoom={19}
           maxZoom={22}
           url="https://tile.openstreetmap.de/{z}/{x}/{y}.png"

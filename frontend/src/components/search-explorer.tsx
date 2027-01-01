@@ -532,7 +532,7 @@ export function SearchExplorer({
                 {results && results.missing_location_count > 0 && filters.has_location !== false && (
                   <Button
                     aria-haspopup="dialog"
-                    className="border-amber-300/70 bg-amber-50/80 text-amber-950 shadow-md backdrop-blur-sm hover:bg-amber-100/90 dark:border-amber-900 dark:bg-amber-950/70 dark:text-amber-100 dark:hover:bg-amber-900/80"
+                    className="border-amber-300/70 bg-amber-50/50 text-amber-950 shadow-md backdrop-blur-md hover:bg-amber-100/70 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-100 dark:hover:bg-amber-900/70"
                     onClick={() => setShowMissingLocationDialog(true)}
                     size="sm"
                     type="button"

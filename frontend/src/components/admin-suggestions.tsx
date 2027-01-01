@@ -126,7 +126,7 @@ export function AdminSuggestions() {
               <div>
                 <Badge>
                   {item.kind === "new_business"
-                    ? "Đề xuất thêm quán"
+                    ? "Đề xuất thêm dịch vụ"
                     : item.kind === "closed_business"
                       ? "Báo dịch vụ đã dừng hoạt động"
                       : item.kind === "quality_complaint"

@@ -518,7 +518,7 @@ export function BusinessProposalForm({
         toast.success(
           business
             ? "Đã cập nhật quán trực tiếp, không cần admin duyệt."
-            : "Đã thêm quán trực tiếp, không cần admin duyệt.",
+            : "Đã thêm dịch vụ trực tiếp, không cần admin duyệt.",
         );
       } else {
         toast.success("Đã gửi đề xuất. Nội dung sẽ hiển thị sau khi admin duyệt.");
@@ -1078,7 +1078,7 @@ export function BusinessProposalForm({
             : isAdmin
               ? business
                 ? "Lưu thay đổi trực tiếp"
-                : "Thêm quán trực tiếp"
+                : "Thêm dịch vụ trực tiếp"
               : "Gửi admin phê duyệt"}
         </Button>
         <p className="text-xs text-muted-foreground">

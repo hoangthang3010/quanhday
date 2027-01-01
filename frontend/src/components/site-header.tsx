@@ -31,7 +31,7 @@ export function SiteHeader() {
           <ThemeToggle />
           <PwaInstallButton />
           <Button asChild size="sm" variant="outline">
-            <Link href="/suggestions/new">Thêm quán</Link>
+            <Link href="/suggestions/new">Thêm dịch vụ</Link>
           </Button>
           <AuthNav />
           <Button asChild className="hidden sm:inline-flex">

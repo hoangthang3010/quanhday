@@ -9,7 +9,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = {
-  title: "Đề xuất thêm quán",
+  title: "Đề xuất thêm dịch vụ",
   description: "Gửi thông tin địa điểm mới để Quanh Đây xem xét và phê duyệt.",
   robots: { index: false, follow: false },
 };
@@ -32,7 +32,7 @@ export default function NewBusinessSuggestionPage() {
             Cùng cộng đồng LocalHub
           </p>
           <h1 className="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
-            Đề xuất thêm quán
+            Đề xuất thêm dịch vụ
           </h1>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground sm:text-base">
             Chia sẻ địa điểm yêu thích để mọi người quanh Ocean Park dễ tìm thấy.

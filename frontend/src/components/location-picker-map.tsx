@@ -58,7 +58,7 @@ export function LocationPickerMap({
       <Recenter center={center} focusKey={focusKey} />
       <MapClick onChange={onChange} />
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        attribution='&copy; <a href="https://www.openstreetmap.org/copyright" title="OpenStreetMap contributors">OSM</a> contributors'
         url="https://tile.openstreetmap.de/{z}/{x}/{y}.png"
       />
       {lat !== null && lng !== null && (

@@ -328,7 +328,7 @@ export function AdminDashboard() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Button asChild variant="outline">
-              <Link href="/dashboard">Thêm / sửa quán</Link>
+              <Link href="/dashboard">Thêm / sửa dịch vụ</Link>
             </Button>
             {([
               ["businesses", "Cơ sở"],
