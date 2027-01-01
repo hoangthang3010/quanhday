@@ -57,6 +57,7 @@ const CATEGORY_MARKER_STYLES: Record<string, string> = {
 };
 type MapBounds = { west: number; south: number; east: number; north: number };
 type LocatedBusiness = Business & { lat: number; lng: number };
+const GROUPING_MIN_MARKER_COUNT = 500;
 const GROUPING_AUTO_ENABLE_THRESHOLD = 1000;
 
 function OpeningStatusTag({ business }: { business: Business }) {
@@ -327,8 +328,10 @@ export function LeafletMap({
     () => businesses.filter(hasCoordinates).length,
     [businesses],
   );
+  const groupingAvailable = mappableBusinessCount >= GROUPING_MIN_MARKER_COUNT;
   const groupingForcedByCount = mappableBusinessCount >= GROUPING_AUTO_ENABLE_THRESHOLD;
-  const effectiveGroupingEnabled = groupingEnabled || groupingForcedByCount;
+  const effectiveGroupingEnabled =
+    groupingAvailable && (groupingEnabled || groupingForcedByCount);
   const businessGroups = useMemo(
     () =>
       effectiveGroupingEnabled
@@ -380,7 +383,7 @@ export function LeafletMap({
           onLocationChange={setUserLocation}
           onGroupingChange={setGroupingEnabled}
           radiusM={radiusM}
-          showGroupingToggle={!groupingForcedByCount}
+          showGroupingToggle={groupingAvailable && !groupingForcedByCount}
           showOceanParkFocus={showOceanParkFocus}
         />
         {userLocation && (
