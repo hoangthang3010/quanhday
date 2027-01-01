@@ -8,6 +8,7 @@ import {
   distanceInMeters,
   formatDistance,
   formatBusinessPrice,
+  getCategoryIcon,
   getCategoryLabel,
   getOpeningStatus,
   openingStatusBadgeClasses,
@@ -39,7 +40,7 @@ export function BusinessCard({
     <Card className="group overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-md">
       <CardContent className="flex gap-4 p-4 sm:p-5">
         <div aria-hidden className="grid size-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-orange-100 to-amber-50 text-3xl dark:from-orange-950 dark:to-amber-950">
-          {business.category_slug === "cafe" ? "☕" : business.category_slug === "tra-sua" ? "🧋" : "🍜"}
+          {getCategoryIcon(business.category_slug)}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">

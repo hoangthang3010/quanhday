@@ -8,6 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApiError, getBusinesses, getCategories, isNotFound } from "@/lib/api";
+import { getCategoryIcon } from "@/lib/utils";
 import type { BusinessPage, Category } from "@/lib/types";
 
 export const revalidate = 300;
@@ -19,24 +20,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const categoryEmojis: Record<string, string> = {
-  "quan-an": "🍜",
-  cafe: "☕",
-  "nha-hang": "🍽️",
-  "tra-sua": "🧋",
-  "fast-food": "🍔",
-  bakery: "🥐",
-  "mua-sam": "🛍️",
-  "suc-khoe": "💊",
-  "lam-dep": "💇",
-  "thu-cung": "🐾",
-  "sua-chua-nha-cua": "🛠️",
-  "giat-la-may-mac": "🧺",
-  "xe-co": "🚗",
-  "giao-duc": "📚",
-  "the-thao-giai-tri": "🎾",
-  "dich-vu-khac": "🧰",
-};
 const SERVICE_CATEGORY_SLUGS = new Set([
   "mua-sam",
   "suc-khoe",
@@ -170,7 +153,7 @@ export default async function HomePage() {
                   key={category.id}
                 >
                   <span aria-hidden="true" className="text-xl leading-none">
-                    {categoryEmojis[category.slug] ?? "🍴"}
+                    {getCategoryIcon(category.slug)}
                   </span>
                   {category.name}
                 </Link>

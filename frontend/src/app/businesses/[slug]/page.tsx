@@ -20,6 +20,7 @@ import {
   externalUrl,
   formatBusinessPrice,
   formatPrice,
+  getCategoryIcon,
   getCategoryLabel,
   getOpeningStatus,
   openingStatusBadgeClasses,
@@ -184,7 +185,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                 />
               ) : (
                 <div aria-hidden className="absolute inset-0 grid place-items-center text-8xl">
-                  {business.category_slug === "cafe" ? "☕" : business.category_slug === "quan-an" ? "🍜" : "🏪"}
+                  {getCategoryIcon(business.category_slug)}
                 </div>
               )}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 pt-20 text-white sm:p-7 sm:pt-24">

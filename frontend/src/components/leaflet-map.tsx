@@ -34,6 +34,7 @@ import {
   distanceInMeters,
   formatDistance,
   formatBusinessPrice,
+  getCategoryIcon,
   getCategoryLabel,
   getGeolocationErrorMessage,
   getOpeningStatus,
@@ -46,14 +47,6 @@ const OCEAN_PARK_BOUNDS: [[number, number], [number, number]] = [
   [20.9840728, 105.9334479],
   [21.0047847, 105.9628773],
 ];
-const CATEGORY_ICONS: Record<string, string> = {
-  "quan-an": "🍜",
-  cafe: "☕",
-  "nha-hang": "🍽️",
-  "tra-sua": "🧋",
-  "fast-food": "🍔",
-  bakery: "🥐",
-};
 const CATEGORY_MARKER_STYLES: Record<string, string> = {
   "quan-an": "food",
   cafe: "cafe",
@@ -78,7 +71,7 @@ function OpeningStatusTag({ business }: { business: Business }) {
 }
 
 function businessMarkerIcon(business: Business, groupSize = 1) {
-  const icon = CATEGORY_ICONS[business.category_slug] ?? "📍";
+  const icon = getCategoryIcon(business.category_slug);
   const categoryStyle = CATEGORY_MARKER_STYLES[business.category_slug] ?? "default";
   const stateClass = getOpeningStatus(business.opening_status, business.is_open_now);
 
