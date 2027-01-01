@@ -83,6 +83,95 @@ export function getCategoryIcon(slug: string) {
   return categoryIcons[slug] ?? "📍";
 }
 
+const businessBrandLogos = [
+  { name: "AEON", src: "/logos/vnlogos/aeon.svg", aliases: ["aeon"] },
+  { name: "Circle K", src: "/logos/vnlogos/circle-k.svg", aliases: ["circle k", "circlek"] },
+  { name: "FamilyMart", src: "/logos/vnlogos/familymart.svg", aliases: ["familymart", "family mart"] },
+  { name: "GS25", src: "/logos/vnlogos/gs25.svg", aliases: ["gs25"] },
+  { name: "WinMart", src: "/logos/vnlogos/winmart.svg", aliases: ["winmart", "win mart", "vinmart"] },
+  { name: "Highlands Coffee", src: "/logos/vnlogos/highlands.svg", aliases: ["highlands"] },
+  { name: "Starbucks", src: "/logos/vnlogos/starbucks.svg", aliases: ["starbucks"] },
+  { name: "Phúc Long", src: "/logos/vnlogos/phuc-long.svg", aliases: ["phuc long", "phuclong"] },
+  { name: "Katinat", src: "/logos/vnlogos/katinat.svg", aliases: ["katinat"] },
+  {
+    name: "The Coffee House",
+    src: "/logos/vnlogos/the-coffee-house.svg",
+    aliases: ["the coffee house", "thecoffeehouse"],
+  },
+  { name: "KFC", src: "/logos/vnlogos/kfc.svg", aliases: ["kfc"] },
+  { name: "Lotteria", src: "/logos/vnlogos/lotteria.svg", aliases: ["lotteria"] },
+  { name: "Jollibee", src: "/logos/vnlogos/jollibee.svg", aliases: ["jollibee"] },
+  { name: "Texas Chicken", src: "/logos/vnlogos/texas-chicken.svg", aliases: ["texas chicken"] },
+  { name: "Mixue", src: "/logos/vnlogos/mixue.svg", aliases: ["mixue"] },
+  { name: "Phê La", src: "/logos/vnlogos/phe-la.svg", aliases: ["phe la"] },
+  { name: "Cộng Cà Phê", src: "/logos/vnlogos/cong-ca-phe.svg", aliases: ["cong ca phe"] },
+  { name: "TocoToco", src: "/logos/vnlogos/tocotoco.svg", aliases: ["tocotoco", "toco toco"] },
+  { name: "Al Fresco's", src: "/logos/vnlogos/al-frescos.svg", aliases: ["al fresco s"] },
+  { name: "Phở Thìn", src: "/logos/vnlogos/pho-thin.svg", aliases: ["pho thin"] },
+  { name: "Gogi House", src: "/logos/vnlogos/gogi.svg", aliases: ["gogi house"] },
+  { name: "Manwah", src: "/logos/vnlogos/manwah.svg", aliases: ["manwah"] },
+  { name: "Kichi-Kichi", src: "/logos/vnlogos/kichi-kichi.svg", aliases: ["kichi kichi"] },
+  { name: "Dookki", src: "/logos/vnlogos/dookki.svg", aliases: ["dookki"] },
+  { name: "King BBQ", src: "/logos/vnlogos/king-bbq.svg", aliases: ["king bbq"] },
+  { name: "Haidilao", src: "/logos/vnlogos/haidilao.svg", aliases: ["haidilao"] },
+  { name: "BreadTalk", src: "/logos/vnlogos/breadtalk.svg", aliases: ["breadtalk"] },
+  { name: "Guardian", src: "/logos/vnlogos/guardian.svg", aliases: ["guardian"] },
+  { name: "Long Châu", src: "/logos/vnlogos/long-chau.svg", aliases: ["long chau"] },
+  { name: "Pharmacity", src: "/logos/vnlogos/pharmacity.svg", aliases: ["pharmacity"] },
+  { name: "Viettel Post", src: "/logos/vnlogos/viettel-post.svg", aliases: ["viettel post"] },
+  { name: "VinFast", src: "/logos/vnlogos/vinfast.svg", aliases: ["vinfast"], prefixOnly: true },
+  { name: "CGV", src: "/logos/vnlogos/cgv.svg", aliases: ["cgv"] },
+  { name: "DOJI", src: "/logos/vnlogos/doji.svg", aliases: ["doji"] },
+  { name: "Kids Plaza", src: "/logos/vnlogos/kids-plaza.svg", aliases: ["kids plaza", "kidsplaza"] },
+  { name: "Lock&Lock", src: "/logos/vnlogos/lock-and-lock.svg", aliases: ["lock lock", "locknlock"] },
+  { name: "Miniso", src: "/logos/vnlogos/miniso.svg", aliases: ["miniso"] },
+  { name: "Aristino", src: "/logos/vnlogos/aristino.svg", aliases: ["aristino"] },
+  { name: "Eva de Eva", src: "/logos/vnlogos/eva-de-eva.svg", aliases: ["eva de eva"] },
+  { name: "OWNDAYS", src: "/logos/vnlogos/owndays.svg", aliases: ["owndays"] },
+  { name: "Con Cưng", src: "/logos/vnlogos/con-cung.svg", aliases: ["con cung"] },
+  { name: "HACOM", src: "/logos/vnlogos/hacom.svg", aliases: ["hacom"] },
+  { name: "MindX", src: "/logos/vnlogos/mindx.svg", aliases: ["mindx"] },
+  { name: "Apollo English", src: "/logos/vnlogos/apollo-english.svg", aliases: ["apollo english"] },
+  { name: "Nike", src: "/logos/vnlogos/nike.svg", aliases: ["nike"] },
+  { name: "H&M", src: "/logos/vnlogos/h-and-m.svg", aliases: ["h m"] },
+  { name: "Mango", src: "/logos/vnlogos/mango.svg", aliases: ["mango"] },
+  { name: "Vinschool", src: "/logos/vnlogos/vinschool.svg", aliases: ["vinschool"] },
+  { name: "Li-Ning", src: "/logos/vnlogos/li-ning.svg", aliases: ["li ning"] },
+  { name: "Vinmec", src: "/logos/vnlogos/vinmec.svg", aliases: ["vinmec"] },
+  { name: "Bosch", src: "/logos/vnlogos/bosch.svg", aliases: ["bosch"] },
+  { name: "J&T Express", src: "/logos/vnlogos/jt-express.svg", aliases: ["j t express"] },
+  { name: "SPX Express", src: "/logos/vnlogos/spx-express.svg", aliases: ["spx express"] },
+  { name: "ACB", src: "/logos/vnlogos/banks/acb-round.svg", aliases: ["acb"] },
+  { name: "BIDV", src: "/logos/vnlogos/banks/bidv-round.svg", aliases: ["bidv"] },
+  { name: "Techcombank", src: "/logos/vnlogos/banks/tcb-round.svg", aliases: ["techcombank"] },
+  { name: "VPBank", src: "/logos/vnlogos/banks/vpb-round.svg", aliases: ["vpbank"] },
+  { name: "MB Bank", src: "/logos/vnlogos/banks/mbb-round.svg", aliases: ["mb bank"] },
+  { name: "VIB", src: "/logos/vnlogos/banks/vib-round.svg", aliases: ["vib"] },
+  { name: "Sacombank", src: "/logos/vnlogos/banks/stb-round.svg", aliases: ["sacombank"] },
+  { name: "TPBank", src: "/logos/vnlogos/banks/tpb-round.svg", aliases: ["tpbank"] },
+  { name: "Vietcombank", src: "/logos/vnlogos/banks/vcb-round.svg", aliases: ["vietcombank"] },
+  { name: "VietinBank", src: "/logos/vnlogos/banks/ctg-round.svg", aliases: ["vietinbank"] },
+  { name: "Shinhan Bank", src: "/logos/vnlogos/banks/shinhan-round.svg", aliases: ["shinhan bank"] },
+  { name: "Bac A Bank", src: "/logos/vnlogos/banks/bab-round.svg", aliases: ["bac a bank"] },
+  { name: "Public Bank", src: "/logos/vnlogos/banks/pbvn-round.svg", aliases: ["public bank"] },
+  { name: "VietBank", src: "/logos/vnlogos/banks/vbb-round.svg", aliases: ["vietbank"] },
+  { name: "GPBank", src: "/logos/vnlogos/banks/gpb-round.svg", aliases: ["gpbank"] },
+];
+
+export function getBusinessBrandLogo(name: string) {
+  const normalizedName = name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+  const logo = businessBrandLogos.find(({ aliases, name: brandName, prefixOnly }) =>
+    aliases.some((alias) => normalizedName.includes(alias)) &&
+    (!prefixOnly || aliases.some((alias) => normalizedName.startsWith(alias))) &&
+    !(brandName === "Katinat" && normalizedName.includes("beaute")),
+  );
+
+  return logo?.src ?? null;
+}
+
 export function cn(...values: ClassValue[]) {
   return twMerge(clsx(values));
 }

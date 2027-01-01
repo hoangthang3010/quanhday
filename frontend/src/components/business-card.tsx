@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MapPin, Navigation, Phone } from "lucide-react";
 
@@ -8,6 +9,7 @@ import {
   distanceInMeters,
   formatDistance,
   formatBusinessPrice,
+  getBusinessBrandLogo,
   getCategoryIcon,
   getCategoryLabel,
   getOpeningStatus,
@@ -25,6 +27,7 @@ export function BusinessCard({
   distanceFrom?: { lat: number; lng: number };
 }) {
   const openingStatus = getOpeningStatus(business.opening_status, business.is_open_now);
+  const brandLogo = getBusinessBrandLogo(business.name);
   const serviceModes = (business.service_modes ?? []).filter((mode) => mode !== "delivery");
   const distance =
     distanceFrom &&
@@ -40,7 +43,11 @@ export function BusinessCard({
     <Card className="group overflow-hidden transition-all hover:-translate-y-0.5 hover:shadow-md">
       <CardContent className="flex gap-4 p-4 sm:p-5">
         <div aria-hidden className="grid size-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-orange-100 to-amber-50 text-3xl dark:from-orange-950 dark:to-amber-950">
-          {getCategoryIcon(business.category_slug)}
+          {brandLogo ? (
+            <Image alt="" className="size-12 rounded-xl object-contain" height={48} src={brandLogo} width={48} />
+          ) : (
+            getCategoryIcon(business.category_slug)
+          )}
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-2">

@@ -150,6 +150,14 @@ body {
   font-size: 18px;
 }
 
+.quanh-day-map-marker-icon img {
+  display: block;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
 .quanh-day-map-marker.food,
 .quanh-day-map-marker.restaurant,
 .quanh-day-map-marker.bakery {

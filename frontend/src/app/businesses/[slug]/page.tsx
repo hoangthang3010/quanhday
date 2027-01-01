@@ -20,6 +20,7 @@ import {
   externalUrl,
   formatBusinessPrice,
   formatPrice,
+  getBusinessBrandLogo,
   getCategoryIcon,
   getCategoryLabel,
   getOpeningStatus,
@@ -104,6 +105,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
   const { slug } = await params;
   const { business, menu } = await loadBusiness(slug);
   const openingStatus = getOpeningStatus(business.opening_status, business.is_open_now);
+  const brandLogo = getBusinessBrandLogo(business.name);
   const businessPrice = formatBusinessPrice(business);
   const isFoodBusiness = FOOD_CATEGORY_SLUGS.has(business.category_slug);
   const serviceModes = (business.service_modes ?? []).filter((mode) => mode !== "delivery");
@@ -185,7 +187,11 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                 />
               ) : (
                 <div aria-hidden className="absolute inset-0 grid place-items-center text-8xl">
-                  {getCategoryIcon(business.category_slug)}
+                  {brandLogo ? (
+                    <Image alt="" className="size-32 rounded-3xl object-contain shadow-lg" height={128} src={brandLogo} width={128} />
+                  ) : (
+                    getCategoryIcon(business.category_slug)
+                  )}
                 </div>
               )}
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/60 to-transparent p-5 pt-20 text-white sm:p-7 sm:pt-24">

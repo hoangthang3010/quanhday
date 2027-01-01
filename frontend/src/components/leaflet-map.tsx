@@ -34,6 +34,7 @@ import {
   distanceInMeters,
   formatDistance,
   formatBusinessPrice,
+  getBusinessBrandLogo,
   getCategoryIcon,
   getCategoryLabel,
   getGeolocationErrorMessage,
@@ -72,7 +73,10 @@ function OpeningStatusTag({ business }: { business: Business }) {
 }
 
 function businessMarkerIcon(business: Business, groupSize = 1) {
-  const icon = getCategoryIcon(business.category_slug);
+  const brandLogo = getBusinessBrandLogo(business.name);
+  const icon = brandLogo
+    ? `<img src="${brandLogo}" alt="" />`
+    : getCategoryIcon(business.category_slug);
   const categoryStyle = CATEGORY_MARKER_STYLES[business.category_slug] ?? "default";
   const stateClass = getOpeningStatus(business.opening_status, business.is_open_now);
 
