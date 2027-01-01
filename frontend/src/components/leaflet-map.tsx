@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { DirectionsButton } from "@/components/directions-button";
+import { getCategoryIcon } from "@/lib/category-icons";
 import { Button } from "@/components/ui/button";
 import {
   AttributionControl,
@@ -35,7 +36,6 @@ import {
   formatDistance,
   formatBusinessPrice,
   getBusinessBrandLogo,
-  getCategoryIcon,
   getCategoryLabel,
   getGeolocationErrorMessage,
   getOpeningStatus,
@@ -76,7 +76,7 @@ function businessMarkerIcon(business: Business, groupSize = 1) {
   const brandLogo = getBusinessBrandLogo(business.name);
   const icon = brandLogo
     ? `<img src="${brandLogo}" alt="" />`
-    : getCategoryIcon(business.category_slug);
+    : `<img src="${getCategoryIcon(business.category_slug)}" alt="" />`;
   const categoryStyle = CATEGORY_MARKER_STYLES[business.category_slug] ?? "default";
   const stateClass = getOpeningStatus(business.opening_status, business.is_open_now);
 

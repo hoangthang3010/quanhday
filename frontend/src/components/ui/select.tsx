@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Image from "next/image";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 
@@ -10,6 +11,7 @@ import { cn } from "@/lib/utils";
 export type SelectOption = {
   value: string;
   label: string;
+  icon?: string;
 };
 
 type SharedSelectProps = {
@@ -196,7 +198,12 @@ export function Select(props: SelectProps) {
               tabIndex={active ? 0 : -1}
               type="button"
             >
-              <span className="min-w-0 truncate">{option.label}</span>
+              <span className="flex min-w-0 items-center gap-2">
+                {option.icon && (
+                  <Image alt="" aria-hidden="true" className="size-6 shrink-0 object-contain" height={24} src={option.icon} width={24} />
+                )}
+                <span className="truncate">{option.label}</span>
+              </span>
               {selected && <Check aria-hidden="true" className="size-4 shrink-0" />}
             </button>
           );
@@ -288,7 +295,10 @@ export function Select(props: SelectProps) {
         role="combobox"
         type="button"
       >
-        <span className={cn("truncate", !selectedLabel && "text-muted-foreground")}>
+        <span className={cn("flex min-w-0 items-center gap-2 truncate", !selectedLabel && "text-muted-foreground")}>
+          {!multiple && selectedOption?.icon && (
+            <Image alt="" aria-hidden="true" className="size-6 shrink-0 object-contain" height={24} src={selectedOption.icon} width={24} />
+          )}
           {selectedLabel || placeholder}
         </span>
         {!showClear && (

@@ -2,6 +2,7 @@
 
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { getCategoryIcon } from "@/lib/category-icons";
 import type { BusinessFilters, Category } from "@/lib/types";
 
 type Props = {
@@ -55,6 +56,7 @@ export function MapSearchControls({
               label: category.parent_id
                 ? `${categories.find((parent) => parent.id === category.parent_id)?.name ?? ""} · ${category.name}`
                 : category.name,
+              icon: getCategoryIcon(category.slug),
             })),
           ]}
           value={filters.category ?? ""}

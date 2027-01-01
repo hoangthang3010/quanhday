@@ -5,12 +5,12 @@ import { ArrowUpRight, MapPin, Navigation, Phone } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { CategoryIcon } from "@/components/category-icon";
 import {
   distanceInMeters,
   formatDistance,
   formatBusinessPrice,
   getBusinessBrandLogo,
-  getCategoryIcon,
   getCategoryLabel,
   getOpeningStatus,
   openingStatusBadgeClasses,
@@ -46,7 +46,7 @@ export function BusinessCard({
           {brandLogo ? (
             <Image alt="" className="size-12 rounded-xl object-contain" height={48} src={brandLogo} width={48} />
           ) : (
-            getCategoryIcon(business.category_slug)
+            <CategoryIcon className="size-12 object-contain" size={48} slug={business.category_slug} />
           )}
         </div>
         <div className="min-w-0 flex-1">

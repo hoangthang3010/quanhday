@@ -3,12 +3,12 @@ import type { Metadata } from "next";
 import { ArrowRight, ArrowUpRight, Dices, MapPin, Search, TriangleAlert } from "lucide-react";
 
 import { BusinessCard } from "@/components/business-card";
+import { CategoryIcon } from "@/components/category-icon";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApiError, getBusinesses, getCategories, isNotFound } from "@/lib/api";
-import { getCategoryIcon } from "@/lib/utils";
 import type { BusinessPage, Category } from "@/lib/types";
 
 export const revalidate = 300;
@@ -152,9 +152,7 @@ export default async function HomePage() {
                   href={`/search?category=${category.slug}&area=ocean-park`}
                   key={category.id}
                 >
-                  <span aria-hidden="true" className="text-xl leading-none">
-                    {getCategoryIcon(category.slug)}
-                  </span>
+                  <CategoryIcon className="size-8 object-contain" size={32} slug={category.slug} />
                   {category.name}
                 </Link>
               ))}

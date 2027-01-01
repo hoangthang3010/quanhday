@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 import { BusinessCard } from "@/components/business-card";
+import { getCategoryIcon } from "@/lib/category-icons";
 import { EmptyState } from "@/components/empty-state";
 import { MapShell } from "@/components/map-shell";
 import { MapSearchControls } from "@/components/map-search-controls";
@@ -190,6 +191,7 @@ export function SearchExplorer({
       return {
         value: category.slug,
         label: parent ? `${parent.name} · ${category.name}` : category.name,
+        icon: getCategoryIcon(category.slug),
       };
     });
   }, [categories]);

@@ -5,6 +5,7 @@ import { ArrowLeft, Clock3, ExternalLink, MapPin, MapPinned, Phone } from "lucid
 import { notFound } from "next/navigation";
 
 import { ClosedBusinessReport } from "@/components/closed-business-report";
+import { CategoryIcon } from "@/components/category-icon";
 import { DirectionsButton } from "@/components/directions-button";
 import { MobileBackButton } from "@/components/mobile-back-button";
 import { MapShell } from "@/components/map-shell";
@@ -21,7 +22,6 @@ import {
   formatBusinessPrice,
   formatPrice,
   getBusinessBrandLogo,
-  getCategoryIcon,
   getCategoryLabel,
   getOpeningStatus,
   openingStatusBadgeClasses,
@@ -190,7 +190,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                   {brandLogo ? (
                     <Image alt="" className="size-32 rounded-3xl object-contain shadow-lg" height={128} src={brandLogo} width={128} />
                   ) : (
-                    getCategoryIcon(business.category_slug)
+                    <CategoryIcon className="size-32 object-contain" size={128} slug={business.category_slug} />
                   )}
                 </div>
               )}
