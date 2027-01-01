@@ -46,7 +46,7 @@ export function BusinessCard({
           {brandLogo ? (
             <Image alt="" className="size-12 rounded-xl object-contain" height={48} src={brandLogo} width={48} />
           ) : (
-            <CategoryIcon className="size-12 object-contain" size={48} slug={business.category_slug} />
+            <CategoryIcon className="size-14 object-contain" size={56} slug={business.category_slug} />
           )}
         </div>
         <div className="min-w-0 flex-1">

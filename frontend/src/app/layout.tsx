@@ -6,6 +6,7 @@ import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AuthProvider } from "@/components/auth-provider";
 import { BackToTopButton } from "@/components/back-to-top-button";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -65,7 +66,7 @@ export default async function RootLayout({
 
   return (
     <html lang={locale} suppressHydrationWarning>
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+      <body className="min-h-screen bg-background pb-20 font-sans text-foreground antialiased sm:pb-0">
         <Script id="google-tag-manager-data-layer" strategy="beforeInteractive">
           {`window.dataLayer = window.dataLayer || [];
 window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
@@ -82,6 +83,7 @@ gtag('js', new Date());`}
             <AuthProvider>
               {children}
               <BackToTopButton />
+              <MobileBottomNav />
               <Toaster closeButton position="top-center" richColors />
             </AuthProvider>
           </NextIntlClientProvider>

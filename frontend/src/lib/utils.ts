@@ -78,16 +78,32 @@ const businessBrandLogos = [
   { name: "GPBank", src: "/logos/vnlogos/banks/gpb-round.svg", aliases: ["gpbank"] },
 ];
 
-export function getBusinessBrandLogo(name: string) {
-  const normalizedName = name
+function normalizeBrandName(value: string) {
+  return value
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
-  const logo = businessBrandLogos.find(({ aliases, name: brandName, prefixOnly }) =>
-    aliases.some((alias) => normalizedName.includes(alias)) &&
-    (!prefixOnly || aliases.some((alias) => normalizedName.startsWith(alias))) &&
-    !(brandName === "Katinat" && normalizedName.includes("beaute")),
-  );
+    .replace(/[đĐ]/g, "d")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+const normalizedBusinessBrandLogos = businessBrandLogos.map((brand) => ({
+  ...brand,
+  aliases: brand.aliases.map(normalizeBrandName),
+}));
+
+export function getBusinessBrandLogo(name: string) {
+  const normalizedName = normalizeBrandName(name);
+  const logo = normalizedBusinessBrandLogos.find(({ aliases, name: brandName, prefixOnly }) => {
+    const matchesAlias = aliases.some((alias) =>
+      prefixOnly
+        ? normalizedName === alias || normalizedName.startsWith(`${alias} `)
+        : ` ${normalizedName} `.includes(` ${alias} `),
+    );
+    const isKatinatBeauty = brandName === "Katinat" && ` ${normalizedName} `.includes(" beaute ");
+    return matchesAlias && !isKatinatBeauty;
+  });
 
   return logo?.src ?? null;
 }

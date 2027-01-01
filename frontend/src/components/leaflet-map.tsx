@@ -9,10 +9,13 @@ import {
   Crosshair,
   Layers,
   LocateFixed,
+  Maximize2,
   MapPinned,
+  Minimize2,
   Minus,
   Plus,
   Utensils,
+  Ungroup,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -58,7 +61,7 @@ const CATEGORY_MARKER_STYLES: Record<string, string> = {
 };
 type MapBounds = { west: number; south: number; east: number; north: number };
 type LocatedBusiness = Business & { lat: number; lng: number };
-const GROUPING_MIN_MARKER_COUNT = 500;
+const GROUPING_MIN_MARKER_COUNT = 400;
 const GROUPING_AUTO_ENABLE_THRESHOLD = 1000;
 
 function OpeningStatusTag({ business }: { business: Business }) {
@@ -83,8 +86,8 @@ function businessMarkerIcon(business: Business, groupSize = 1) {
   return L.divIcon({
     className: "quanh-day-map-icon",
     html: `<span class="quanh-day-map-marker ${categoryStyle} ${stateClass}"><span class="quanh-day-map-marker-icon" aria-hidden="true">${icon}</span><span class="quanh-day-map-status ${stateClass}"></span>${groupSize > 1 ? `<span class="quanh-day-map-count" aria-hidden="true">${groupSize}</span>` : ""}<span class="quanh-day-map-name">${escapeHtml(business.name)}</span></span>`,
-    iconSize: [36, 42],
-    iconAnchor: [18, 42],
+    iconSize: [44, 54],
+    iconAnchor: [22, 54],
   });
 }
 
@@ -150,13 +153,41 @@ function ZoomReporter({ onChange }: { onChange: (zoom: number) => void }) {
   return null;
 }
 
-function MapRecenter({ center }: { center: [number, number] }) {
+function MapCenterReporter({ onChange }: { onChange: (center: [number, number]) => void }) {
+  const map = useMap();
+  const reportCenter = useCallback(() => {
+    const center = map.getCenter();
+    onChange([center.lat, center.lng]);
+  }, [map, onChange]);
+
+  useMapEvents({ moveend: reportCenter });
+  useEffect(() => reportCenter(), [reportCenter]);
+
+  return null;
+}
+
+function MapRecenter({
+  center,
+  focusOceanParkRequest,
+}: {
+  center: [number, number];
+  focusOceanParkRequest: number;
+}) {
   const map = useMap();
   const [latitude, longitude] = center;
 
   useEffect(() => {
     map.setView([latitude, longitude], map.getZoom(), { animate: false });
   }, [latitude, longitude, map]);
+
+  useEffect(() => {
+    if (focusOceanParkRequest === 0) return;
+    map.fitBounds(OCEAN_PARK_BOUNDS, {
+      padding: [32, 32],
+      maxZoom: 16.5,
+      animate: true,
+    });
+  }, [focusOceanParkRequest, map]);
 
   return null;
 }
@@ -168,6 +199,8 @@ function MapActions({
   groupingEnabled,
   onGroupingChange,
   showGroupingToggle,
+  isFullscreen,
+  onFullscreenChange,
 }: {
   showOceanParkFocus: boolean;
   radiusM?: number;
@@ -175,9 +208,36 @@ function MapActions({
   groupingEnabled: boolean;
   onGroupingChange: (enabled: boolean) => void;
   showGroupingToggle: boolean;
+  isFullscreen: boolean;
+  onFullscreenChange: (fullscreen: boolean) => void;
 }) {
   const map = useMap();
   const [locating, setLocating] = useState(false);
+
+  useEffect(() => {
+    const container = map.getContainer();
+    container.classList.toggle("quanh-day-map-fullscreen", isFullscreen);
+    const timer = window.setTimeout(() => map.invalidateSize({ animate: false }), 100);
+    return () => {
+      window.clearTimeout(timer);
+      container.classList.remove("quanh-day-map-fullscreen");
+    };
+  }, [isFullscreen, map]);
+
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const originalOverflow = document.body.style.overflow;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onFullscreenChange(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isFullscreen, onFullscreenChange]);
 
   const locateUser = () => {
     if (!navigator.geolocation) {
@@ -206,6 +266,24 @@ function MapActions({
     <>
       <div className="leaflet-bottom leaflet-right pointer-events-none z-[1000] p-2">
         <div className="pointer-events-auto flex flex-col items-center gap-1.5">
+          <Button
+            aria-label={isFullscreen ? "Thoát bản đồ toàn màn hình" : "Mở bản đồ toàn màn hình"}
+            className="size-9 bg-background/95 p-0 shadow-md"
+            onClick={(event) => {
+              event.stopPropagation();
+              onFullscreenChange(!isFullscreen);
+            }}
+            size="icon"
+            title={isFullscreen ? "Thoát toàn màn hình" : "Mở toàn màn hình"}
+            type="button"
+            variant="outline"
+          >
+            {isFullscreen ? (
+              <Minimize2 aria-hidden="true" className="size-4" />
+            ) : (
+              <Maximize2 aria-hidden="true" className="size-4" />
+            )}
+          </Button>
           {showGroupingToggle && (
             <Button
               aria-label={groupingEnabled ? "Bỏ gom điểm" : "Gom điểm"}
@@ -220,7 +298,11 @@ function MapActions({
               type="button"
               variant={groupingEnabled ? "secondary" : "outline"}
             >
-              <Layers aria-hidden="true" className="size-4" />
+              {groupingEnabled ? (
+                <Ungroup aria-hidden="true" className="size-4" />
+              ) : (
+                <Layers aria-hidden="true" className="size-4" />
+              )}
             </Button>
           )}
           <button
@@ -301,6 +383,7 @@ export function LeafletMap({
   businesses,
   onBoundsChange,
   initialBounds,
+  focusOceanParkRequest = 0,
   center,
   distanceFrom,
   radiusM,
@@ -311,6 +394,7 @@ export function LeafletMap({
   businesses: Business[];
   onBoundsChange?: (bounds: MapBounds) => void;
   initialBounds?: MapBounds;
+  focusOceanParkRequest?: number;
   center?: [number, number];
   distanceFrom?: [number, number];
   radiusM?: number;
@@ -319,15 +403,20 @@ export function LeafletMap({
   className?: string;
 }) {
   const mapCenter: [number, number] = center ?? [20.9955, 105.9455];
+  const [viewportCenter, setViewportCenter] = useState<[number, number]>(() => mapCenter);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
   const [zoom, setZoom] = useState(16);
   const [groupingEnabled, setGroupingEnabled] = useState(true);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [selectedBusiness, setSelectedBusiness] = useState<LocatedBusiness | null>(null);
   const [selectedBusinessGroup, setSelectedBusinessGroup] = useState<LocatedBusiness[] | null>(null);
   const businessDialogRef = useRef<HTMLDialogElement>(null);
   const distanceOrigin = distanceFrom ?? userLocation;
   const reportBounds = useCallback((bounds: MapBounds) => onBoundsChange?.(bounds), [onBoundsChange]);
   const reportZoom = useCallback((nextZoom: number) => setZoom(nextZoom), []);
+  const reportMapCenter = useCallback((nextCenter: [number, number]) => {
+    setViewportCenter(nextCenter);
+  }, []);
   const mappableBusinessCount = useMemo(
     () => businesses.filter(hasCoordinates).length,
     [businesses],
@@ -365,7 +454,7 @@ export function LeafletMap({
         zoomControl={false}
         zoom={16}
       >
-        <MapRecenter center={mapCenter} />
+        <MapRecenter center={mapCenter} focusOceanParkRequest={focusOceanParkRequest} />
         {radiusM !== undefined && radiusM > 0 && (
           <Circle
             center={mapCenter}
@@ -382,10 +471,13 @@ export function LeafletMap({
         />
         <BoundsReporter initialBounds={initialBounds} onChange={reportBounds} />
         <ZoomReporter onChange={reportZoom} />
+        <MapCenterReporter onChange={reportMapCenter} />
         <MapActions
           groupingEnabled={effectiveGroupingEnabled}
           onLocationChange={setUserLocation}
           onGroupingChange={setGroupingEnabled}
+          isFullscreen={isFullscreen}
+          onFullscreenChange={setIsFullscreen}
           radiusM={radiusM}
           showGroupingToggle={groupingAvailable && !groupingForcedByCount}
           showOceanParkFocus={showOceanParkFocus}
@@ -419,6 +511,18 @@ export function LeafletMap({
               icon={businessMarkerIcon(business, group.length)}
               key={business.id}
               position={[business.lat, business.lng]}
+              zIndexOffset={Math.max(
+                0,
+                100_000 -
+                  Math.round(
+                    distanceInMeters(
+                      viewportCenter[0],
+                      viewportCenter[1],
+                      business.lat,
+                      business.lng,
+                    ) * 100,
+                  ),
+              )}
               title={groupTitle}
             />
           );

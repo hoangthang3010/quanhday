@@ -152,7 +152,7 @@ export default async function HomePage() {
                   href={`/search?category=${category.slug}&area=ocean-park`}
                   key={category.id}
                 >
-                  <CategoryIcon className="size-8 object-contain" size={32} slug={category.slug} />
+                  <CategoryIcon className="size-9 object-contain" size={36} slug={category.slug} />
                   {category.name}
                 </Link>
               ))}

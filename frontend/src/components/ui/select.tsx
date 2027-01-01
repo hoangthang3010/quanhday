@@ -200,7 +200,7 @@ export function Select(props: SelectProps) {
             >
               <span className="flex min-w-0 items-center gap-2">
                 {option.icon && (
-                  <Image alt="" aria-hidden="true" className="size-6 shrink-0 object-contain" height={24} src={option.icon} width={24} />
+                  <Image alt="" aria-hidden="true" className="size-7 shrink-0 object-contain" height={28} src={option.icon} width={28} />
                 )}
                 <span className="truncate">{option.label}</span>
               </span>
@@ -297,7 +297,7 @@ export function Select(props: SelectProps) {
       >
         <span className={cn("flex min-w-0 items-center gap-2 truncate", !selectedLabel && "text-muted-foreground")}>
           {!multiple && selectedOption?.icon && (
-            <Image alt="" aria-hidden="true" className="size-6 shrink-0 object-contain" height={24} src={selectedOption.icon} width={24} />
+            <Image alt="" aria-hidden="true" className="size-7 shrink-0 object-contain" height={28} src={selectedOption.icon} width={28} />
           )}
           {selectedLabel || placeholder}
         </span>

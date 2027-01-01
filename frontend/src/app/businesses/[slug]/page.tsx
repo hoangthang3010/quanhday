@@ -190,7 +190,7 @@ export default async function BusinessDetailPage({ params }: PageProps) {
                   {brandLogo ? (
                     <Image alt="" className="size-32 rounded-3xl object-contain shadow-lg" height={128} src={brandLogo} width={128} />
                   ) : (
-                    <CategoryIcon className="size-32 object-contain" size={128} slug={business.category_slug} />
+                    <CategoryIcon className="size-36 object-contain" size={144} slug={business.category_slug} />
                   )}
                 </div>
               )}

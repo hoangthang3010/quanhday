@@ -26,6 +26,19 @@ type Props = {
 
 type MapBounds = { west: number; south: number; east: number; north: number };
 
+function hasTextSearch(filters: BusinessFilters) {
+  return Boolean(filters.q?.trim() || filters.menu_q?.trim());
+}
+
+function withoutMapBounds(filters: BusinessFilters) {
+  const next = { ...filters };
+  delete next.west;
+  delete next.south;
+  delete next.east;
+  delete next.north;
+  return next;
+}
+
 function areaIsInOceanPark(slug: string | undefined, areas: Area[]) {
   if (!slug) return true;
   const root = areas.find((area) => area.slug === "ocean-park");
@@ -46,12 +59,17 @@ export function SearchExplorer({
 }: Props) {
   const pathname = usePathname();
   const router = useRouter();
-  const [filters, setFilters] = useState<BusinessFilters>(initialFilters);
+  const [filters, setFilters] = useState<BusinessFilters>(() =>
+    hasTextSearch(initialFilters) ? withoutMapBounds(initialFilters) : initialFilters,
+  );
   const [categories, setCategories] = useState<Category[]>([]);
   const [areas, setAreas] = useState<Area[]>([]);
   const [results, setResults] = useState<BusinessPage | null>(null);
   const [mapBusinesses, setMapBusinesses] = useState<BusinessPage["items"]>([]);
   const [view, setView] = useState<"list" | "map">(initialView);
+  const [mapFocusRequest, setMapFocusRequest] = useState(
+    initialView === "map" && hasTextSearch(initialFilters) && initialFilters.lat === undefined ? 1 : 0,
+  );
   const [showAdditionalFilters, setShowAdditionalFilters] = useState(false);
   const [showMissingLocationDialog, setShowMissingLocationDialog] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -137,29 +155,30 @@ export function SearchExplorer({
   }, [showMissingLocationDialog]);
 
   useEffect(() => {
-    if (
-      view !== "map" ||
-      filters.west === undefined ||
-      filters.south === undefined ||
-      filters.east === undefined ||
-      filters.north === undefined
-    ) {
+    const searchAcrossArea = hasTextSearch(filters);
+    const hasMapBounds =
+      filters.west !== undefined &&
+      filters.south !== undefined &&
+      filters.east !== undefined &&
+      filters.north !== undefined;
+    if (view !== "map" || (!searchAcrossArea && !hasMapBounds)) {
       return;
     }
 
     const controller = new AbortController();
+    const mapFilters = searchAcrossArea ? withoutMapBounds(filters) : filters;
     const loadMapBusinesses = async () => {
       try {
         const pageSize = 100;
         const firstPage = await getBusinesses(
-          { ...filters, page: 1, page_size: pageSize },
+          { ...mapFilters, page: 1, page_size: pageSize },
           { signal: controller.signal },
         );
         const pageCount = Math.ceil(firstPage.total / pageSize);
         const remainingPages = await Promise.all(
           Array.from({ length: pageCount - 1 }, (_, index) =>
             getBusinesses(
-              { ...filters, page: index + 2, page_size: pageSize },
+              { ...mapFilters, page: index + 2, page_size: pageSize },
               { signal: controller.signal },
             ),
           ),
@@ -222,6 +241,7 @@ export function SearchExplorer({
 
   const handleMapBounds = useCallback((bounds: MapBounds) => {
     setFilters((current) => {
+      if (hasTextSearch(current)) return current;
       if (
         current.west !== undefined &&
         Math.abs(current.west - bounds.west) < 0.0001 &&
@@ -234,6 +254,18 @@ export function SearchExplorer({
       return { ...current, ...bounds, page: 1 };
     });
   }, []);
+
+  const handleSearchQueryChange = (query: string) => {
+    setFilters((current) => ({
+      ...withoutMapBounds(current),
+      q: query.trim() ? query : undefined,
+      menu_q: undefined,
+      page: 1,
+    }));
+    if (view === "map" && filters.lat === undefined) {
+      setMapFocusRequest((request) => request + 1);
+    }
+  };
 
   const useMyLocation = () => {
     setLocationError(null);
@@ -313,10 +345,7 @@ export function SearchExplorer({
             <Input
               aria-label="Tìm theo tên hoặc địa chỉ"
               className="pl-11"
-              onChange={(event) => {
-                const query = event.target.value || undefined;
-                setFilters((current) => ({ ...current, q: query, menu_q: undefined, page: 1 }));
-              }}
+              onChange={(event) => handleSearchQueryChange(event.target.value)}
               placeholder="Tên địa điểm, dịch vụ, địa chỉ..."
               value={filters.q ?? filters.menu_q ?? ""}
             />
@@ -487,6 +516,7 @@ export function SearchExplorer({
             businesses={mapBusinesses}
             center={filters.lat !== undefined && filters.lng !== undefined ? [filters.lat, filters.lng] : undefined}
             distanceFrom={filters.lat !== undefined && filters.lng !== undefined ? [filters.lat, filters.lng] : undefined}
+            focusOceanParkRequest={mapFocusRequest}
             initialBounds={initialBounds}
             onBoundsChange={handleMapBounds}
             radiusM={filters.lat !== undefined ? filters.radius_m : undefined}

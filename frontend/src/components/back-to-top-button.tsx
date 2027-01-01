@@ -20,7 +20,7 @@ export function BackToTopButton() {
   return (
     <Button
       aria-label="Lên đầu trang"
-      className="fixed bottom-5 left-4 z-[1300] size-11 rounded-full bg-background/90 p-0 shadow-lg backdrop-blur-sm sm:bottom-6 sm:left-6"
+      className="fixed bottom-20 right-4 z-[1300] size-11 rounded-full bg-background/90 p-0 shadow-lg backdrop-blur-sm sm:bottom-6 sm:right-6"
       onClick={() => {
         const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "auto"

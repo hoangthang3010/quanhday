@@ -19,6 +19,7 @@ export function MapShell({
   businesses,
   onBoundsChange,
   initialBounds,
+  focusOceanParkRequest,
   center,
   distanceFrom,
   radiusM,
@@ -30,6 +31,7 @@ export function MapShell({
   businesses: Business[];
   onBoundsChange?: (bounds: MapBounds) => void;
   initialBounds?: MapBounds;
+  focusOceanParkRequest?: number;
   center?: [number, number];
   distanceFrom?: [number, number];
   radiusM?: number;
@@ -47,6 +49,7 @@ export function MapShell({
       <LeafletMap
         businesses={businesses}
         center={center}
+        focusOceanParkRequest={focusOceanParkRequest}
         distanceFrom={distanceFrom}
         initialBounds={initialBounds}
         onBoundsChange={onBoundsChange}

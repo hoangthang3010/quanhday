@@ -77,6 +77,16 @@ body {
   border: 0;
 }
 
+.quanh-day-map-fullscreen {
+  position: fixed !important;
+  z-index: 1300 !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  border-radius: 0 !important;
+}
+
 .quanh-day-map-pin {
   position: relative;
   display: block;
@@ -106,8 +116,8 @@ body {
   --map-marker-background: #fffaf5;
   position: relative;
   display: block;
-  width: 36px;
-  height: 42px;
+  width: 44px;
+  height: 54px;
   filter: drop-shadow(0 3px 6px rgb(75 30 10 / 35%));
 }
 
@@ -116,8 +126,8 @@ body {
   z-index: 1;
   top: 0;
   left: 1px;
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   border: 2px solid white;
   border-radius: 50%;
   background: var(--map-marker-background);
@@ -128,9 +138,9 @@ body {
   position: absolute;
   z-index: 0;
   bottom: 2px;
-  left: 12px;
-  width: 12px;
-  height: 12px;
+  left: 15px;
+  width: 14px;
+  height: 14px;
   transform: rotate(45deg);
   border-right: 2px solid white;
   border-bottom: 2px solid white;
@@ -144,16 +154,16 @@ body {
   top: 0;
   left: 1px;
   display: grid;
-  width: 34px;
-  height: 34px;
+  width: 42px;
+  height: 42px;
   place-items: center;
   font-size: 18px;
 }
 
 .quanh-day-map-marker-icon img {
   display: block;
-  width: 24px;
-  height: 24px;
+  width: 33px;
+  height: 33px;
   border-radius: 50%;
   object-fit: contain;
 }
