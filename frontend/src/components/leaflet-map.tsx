@@ -51,14 +51,6 @@ const OCEAN_PARK_BOUNDS: [[number, number], [number, number]] = [
   [20.9840728, 105.9334479],
   [21.0047847, 105.9628773],
 ];
-const CATEGORY_MARKER_STYLES: Record<string, string> = {
-  "quan-an": "food",
-  cafe: "cafe",
-  "nha-hang": "restaurant",
-  "tra-sua": "tea",
-  "fast-food": "fast-food",
-  bakery: "bakery",
-};
 type MapBounds = { west: number; south: number; east: number; north: number };
 type LocatedBusiness = Business & { lat: number; lng: number };
 const GROUPING_MIN_MARKER_COUNT = 400;
@@ -82,14 +74,13 @@ function businessMarkerIcon(business: Business, groupSize = 1) {
   const icon = brandLogo
     ? `<img src="${brandLogo}" alt="" />`
     : `<img src="${getCategoryIcon(business.category_slug)}" alt="" />`;
-  const categoryStyle = CATEGORY_MARKER_STYLES[business.category_slug] ?? "default";
   const stateClass = getOpeningStatus(business.opening_status, business.is_open_now);
 
   return L.divIcon({
     className: "quanh-day-map-icon",
-    html: `<span class="quanh-day-map-marker ${categoryStyle} ${stateClass}"><span class="quanh-day-map-marker-icon" aria-hidden="true">${icon}</span><span class="quanh-day-map-status ${stateClass}"></span>${groupSize > 1 ? `<span class="quanh-day-map-count" aria-hidden="true">${groupSize}</span>` : ""}<span class="quanh-day-map-name">${escapeHtml(business.name)}</span></span>`,
-    iconSize: [44, 54],
-    iconAnchor: [22, 54],
+    html: `<span class="quanh-day-map-marker ${stateClass}"><span class="quanh-day-map-marker-icon" aria-hidden="true">${icon}</span><span class="quanh-day-map-status ${stateClass}" aria-hidden="true"></span>${groupSize > 1 ? `<span class="quanh-day-map-count" aria-hidden="true">${groupSize}</span>` : ""}<span class="quanh-day-map-name">${escapeHtml(business.name)}</span></span>`,
+    iconSize: [48, 58],
+    iconAnchor: [24, 58],
   });
 }
 
